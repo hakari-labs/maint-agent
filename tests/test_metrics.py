@@ -1,6 +1,7 @@
 from hozen.metrics import (
     bootstrap_ci,
     gold_ranks,
+    holm,
     paired_test,
     recall_at,
     reciprocal_rank,
@@ -29,3 +30,9 @@ def test_区間は平均を挟み_差の無い対はpが大きい():
     assert same["diff"] == 0 and same["p"] > 0.5
     better = paired_test([1] * 30, [0] * 30)
     assert better["lo"] == 1 and better["p"] < 0.01
+
+
+def test_holmは小さいpから補正し_前より小さくならない():
+    res = holm([0.01, 0.04, 0.03, 0.005])
+    assert [round(r["p_holm"], 3) for r in res] == [0.03, 0.06, 0.06, 0.02]
+    assert [r["significant"] for r in res] == [True, False, False, True]

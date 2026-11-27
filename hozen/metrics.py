@@ -53,3 +53,16 @@ def paired_test(a: Sequence[float], b: Sequence[float], n: int = 5000, seed: int
     obs = abs(sum(d))
     extreme = sum(abs(sum(x if rng.random() < 0.5 else -x for x in d)) >= obs - 1e-12 for _ in range(n))
     return {"diff": diff, "lo": lo, "hi": hi, "p": (extreme + 1) / (n + 1), "n": len(d)}
+
+
+def holm(pvalues: Sequence[float], alpha: float = 0.05) -> list[dict]:
+    """Holm の補正 (同じ入力の順で返す)。小さい p から (m − 順位 + 1) 倍して、前より小さくならないようにする。
+    p_holm が alpha 以下なら、比べた全部の中で誤って「言える」と言う確率を alpha に抑えたうえで言える。"""
+    m = len(pvalues)
+    order = sorted(range(m), key=lambda i: pvalues[i])
+    out: list[dict] = [{} for _ in range(m)]
+    run = 0.0
+    for rank, i in enumerate(order):
+        run = max(run, min(1.0, (m - rank) * pvalues[i]))
+        out[i] = {"p": pvalues[i], "p_holm": run, "significant": run <= alpha}
+    return out

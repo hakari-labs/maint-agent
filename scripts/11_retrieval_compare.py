@@ -7,8 +7,11 @@
 問いの英訳は hozen.rag の Q1 と同じ依頼文を claude -p (Haiku 5.5・設計書 §5.1 の正規化のモデル) で 1 問 1 回。gateledger の記録 (data/runs/) に残り、
 金額は Bedrock global の単価。Bedrock の埋め込みは問い文を引く時だけ使い、トークンを数える。
 使い方: CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/11_retrieval_compare.py
+問いを減らした (審査で外した) 後は、検索も LLM も回さず、保存済みの順位 (eval/retrieval_dev.json の per_question) から出し直す:
+        .venv/bin/python -I scripts/11_retrieval_compare.py --reuse
 """
 import json
+import sys
 from collections import defaultdict
 from concurrent.futures import ThreadPoolExecutor
 
@@ -20,6 +23,7 @@ from hozen.llm import ClaudeCLIProvider
 from hozen.metrics import (
     bootstrap_ci,
     gold_ranks,
+    holm,
     paired_test,
     recall_at,
     reciprocal_rank,
@@ -75,10 +79,15 @@ def summarize(per_q, ids):
 
 def main():
     qs = [r for r in load_questions("dev") if r["gold"]]
-    tr = translate_all(qs)
+    reuse = "--reuse" in sys.argv
+    old = json.loads((ROOT / "eval" / "retrieval_dev.json").read_text()) if reuse else None
+    tr = {i: {"query": q, "cost_usd": 0.0} for i, q in old["q1_queries"].items()} if reuse else translate_all(qs)
     queries = {"raw": {r["id"]: r["question"] for r in qs}, "q1": {r["id"]: tr[r["id"]]["query"] for r in qs}}
     ranks, embed_cost = {}, {}
-    for name in EMBEDDERS:
+    if reuse:
+        ranks = {tuple(k.split("|")): {r["id"]: v[r["id"]] for r in qs} for k, v in old["per_question"].items()}
+        embed_cost = old["embed_query_cost"]
+    for name in () if reuse else EMBEDDERS:
         emb = make_embedder(name)
         idx = Index.open(name, embedder=CachedEmbedder(emb))
         for mode in MODES:
@@ -89,6 +98,7 @@ def main():
 
     groups = {"all": [r["id"] for r in qs], "A": [r["id"] for r in qs if r["type"] == "A"], "B": [r["id"] for r in qs if r["type"] == "B"],
               "lang_en": [r["id"] for r in qs if r["lang"] == "en"], "lang_ja": [r["id"] for r in qs if r["lang"] == "ja"],
+              **{f"style_{st}": [r["id"] for r in qs if r["style"] == st] for st in ("doc_en", "field_en", "ja")},
               f"without_{TM_BIG}": [r["id"] for r in qs if r["tm"] != TM_BIG]}
     by_book = defaultdict(list)
     for r in qs:
@@ -114,9 +124,32 @@ def main():
         for a, b in (("hybrid", "dense"), ("hybrid", "bm25"), ("dense", "bm25")):
             compare["mode_vs_mode"][f"{name}|q1|{a}-{b}"] = {m: paired_test(scores((name, a, "q1"), m), scores((name, b, "q1"), m))
                                                             for m in ("R@10", "MRR")}
+    # 英訳の効き方は言語で逆向きになりうるので、言語ごとに対の差を出す (英語と日本語を混ぜた平均だけでは打ち消し合う)
+    by_lang = {lang: [i for i, r in enumerate(qs) if r["lang"] == lang] for lang in ("en", "ja")}
+    compare["q1_vs_raw_by_lang"] = {}
+    for name in EMBEDDERS:
+        for mode in ("dense", "bm25"):
+            for lang, idx in by_lang.items():
+                a, b = scores((name, mode, "q1"), "R@10"), scores((name, mode, "raw"), "R@10")
+                compare["q1_vs_raw_by_lang"][f"{name}|{mode}|{lang}"] = paired_test([a[i] for i in idx], [b[i] for i in idx])
+    # 一番良い構成との比べは相手が多いので Holm で補正する。bm25 は埋め込みに依らず同じ順位なので 1 つに数える
+    distinct, seen = [], {}
+    for key in ranks:
+        if key == best:
+            continue
+        profile = tuple(tuple(ranks[key][r["id"]]) for r in qs)
+        if profile in seen:
+            seen[profile].append("|".join(key))
+        else:
+            seen[profile] = ["|".join(key)]
+            distinct.append("|".join(key))
+    compare["holm"] = {"opponents": {k: next(v for v in seen.values() if v[0] == k) for k in distinct}}
+    for m in ("R@10", "MRR"):
+        res = holm([compare["vs_best"][k][m]["p"] for k in distinct])
+        compare["holm"][m] = dict(zip(distinct, res, strict=True))
     q1_cost = [t["cost_usd"] for t in tr.values()]
     out = {"split": "dev", "n_questions": len(qs), "k": K, "equipment_boost": False, "configs": configs, "compare": compare,
-           "q1": {"model": Q1_MODEL, "calls": len(q1_cost), "usd_total": round(sum(q1_cost), 6), "usd_mean": round(sum(q1_cost) / len(q1_cost), 6)},
+           "q1": old["q1"] if reuse else {"model": Q1_MODEL, "calls": len(q1_cost), "usd_total": round(sum(q1_cost), 6), "usd_mean": round(sum(q1_cost) / len(q1_cost), 6)},
            "embed_query_cost": embed_cost,
            "per_question": {"|".join(k): v for k, v in ranks.items()},
            "q1_queries": {i: t["query"] for i, t in tr.items()}}
