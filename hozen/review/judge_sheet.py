@@ -1,11 +1,12 @@
-"""採点役の判定を人が確かめる一覧 (HTML 1 枚・1 件 30 秒)。設計書 §4.6「採点役を信用してよいかを先に測る」の道具。
+"""採点役と同じ物を人が判定する一覧 (HTML 1 枚・1 件 30 秒)。設計書 §4.6「採点役を信用してよいかを先に測る」の道具。
 
-1 件ごとに: 問い・主張・主張が指した引用 (PDF のその頁へのリンク)・採点役の判定と指摘・「採点役の判定は正しいか」の はい / いいえ・メモ。
+1 件ごとに: 問い・主張・主張が指した引用 (PDF のその頁へのリンク)・「主張は引用だけで言えるか」の はい (合格) / いいえ (不合格)・メモ。
+人が先に答え、採点役の判定と指摘は答えた後にだけ出す (先に見せると人の答えが判定に引っ張られ、κ が高く出るため)。
 答えはブラウザに残り (localStorage)、「書き出し」で gateledger の校正にそのまま渡せる JSONL を保存する:
 
     gateledger calibrate <基準のファイル> labels_<基準>.jsonl --model <採点役> --dir <台帳>
 
-書き出しの 1 行: judged_fp・human (人の判定。はい = 採点役と同じ、いいえ = 逆)・correct・judge・memo・at。
+書き出しの 1 行: judged_fp・human (人が先に付けた判定 pass / fail)・judge (採点役の判定)・agree・memo・at。
 
 入力は JSONL で、1 行が採点役の判定 1 件 (台帳の判定 `GateRecord.judge` と、アプリが持つ中身を合わせた物):
     {"judged_fp": "sha256:…", "rubric": "supported@…", "model_served": "claude-sonnet-5-5",
@@ -30,7 +31,7 @@ REQUIRED = ("judged_fp", "rubric", "model_served", "verdict", "claim", "evidence
 
 TEMPLATE = r"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>採点役の判定の確認</title>
+<title>採点役の校正のラベル付け</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;600&family=IBM+Plex+Mono:wght@400&display=swap">
 <style>
 /* 評価セットの確認 (review_sheet.html) と同じ 1 列の作業票。色は はい / いいえ と、今の 1 件の印だけに使う */
@@ -73,9 +74,9 @@ textarea{font:inherit;font-size:13px;width:100%;min-height:2.2em;background:var(
 .empty{color:var(--muted);padding-block:32px;margin:0}
 kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:3px;padding:0 4px}
 </style></head><body><div class="wrap">
-<header><h1>採点役の判定の確認</h1>
+<header><h1>採点役の校正のラベル付け</h1>
 <p class="sub" id="sub"></p>
-<p class="how">主張が、示した引用だけで言えるかを見て、採点役の判定が正しければ「はい」。</p>
+<p class="how">主張が、示した引用だけで言えるかを答える。採点役の判定は、答えた後に出る。</p>
 <div class="bar"><span class="count" id="count" aria-live="polite"></span>
 <label>表示 <select id="show"><option value="all">全部</option><option value="todo">まだの件</option><option value="done">済み</option></select></label>
 <button id="export" type="button">書き出し</button>
@@ -84,12 +85,12 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:3px;padding
 <script>
 const ITEMS = __DATA__;
 const META = __META__;
-const KEY = `gateledger-judge-labels-v1:${META.rubric}:${META.model}`;
+const KEY = `gateledger-judge-labels-v2:${META.rubric}:${META.model}`;
 const VERDICT = {pass: "合格", fail: "不合格"};
 let store = {}; try { store = JSON.parse(localStorage.getItem(KEY) || "{}"); } catch (e) {}
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(store)); } catch (e) {} };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-const done = i => typeof (store[i.judged_fp] || {}).correct === "boolean";
+const done = i => ["pass", "fail"].includes((store[i.judged_fp] || {}).human);
 const finding = f => typeof f === "string" ? f : [f.reason, ...Object.entries(f).filter(([k]) => k !== "reason").map(([, v]) => `「${v}」`)].filter(Boolean).join(" ");
 let cur = 0;
 sub.textContent = `基準 ${META.rubric} · 採点役 ${META.model} · ${ITEMS.length} 件`;
@@ -101,9 +102,9 @@ function card(i, n) {
   return `<li data-fp="${esc(i.judged_fp)}" class="card${n === cur ? " cur" : ""}"${n === cur ? ' aria-current="true"' : ""}>
 <div class="meta"><span>${ITEMS.indexOf(i) + 1} / ${ITEMS.length}</span>${i.question_id ? `<span>${esc(i.question_id)}</span>` : ""}<span>${esc(i.judged_fp.slice(0, 19))}</span></div>
 ${i.question ? `<p class="q">問い: ${esc(i.question)}</p>` : ""}<p class="claim">${esc(i.claim)}</p>${ev}
-<div class="judge">採点役の判定: <strong>${VERDICT[i.verdict] || esc(i.verdict)}</strong>${fs ? `<ul>${fs}</ul>` : ""}</div>
-<div class="ans" role="group" aria-label="採点役の判定は正しいか"><span aria-hidden="true">判定は正しいか</span><button type="button" class="y" aria-pressed="${st.correct === true}" data-v="1">はい</button><button type="button" class="n" aria-pressed="${st.correct === false}" data-v="0">いいえ</button></div>
-<textarea rows="1" placeholder="いいえの理由 (任意)" aria-label="メモ">${esc(st.memo || "")}</textarea></li>`;
+${st.human ? `<div class="judge">採点役の判定: <strong>${VERDICT[i.verdict] || esc(i.verdict)}</strong> · ${st.human === i.verdict ? "あなたの答えと一致" : "あなたの答えと不一致"}${fs ? `<ul>${fs}</ul>` : ""}</div>` : ""}
+<div class="ans" role="group" aria-label="主張は引用だけで言えるか"><span aria-hidden="true">引用だけで言えるか</span><button type="button" class="y" aria-pressed="${st.human === "pass"}" data-v="1">はい</button><button type="button" class="n" aria-pressed="${st.human === "fail"}" data-v="0">いいえ</button></div>
+<textarea rows="1" placeholder="メモ (任意)" aria-label="メモ">${esc(st.memo || "")}</textarea></li>`;
 }
 function render() {
   const v = visible();
@@ -115,8 +116,8 @@ function render() {
 const fitHead = () => document.documentElement.style.setProperty("--head", document.querySelector("header").offsetHeight + "px");
 addEventListener("resize", fitHead); fitHead();
 function focusCur() { const li = list.children[cur]; if (li) li.scrollIntoView({block: "start"}); }  // 見出しの下にそろえる (scroll-margin-top)
-function answer(fp, correct) {
-  store[fp] = Object.assign(store[fp] || {}, {correct, at: new Date().toISOString()}); save();
+function answer(fp, yes) {
+  store[fp] = Object.assign(store[fp] || {}, {human: yes ? "pass" : "fail", at: new Date().toISOString()}); save();
   if (show.value === "all") cur += 1;  // 「まだの件」では答えた件が消えるので、同じ位置が次の件になる
   render(); focusCur();
 }
@@ -138,9 +139,8 @@ document.addEventListener("keydown", e => {
 });
 show.addEventListener("change", () => { cur = 0; render(); });
 document.getElementById("export").addEventListener("click", () => {
-  const flip = v => v === "pass" ? "fail" : "pass";
   const lines = ITEMS.filter(done).map(i => { const st = store[i.judged_fp];
-    return JSON.stringify({judged_fp: i.judged_fp, human: st.correct ? i.verdict : flip(i.verdict), correct: st.correct, judge: i.verdict, memo: st.memo || "", at: st.at}); });
+    return JSON.stringify({judged_fp: i.judged_fp, human: st.human, judge: i.verdict, agree: st.human === i.verdict, memo: st.memo || "", at: st.at}); });
   const blob = new Blob(lines.map(l => l + "\n"), {type: "application/x-ndjson"});
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `labels_${META.rubric}.jsonl`; a.click();
 });
