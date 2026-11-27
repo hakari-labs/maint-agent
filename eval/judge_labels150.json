@@ -1,0 +1,106 @@
+{
+ "n": 150,
+ "unique_claims_before_cut": 150,
+ "duplicates_removed": 0,
+ "questions_run": 58,
+ "questions_used": 35,
+ "questions_by_status": {
+  "answered": 35,
+  "no_evidence": 23
+ },
+ "claude_calls": 369,
+ "judge_verdict_quote_only": {
+  "fail": 100
+ },
+ "rubric": "supported@f505050c3394",
+ "judge_model": "claude-sonnet-5-5",
+ "judge_verdict": {
+  "fail": 102,
+  "pass": 48
+ },
+ "by_type": {
+  "C": 10,
+  "B": 48,
+  "A": 92
+ },
+ "by_lang": {
+  "en": 105,
+  "ja": 45
+ },
+ "by_book_cited": {
+  "TM 9-6115-671-14": 57,
+  "TM 55-1905-217-12": 29,
+  "TM 9-2815-260-24": 23,
+  "TM 10-6640-233-10": 12,
+  "TM 5-685": 12,
+  "TM 5-4610-228-13": 8,
+  "TM 5-6115-585-34": 5,
+  "TM 10-5410-284-13&P": 4
+ },
+ "by_book_first_quote": {
+  "TM 9-6115-671-14": 57,
+  "TM 55-1905-217-12": 29,
+  "TM 9-2815-260-24": 23,
+  "TM 10-6640-233-10": 12,
+  "TM 5-685": 12,
+  "TM 5-4610-228-13": 8,
+  "TM 5-6115-585-34": 5,
+  "TM 10-5410-284-13&P": 4
+ },
+ "claims_per_question": {
+  "min": 1,
+  "max": 6,
+  "mean": 4.29
+ },
+ "judge_verdict_by_type": {
+  "A": {
+   "fail": 57,
+   "pass": 35
+  },
+  "B": {
+   "fail": 35,
+   "pass": 13
+  },
+  "C": {
+   "fail": 10
+  }
+ },
+ "question_ids": [
+  "C104",
+  "B043",
+  "A160",
+  "A075",
+  "B029",
+  "A087",
+  "A146",
+  "A133",
+  "B061",
+  "B091",
+  "A090",
+  "B094",
+  "A042",
+  "B082",
+  "A010",
+  "A127",
+  "A004",
+  "A167",
+  "B022",
+  "A190",
+  "B006",
+  "B071",
+  "B062",
+  "B023",
+  "A180",
+  "A044",
+  "B105",
+  "C093",
+  "A106",
+  "A054",
+  "A105",
+  "A135",
+  "A061",
+  "A194",
+  "A104"
+ ],
+ "sheet": "data/review/judge_sheet.html"
+}

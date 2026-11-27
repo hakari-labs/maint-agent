@@ -23,6 +23,7 @@ _WARN_HEAD = re.compile(r"^(WARNING|CAUTION)S?$")
 _BLOCK_END = re.compile(r"^(WARNINGS?|CAUTIONS?|NOTES?)$|^\(?[a-z0-9]{1,2}[.)](\s|$)|^Step \d")
 _WARN_WORDS = 60
 _PARA_HEAD = re.compile(r"^\d+(\.\d+)+\.?(\s|$)|^\d+-\d+\.?(\s|$)")  # 3.3.8 / 3-12. で始まる行
+_REF_END = re.compile(r"(?i)\b(paragraphs?|para\.?|refer to|see)\s*$")  # 前の行がこれで終われば、番号は参照の折り返し
 
 
 def norm(text: str) -> str:
@@ -137,7 +138,8 @@ def _warning_at(lines: list[str], i: int) -> tuple[bool, str | None]:
     if head.startswith("Warning: "):  # 故障探求の表の行 (hozen.search の _rows_text)
         return False, "WARNING: " + head.removeprefix("Warning: ")
     if not _WARN_HEAD.match(head):
-        return bool(_PARA_HEAD.match(head)), None
+        wrapped_ref = i > 0 and bool(_REF_END.search(lines[i - 1].strip()))  # "refer to paragraph" + 改行 + "3.12.4."
+        return bool(_PARA_HEAD.match(head)) and not wrapped_ref, None
     body: list[str] = []
     for nxt in lines[i + 1:]:
         if _BLOCK_END.match(nxt.strip()) or len(body) >= _WARN_WORDS:

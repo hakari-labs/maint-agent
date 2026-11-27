@@ -7,11 +7,14 @@
 3. 漏れ (問い文が正解の本文を写していないか) を測り、eval/questions.jsonl と eval/evalset_build.json に書く。
 
 LLM の呼び出しは全部 gateledger の記録 (data/runs/) に残る。応答の控えは data/evalset_work/ (同じ呼び出しを繰り返さない)。
-週 3 の B の残りと D は scripts/15_build_evalset_w3.py が足す。★この 10 を回し直すと questions.jsonl は週 2 の分だけに戻る★ (応答の控えがあるので LLM は呼ばない)。
+週 3 の B の残りと D は scripts/15_build_evalset_w3.py が足す。この 10 は最後に 15 を続けて回す (10 だけで止めると週 2 の分に戻るため)。
+★ただし週 3 に点検役の直しへ機械の点検を足したので、B の 2 巡目の補いが控えと合わず、回し直すと LLM を呼んで B が変わる★
+(2026-11-27 に claude を外して確かめた)。questions.jsonl の 1 問を直す時は、この 10 を回さず、その行だけを直す。
 使い方: CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/10_build_evalset.py
 """
 import json
 import re
+import runpy
 from collections import Counter
 
 from hozen import DATA, ROOT
@@ -37,8 +40,9 @@ from hozen.ingest import read_jsonl
 from hozen.llm import ClaudeCLIProvider
 
 provider = ClaudeCLIProvider(raw_dir=DATA / "evalset_raw")
-STOP = set("a an the of to and or is are was be it on in at for with by from this that what which how do does did can could "
-           "should i my we our you your if when why there any some not no but as so up out its into".split())
+_STOP_WORDS = ("a an the of to and or is are was be it on in at for with by from this that what which how do does did can could "
+               "should i my we our you your if when why there any some not no but as so up out its into")
+STOP = set(_STOP_WORDS.split())
 
 
 def fill(picked, reserve, process, strata_key, qtype, rounds=4):
@@ -116,3 +120,6 @@ build["review_status"] = Counter(r["review_status"] for r in rows)
 build["check_verdicts"] = Counter(f"{r['type']}_{r['check']['verdict']}" for r in rows)
 (ROOT / "eval" / "evalset_build.json").write_text(json.dumps(build, ensure_ascii=False, indent=1, default=dict))
 print(json.dumps(build["counts"]), QUESTIONS)
+
+# 週 3 の B の残りと D を続けて足す。10 だけで止めると、評価セットが週 2 の 223 問に戻るため
+runpy.run_path(str(ROOT / "scripts" / "15_build_evalset_w3.py"), run_name="__main__")

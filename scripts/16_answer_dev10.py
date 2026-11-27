@@ -11,26 +11,13 @@ import json
 from datetime import datetime
 from typing import Any
 
-from gateledger import Completion, Ledger
+from gateledger import Ledger
 
 from hozen import DATA, ROOT
 from hozen.ask import EMBEDDER, make_pipeline
 from hozen.evalset import load_questions
-from hozen.llm import ClaudeCLIProvider
+from hozen.llm import CallBudget, ClaudeCLIProvider
 from hozen.search import Index
-
-
-class CallBudget:
-    """claude -p の呼び出しの数を数え、上限を超える前に止める。"""
-
-    def __init__(self, inner: ClaudeCLIProvider, limit: int) -> None:
-        self.inner, self.limit, self.used = inner, limit, 0
-
-    def complete(self, model: str, messages: list[dict[str, Any]], **kwargs: Any) -> Completion:
-        if self.used >= self.limit:
-            raise RuntimeError(f"claude -p の呼び出しが上限 {self.limit} 回に達しました")
-        self.used += 1
-        return self.inner.complete(model, messages, **kwargs)
 
 
 def summarize(q: dict[str, Any], out: dict[str, Any], run_id: str) -> dict[str, Any]:

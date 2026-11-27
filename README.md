@@ -17,13 +17,15 @@
 - `scripts/13_review_sheet.py` — 人が問いを確かめる HTML (`data/review/review_sheet.html`)
 - `scripts/14_fusion_dev.py` — bm25 を RRF で混ぜる重みと G1 のしきい値を開発用で決める (`eval/fusion_dev.json`・LLM なし)
 - `scripts/16_answer_dev10.py` — 質問の処理を開発用 10 問で回す (`eval/answer_dev10_<形>.json`・説明は `eval/week3_answer_dev10.md`)
+- `scripts/17_label_claims.py` — 採点役の校正に、開発用の回答から主張 150 件を集めてラベルの頁 (`data/review/judge_sheet.html`) を作る (偏りは `eval/judge_labels150.json`)
+- `scripts/18_g4_rule_diff.py` — G4 の旧い規則と新しい規則の差を、保存済みの 10 問で数える (`eval/g4_rule_diff.json`・LLM なし)
 
 実行は `.venv/bin/python -I scripts/<name>.py` (PDF を置いたディレクトリの中からは実行しない)。`data/` は git に入れない。
 
 ## 取り込みと検索 (週 2・パッケージ `hozen`)
 
 ```bash
-VIRTUAL_ENV=.venv uv pip install -e ../gateledger -e ".[bedrock,dev]"
+VIRTUAL_ENV=.venv uv pip install -e ../gateledger -e ".[bedrock,dev]"   # CI は uv.lock の版で uv sync --locked
 export CUDA_VISIBLE_DEVICES=""                # 埋め込みは CPU で動かす
 .venv/bin/hozen ingest                        # I1〜I4: 18 冊 → data/ingest/<slug>/ (LLM なし・約 40 秒)
 .venv/bin/hozen flow                          # I3b: 流れ図の頁を claude -p で分岐に (結果のある頁は飛ばす)
@@ -43,7 +45,7 @@ export CUDA_VISIBLE_DEVICES=""                # 埋め込みは CPU で動かす
 ```bash
 .venv/bin/hozen ask "MEP-805B のエンジンがクランキングするのに始動しない"            # 調査つき (既定)
 .venv/bin/hozen ask "engine cranks but will not start" --form rag --json          # 1 回きりの RAG・JSON で
-.venv/bin/ruff check . && .venv/bin/mypy                                            # 週 3 から書いた物の検査
+.venv/bin/ruff check . && .venv/bin/mypy                                            # 検査 (対象と外した週 2 の分は pyproject.toml・CI も同じ)
 ```
 
 流れ (設計書 §4.4): Q1 正規化 (Haiku 5.5・問いの設備を 18 冊の TM に当てる) → Q2 検索 (Titan v2・dense・上位 8 塊・名指しの冊に加点)
@@ -53,7 +55,7 @@ export CUDA_VISIBLE_DEVICES=""                # 埋め込みは CPU で動かす
 |---|---|---|
 | G1 根拠は足りるか (機械的) | 密ベクトルの類似度の最大値が 0.353 未満 (開発用の答えのある 43 問を 1 問も打ち切らない値)、または問いの設備が 18 冊に無い | record。Q3・Q4 は LLM を呼ばずに「根拠なし」 |
 | G2 引用の照合 (機械的) | 引用が指した塊に実在する (空白・大文字小文字をそろえた部分一致・3 語以上)・頁が塊の範囲に入る | repair を 1 回。残った引用は仕上げで外し、引用の残らない候補は落とす (`dropped`) |
-| G3 主張は引用に支えられているか (採点役) | 口だけ。`make_pipeline(judge=...)` で繋ぐ | 繋ぐまでは理由つきで waive (記録に毎回残る) |
+| G3 主張は引用に支えられているか (採点役) | 原因の候補 1 つ (cause・why・next_check と、引用とその前後約 600 字) を 1 主張とし、主張ごとに Sonnet 5.5 が `rubrics/supported.md` で判定 (gateledger の Judge・枠 6 つ) | record (未校正の採点役は止める権限が無い。校正後に repair へ) |
 | G4 警告文の引き継ぎ (機械的) | 引用の位置で効いている WARNING / CAUTION (引用より前・同じ段落) が回答に無い | record。仕上げで元の文のまま足す |
 
 - コードから: `from hozen.ask import ask; ask("...", "agent")` (結果は §2 の形に `run_id`・`cost_usd`・`dropped`・`trace` を足した物)。

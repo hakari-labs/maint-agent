@@ -1,9 +1,10 @@
 import json
 import zlib
 
-from gateledger import FakeProvider, FakeReply, Ledger, Usage
+from gateledger import FakeProvider, FakeReply, Judge, Ledger, Usage
+from gateledger.records import fingerprint
 
-from hozen.ask import make_pipeline, parse_json
+from hozen.ask import claim_item, make_pipeline, parse_json
 from hozen.search import Index, build_index
 
 U = Usage(input=1000, output=200)
@@ -54,11 +55,12 @@ def answer(*causes):
          "evidence": [{"source_id": s, "page": p, "quote": q}]} for name, s, p, q in causes]})
 
 
-def setup(tmp_path, form, replies):
+def setup(tmp_path, form, replies, judge=None):
     build_index(HashEmbedder(), CHUNKS, tmp_path / "idx")
     provider = FakeProvider(replies)
     ledger = Ledger(tmp_path / "runs")
-    pipe = make_pipeline(form, index=Index(tmp_path / "idx", HashEmbedder()), provider=provider, ledger=ledger)
+    pipe = make_pipeline(form, index=Index(tmp_path / "idx", HashEmbedder()), provider=provider, ledger=ledger,
+                         judge=judge)
     return pipe, provider
 
 
@@ -115,6 +117,27 @@ def test_調査は節を開いて手順の塊を集め_回答が落とした警�
         "WARNING: Diesel fuel is flammable. Do not smoke near the generator."]
     gates = {r["gate"]: r["verdict"] for r in records(tmp_path, res.run_id) if r["type"] == "gate"}
     assert gates["G4_warnings"] == "fail" and gates["G2_quotes"] == "pass"
+
+
+def test_G3は届ける原因を1つずつ採点役に見せ_空きの枠は払わない(tmp_path):
+    rubric = tmp_path / "supported.md"
+    rubric.write_text("主張が引用だけで言えれば pass。", encoding="utf-8")
+    first = ("燃料フィルターの詰まり", "g:40:t0", 40, "Fuel filter clogged")
+    second = ("燃料フィルターの水", "g:41:0", 41, "Inspect the fuel filter for water")
+    judged = [reply({"verdict": "pass", "findings": []}),
+              reply({"verdict": "fail", "findings": [{"part": "why", "reason": "引用に無い"}]})]
+    pipe, provider = setup(tmp_path, "rag", [Q1, answer(first, second), *judged],
+                           judge=Judge(rubric, model="claude-sonnet-5-5"))
+    res = pipe.run(QUESTION)
+
+    assert len(provider.requests) == 4  # Q1・Q4・原因 2 つ。残りの 4 枠は採点しない
+    gates = {r["gate"]: r for r in records(tmp_path, res.run_id) if r["type"] == "gate"}
+    assert [gates[f"G3_supported_{i}"]["verdict"] for i in range(1, 7)] == ["pass", "fail", "pass", "pass", "pass", "pass"]
+    assert gates["G3_supported_3"]["judge"] is None
+    assert gates["G3_supported_2"]["judge"]["advisory_reason"]  # 校正なしの判定は止めない
+    shown = [claim_item(res.output["question"], c, {ch["id"]: ch for ch in CHUNKS}) for c in res.output["causes"]]
+    assert shown[0]["evidence"][0]["passage"].startswith("Troubleshooting: engine cranks")  # 引用の前後の文も見せる
+    assert [gates[f"G3_supported_{i}"]["judge"]["judged_fp"] for i in (1, 2)] == [fingerprint(x) for x in shown]
 
 
 def test_応答のJSONは前後の文を外して読み_読めなければ印を付ける():

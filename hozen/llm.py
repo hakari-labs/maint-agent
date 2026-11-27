@@ -58,6 +58,20 @@ class ClaudeCLIProvider:
         return completion_from_cli(result)
 
 
+class CallBudget:
+    """受け口を包み、呼び出しの数を数えて、上限を超える前に止める (claude -p の回数の上限を守る)。"""
+
+    def __init__(self, inner: Any, limit: int) -> None:
+        self.inner, self.limit, self.used = inner, limit, 0
+
+    def complete(self, model: str, messages: list[dict[str, Any]], **kwargs: Any) -> Completion:
+        if self.used >= self.limit:
+            raise RuntimeError(f"claude -p の呼び出しが上限 {self.limit} 回に達しました")
+        self.used += 1
+        completion: Completion = self.inner.complete(model, messages, **kwargs)
+        return completion
+
+
 def completion_from_cli(result: dict[str, Any]) -> Completion:
     """`claude -p` の result の行を Completion にする。応えたモデルが 2 つ以上なら、1 件の記録にできないので止める。"""
     if result.get("is_error"):

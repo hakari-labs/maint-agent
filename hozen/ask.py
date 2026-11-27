@@ -5,17 +5,21 @@
 
 - G1 根拠は足りるか (機械的・record): 足りなければ Q3・Q4 は LLM を呼ばずに「根拠なし」を返す。失敗ではなく流れの分岐。
 - G2 引用の照合 (機械的・repair): 1 回だけ直させ、残った不一致は仕上げで落とす。
-- G3 主張は引用に支えられているか (採点役・repair): 口だけ。採点役が入るまでは理由つきで waive し、記録に残る。
+- G3 主張は引用に支えられているか (採点役・record): 原因の候補 1 つ (cause・why・next_check と、その引用) を 1 主張とし、
+  主張ごとに採点役 (gateledger の Judge・基準は rubrics/supported.md) が判定する。枠は回答の原因の上限と同じ 6 つで、
+  空きの枠は採点しない。採点役は人のラベルで校正するまで止める権限が無いので、今は記録だけ
+  (repair にすると未校正の判定で回答が変わるため。校正が済んだら設計書 §4.4 の「1 回直させ、残れば落とす」へ)。
 - G4 警告文の引き継ぎ (機械的・record): 落ちた警告文は仕上げで元の文のまま足す。
 """
 
 from __future__ import annotations
 
 import json
-from collections.abc import Callable, Sequence
+from bisect import bisect_right
+from collections.abc import Callable
 from typing import Any, Literal
 
-from gateledger import Gate, Ledger, Pipeline, Provider, StageContext
+from gateledger import Gate, Judge, Ledger, Pipeline, Provider, StageContext
 
 from . import DATA, ROOT
 from .corpus import books
@@ -25,6 +29,7 @@ from .gates import (
     drop_unquoted,
     grounds_findings,
     missing_warnings,
+    norm,
     quote_findings,
 )
 from .llm import ClaudeCLIProvider, recorded_embedding
@@ -32,14 +37,16 @@ from .research import Tools, investigate
 from .search import POOL, Index
 
 Form = Literal["agent", "rag"]
-Judge = Callable[[Any, Any], bool | Sequence[Any]]  # gateledger の Gate の check と同じ形
 
 Q1_MODEL = "claude-haiku-5-5"  # 設計書 §5.1: 正規化は Haiku、調査と回答は Opus
 ANSWER_MODEL = "claude-opus-5-5"
 EMBEDDER = "amazon.titan-embed-text-v2:0"  # 週 2 の開発用 43 問で一番良かった検索 (Titan v2・dense・問いを直さない)
 TOP_K = 8
 PRICES = ROOT / "prices" / "bedrock-global-2026-11.toml"
-JUDGE_WAIVER = "採点役 (gateledger の Judge) は作成中。入ったら make_pipeline(judge=...) で繋ぐ"
+JUDGE_MODEL = "claude-sonnet-5-5"  # 設計書 §5.1: 採点役は Sonnet
+RUBRIC = ROOT / "rubrics" / "supported.md"
+MAX_CAUSES = 6  # ANSWER_PROMPT の「6 つまで」と同じ。G3 の枠の数
+JUDGE_WAIVER = "採点役を渡していない (make_pipeline(judge=...) で繋ぐ。hozen ask は既定で繋ぐ)"
 
 Q1_SYSTEM = "You identify which equipment manual a maintenance question is about."
 Q1_PROMPT = """Manuals in the index (TM number: title):
@@ -91,7 +98,10 @@ def parse_json(text: str) -> dict[str, Any]:
 
 
 def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledger, judge: Judge | None = None) -> Pipeline:
-    """1 問を処理する Pipeline。judge (G3 の採点役) を渡さない間は、G3 を理由つきで waive する。"""
+    """1 問を処理する Pipeline。judge (G3 の採点役) を渡さなければ、G3 を理由つきで waive する。
+
+    judge は基準とモデルだけを使い、見せる物 (view) は主張の枠ごとにここで決める (claim_item)。
+    """
     pipe = Pipeline(f"ask_{form}", ledger=ledger, prices=PRICES, llm=provider)
     catalog = {b.tm: b.title[:160] for b in books()}
     tools = Tools(index) if form == "agent" else None
@@ -139,9 +149,13 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
 
     pipe.gate("Q4_answer", Gate("G2_quotes", check=lambda out, _: quote_findings(out["answer"], out["chunks"]),
                                 on_fail="repair"))
-    pipe.gate("Q4_answer", Gate("G3_supported", check=judge or _judge_not_connected, on_fail="repair"))
     if judge is None:
+        pipe.gate("Q4_answer", Gate("G3_supported", check=_judge_not_connected, on_fail="record"))
         pipe.waive("Q4_answer", "G3_supported", JUDGE_WAIVER)
+    else:
+        for i in range(MAX_CAUSES):
+            claim_judge = Judge(judge.rubric, model=judge.model, view=_claim_view(i))
+            pipe.gate("Q4_answer", Gate(f"G3_supported_{i + 1}", check=claim_judge, on_fail="record"))
     pipe.gate("Q4_answer", Gate("G4_warnings", check=lambda out, _: missing_warnings(out["answer"], out["chunks"]),
                                 on_fail="record"))
 
@@ -155,7 +169,7 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
 def finish(prev: dict[str, Any], form: Form) -> dict[str, Any]:
     """ゲートの指摘に従って回答を直し (G2 の残りを落とす・G4 の警告文を足す)、設計書 §2 の形にそろえる。"""
     ans, chunks = prev["answer"], prev["chunks"]
-    kept, dropped = ([], []) if ans.get("no_evidence") or "parse_error" in ans else drop_unquoted(ans, chunks)
+    kept, dropped = _deliverable(ans, chunks)
     kept = add_warnings(kept, missing_warnings({"causes": kept}, chunks))
     tm = {c["id"]: c["tm"] for c in chunks}
     causes = [{"rank": n, "cause": c.get("cause", ""), "why": c.get("why", ""), "next_check": c.get("next_check", ""),
@@ -170,12 +184,56 @@ def finish(prev: dict[str, Any], form: Form) -> dict[str, Any]:
             "trace": prev.get("trace", [])}
 
 
+def claim_item(question: str, cause: dict[str, Any], chunks: dict[str, Chunk]) -> dict[str, Any]:
+    """G3 の採点役に見せる物 (主張 1 つ)。人のラベルの頁も、この物をそのまま出す (校正の単位を採点の単位とそろえる)。
+
+    cause は Q4 の原因 1 つか、仕上げの後の原因 1 つ (どちらからも同じ物になる)。chunks は塊の id → 塊。
+    引用は 3 語からの短い切れ端なので、引用だけでは主張がほぼ必ず言えない (開発用 100 件が全部不合格だった)。
+    だから引用の前後の文 (passage) も見せ、「引いた箇所で言えるか」を判定する。
+    """
+    return {"question": question, "claim": {k: cause.get(k, "") for k in ("cause", "why", "next_check")},
+            "evidence": [{"tm": chunks[str(e["source_id"])]["tm"], "page": e["page"], "quote": e["quote"],
+                          "passage": passage(chunks[str(e["source_id"])]["text"], str(e["quote"]))}
+                         for e in cause["evidence"]]}
+
+
+PASSAGE_CHARS = 600  # 引用の前と後ろに付ける字数の目安 (行の切れ目まで広げる)
+
+
+def passage(text: str, quote: str) -> str:
+    """塊の中の、引用を含む行と、その前後 PASSAGE_CHARS 字ほどの行。引用が見つからなければ塊の頭。"""
+    lines = text.splitlines()
+    joined, starts = "", []
+    for line in lines:
+        starts.append(len(joined))
+        joined += norm(line) + " "
+    at = joined.find(norm(quote))
+    if at < 0:
+        return text[: 2 * PASSAGE_CHARS]
+    first = bisect_right(starts, at) - 1
+    last = bisect_right(starts, at + len(norm(quote))) - 1
+    lo, hi = first, last
+    while lo > 0 and starts[first] - starts[lo - 1] <= PASSAGE_CHARS:
+        lo -= 1
+    end = starts[last + 1] if last + 1 < len(starts) else len(joined)
+    while hi + 1 < len(lines) and (starts[hi + 2] if hi + 2 < len(starts) else len(joined)) - end <= PASSAGE_CHARS:
+        hi += 1
+    return "\n".join(lines[lo: hi + 1]).strip()
+
+
+def default_judge() -> Judge:
+    return Judge(RUBRIC, model=JUDGE_MODEL)
+
+
 def ask(question: str, form: Form = "agent", *, index: Index | None = None, provider: Provider | None = None,
-        ledger: Ledger | None = None) -> dict[str, Any]:
-    """1 問に答える (CLI の `hozen ask` の中身)。結果に run_id と金額 (Bedrock の単価で計算した値) を足して返す。"""
+        ledger: Ledger | None = None, judge: Judge | None = None) -> dict[str, Any]:
+    """1 問に答える (CLI の `hozen ask` の中身)。結果に run_id と金額 (Bedrock の単価で計算した値) を足して返す。
+
+    G3 の採点役は既定で繋ぐ (rubrics/supported.md・Sonnet 5.5)。
+    """
     pipe = make_pipeline(form, index=index or Index.open(EMBEDDER),
                          provider=provider or ClaudeCLIProvider(raw_dir=DATA / "ask_raw"),
-                         ledger=ledger or Ledger(DATA / "runs"))
+                         ledger=ledger or Ledger(DATA / "runs"), judge=judge or default_judge())
     result = pipe.run(question)
     output: dict[str, Any] = result.output
     return output | {"run_id": result.run_id, "cost_usd": round(result.cost, 5)}
@@ -188,6 +246,24 @@ def _slim(hit: Chunk) -> Chunk:
 def _excerpts(chunks: list[Chunk]) -> str:
     return "\n\n".join(f"[{c['id']}] {c['tm']} p{c['page_start']}-{c['page_end']} {c['section']}\n{c['text']}"
                        for c in chunks)
+
+
+def _deliverable(ans: dict[str, Any], chunks: list[Chunk]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:
+    """届ける原因 (G2 の残りを落とし、上限 MAX_CAUSES まで) と、落とした原因。G3 はこの原因を 1 つずつ採点する。"""
+    kept, dropped = ([], []) if ans.get("no_evidence") or "parse_error" in ans else drop_unquoted(ans, chunks)
+    return kept[:MAX_CAUSES], dropped
+
+
+def _claim_view(i: int) -> Callable[[Any, Any], Any]:
+    """G3 の i 番目の枠に見せる物。i 番目の原因が無ければ None (gateledger は採点しない)。"""
+
+    def view(out: dict[str, Any], stage_input: Any) -> dict[str, Any] | None:
+        kept, _ = _deliverable(out["answer"], out["chunks"])
+        if i >= len(kept):
+            return None
+        return claim_item(out["question"], kept[i], {c["id"]: c for c in out["chunks"]})
+
+    return view
 
 
 def _judge_not_connected(output: Any, stage_input: Any) -> bool:

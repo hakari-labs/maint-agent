@@ -427,8 +427,8 @@ for q in all_rows:
                 f["partners"] |= set(dev_tok[t])
                 f["basis"].add({"sym": "症状", "proc": "手順の頁"}[t[0]])
 old = json.loads(OVERLAP.read_text())
-new_ids = sorted(set(found) - set(old["test_ids"]))
-old["test_ids_week2"] = old["test_ids"]
+week2 = old.setdefault("test_ids_week2", old["test_ids"])  # 回し直しても週 2 の一覧を上書きしない
+new_ids = sorted(set(found) - set(week2))
 old["test_ids"] = sorted(set(old["test_ids"]) | set(found))
 old["n"] = len(old["test_ids"])
 old["dev_partners"] = {**old["dev_partners"], **{i: sorted(found[i]["partners"] | set(old["dev_partners"].get(i, []))) for i in found}}

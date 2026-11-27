@@ -1,0 +1,237 @@
+{
+ "rule_old": "塊の中の警告文すべて",
+ "rule_new": "引用の位置で効いている警告文 (hozen.gates.warnings_for)",
+ "forms": {
+  "rag": {
+   "questions": 8,
+   "add_old": 2,
+   "add_new": 0,
+   "only_old": 2,
+   "only_old_by_question": {
+    "A117": 2
+   },
+   "rows": [
+    {
+     "id": "A020",
+     "causes": 2,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "A105",
+     "causes": 4,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "A117",
+     "causes": 5,
+     "warnings_in_answer": 5,
+     "add_old": 2,
+     "add_new": 0
+    },
+    {
+     "id": "A054",
+     "causes": 6,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "A061",
+     "causes": 6,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "A194",
+     "causes": 3,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "B082",
+     "causes": 6,
+     "warnings_in_answer": 1,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "C046",
+     "causes": 0,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    }
+   ],
+   "only_old_items": [
+    {
+     "id": "A117",
+     "cause": "コンセント用サーキットブレーカーのトリップ",
+     "source_id": "gov_lps37165:46:30",
+     "quote": "reset the breakers that may have tripped due to circuit overload or short.",
+     "warning": "WARNING: To carry the fabric assemblies and lower the frame structure requires 12 persons. Serious injuries may result if less than 12 persons attempt these tasks. All lowering should be done on command, using proper liftinfg techniques to prevent injury to personnel. Failure to remove quick release quick release pins when instructed to do so may result injury to personnel."
+    },
+    {
+     "id": "A117",
+     "cause": "コンセント用サーキットブレーカーのトリップ",
+     "source_id": "gov_lps37165:46:30",
+     "quote": "reset the breakers that may have tripped due to circuit overload or short.",
+     "warning": "CAUTION: The structure must be lowered uniformly. Do not twist or turn frame components when handling. Damage to equipment may result. Ensure all quick release pins in the arch assemblies are disengaged before lowering. TM 10602A-13&P LIGHTWEIGHT MAINTENANCE ENCLOSURE (LME) 0005 00 OPERATION UNDER USUAL CONDITIONS"
+    }
+   ]
+  },
+  "agent": {
+   "questions": 8,
+   "add_old": 14,
+   "add_new": 3,
+   "only_old": 11,
+   "only_old_by_question": {
+    "A117": 3,
+    "A054": 5,
+    "A061": 3
+   },
+   "rows": [
+    {
+     "id": "A020",
+     "causes": 2,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "A105",
+     "causes": 4,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "A117",
+     "causes": 5,
+     "warnings_in_answer": 6,
+     "add_old": 3,
+     "add_new": 0
+    },
+    {
+     "id": "A054",
+     "causes": 6,
+     "warnings_in_answer": 9,
+     "add_old": 5,
+     "add_new": 0
+    },
+    {
+     "id": "A061",
+     "causes": 6,
+     "warnings_in_answer": 16,
+     "add_old": 6,
+     "add_new": 3
+    },
+    {
+     "id": "A194",
+     "causes": 6,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "B082",
+     "causes": 6,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    },
+    {
+     "id": "C046",
+     "causes": 0,
+     "warnings_in_answer": 0,
+     "add_old": 0,
+     "add_new": 0
+    }
+   ],
+   "only_old_items": [
+    {
+     "id": "A117",
+     "cause": "コンセント用サーキットブレーカーのトリップ",
+     "source_id": "gov_lps37165:46:30",
+     "quote": "reset the breakers that may have tripped due to circuit overload or short.",
+     "warning": "WARNING: To carry the fabric assemblies and lower the frame structure requires 12 persons. Serious injuries may result if less than 12 persons attempt these tasks. All lowering should be done on command, using proper liftinfg techniques to prevent injury to personnel. Failure to remove quick release quick release pins when instructed to do so may result injury to personnel."
+    },
+    {
+     "id": "A117",
+     "cause": "コンセント用サーキットブレーカーのトリップ",
+     "source_id": "gov_lps37165:46:30",
+     "quote": "reset the breakers that may have tripped due to circuit overload or short.",
+     "warning": "CAUTION: The structure must be lowered uniformly. Do not twist or turn frame components when handling. Damage to equipment may result. Ensure all quick release pins in the arch assemblies are disengaged before lowering. TM 10602A-13&P LIGHTWEIGHT MAINTENANCE ENCLOSURE (LME) 0005 00 OPERATION UNDER USUAL CONDITIONS"
+    },
+    {
+     "id": "A117",
+     "cause": "回路の過負荷または短絡（ブレーカーの繰り返し作動）",
+     "source_id": "gov_lps37165:44:29",
+     "quote": "MAXIMUM LOAD: 70 AMPS",
+     "warning": "CAUTION: The LME should not be operated with one end closed and one open. This causes a “wind sock” effect and can cause damage to the structure. Operation of Doors. Personnel and vehicle doors are located at each end of the structure. These can be rolled to the inside and secured open with attached buckles if desired,0 or left closed in"
+    },
+    {
+     "id": "A054",
+     "cause": "燃料フィルタの詰まりまたは不良",
+     "source_id": "gov_lps37163:70:40",
+     "quote": "Fuel filter element must be indexed properly",
+     "warning": "WARNING: Escaping diesel or JP fuel under pressure can have sufficient force to penetrate skin. Before removing plug, be sure to relieve pressure. Failure to comply could result in serious injury or death. Catch fuel in suitable container. Dispose of fuel in accordance with local ordinances."
+    },
+    {
+     "id": "A054",
+     "cause": "燃料トランスファ（サプライ）ポンプの不良",
+     "source_id": "gov_lps37163:71:41",
+     "quote": "Fuel supply pump should maintain positive minimum pressure of 2-4 psi (15-30 kPa).",
+     "warning": "CAUTION: Dirt in the fuel system can damage components or cause poor engine performance. Always thoroughly clean the area around connection before disconnecting. Always cover all openings after disconnecting. Failure to comply can cause damage to components or poor engine performance."
+    },
+    {
+     "id": "A054",
+     "cause": "燃料トランスファ（サプライ）ポンプの不良",
+     "source_id": "gov_lps37163:71:41",
+     "quote": "Fuel supply pump should maintain positive minimum pressure of 2-4 psi (15-30 kPa).",
+     "warning": "CAUTION: Fuel lines are fragile and can become twisted and damaged during maintenance. Always use one wrench to hold one fitting stationary while the other fitting is loosened or tightened. Failure to comply can cause damage to equipment. Catch fuel in suitable container. Dispose of fuel in accordance with local ordinances."
+    },
+    {
+     "id": "A054",
+     "cause": "燃料噴射ポンプ本体の不良",
+     "source_id": "gov_lps37163:75:44",
+     "quote": "Fuel injection pump gets very hot during operation.",
+     "warning": "CAUTION: Dirt in the fuel system can damage components or cause poor engine performance. Always thoroughly clean the area around connection before disconnecting. Always cover all openings after disconnecting. Failure to comply can cause damage to components or poor engine performance."
+    },
+    {
+     "id": "A054",
+     "cause": "燃料噴射ポンプ本体の不良",
+     "source_id": "gov_lps37163:75:44",
+     "quote": "Fuel injection pump gets very hot during operation.",
+     "warning": "WARNING: Diesel and JP fuels are flammable and toxic to eyes, skin, and respiratory tract. Skin and eye protection required. Avoid repeated/prolonged contact. Provide adequate ventilation. Failure to comply could result in serious injury or death."
+    },
+    {
+     "id": "A061",
+     "cause": "Dirty, defective, or leaking fuel injection nozzles",
+     "source_id": "gov_lps37163:133:68",
+     "quote": "Pull fuel injection nozzle out of cylinder head",
+     "warning": "WARNING: Operating the generator set with any access door open exposes personnel to high noise levels. Hearing protection must be worn when operating or working near the generator set with any access door open. Failure to comply can cause hearing damage or loss."
+    },
+    {
+     "id": "A061",
+     "cause": "Incorrect fuel injection pump timing",
+     "source_id": "gov_lps37163:131:67",
+     "quote": "Check timing marks on back side of front plate",
+     "warning": "CAUTION: Fuel lines are fragile and can become twisted and damaged during maintenance. Always use one wrench to hold one fitting stationary while the other fitting is loosened or tightened. Failure to comply can cause damage to equipment."
+    },
+    {
+     "id": "A061",
+     "cause": "Defective fuel injection pump",
+     "source_id": "gov_lps37163:131:67",
+     "quote": "Inspect injection pump drive gear ID full 360° for metal transfer",
+     "warning": "CAUTION: Fuel lines are fragile and can become twisted and damaged during maintenance. Always use one wrench to hold one fitting stationary while the other fitting is loosened or tightened. Failure to comply can cause damage to equipment."
+    }
+   ]
+  }
+ }
+}

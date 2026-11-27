@@ -63,6 +63,9 @@ def test_警告文は引用より前で_同じ段落の物だけが効く():
     assert warnings_for(later, "Check the oil") == ["CAUTION: Use the ENGINE OFF side."]
     assert warnings_for(later, "Start up the set") == []  # 次の段落の番号で切れる
     assert warnings_for(later, "not in the excerpt") == []
+    wrapped = {"id": "y", "page_start": 1, "page_end": 1,  # 参照の折り返しの番号では切らない (開発用 A061 の取りこぼし)
+               "text": "CAUTION\nCap fuel line openings.\n(2) Remove the line, refer to paragraph\n3.12.4.\n(3) Pull the nozzle."}
+    assert warnings_for(wrapped, "Pull the nozzle") == ["CAUTION: Cap fuel line openings."]
 
 
 def test_G4は引いた塊の警告文が無ければ指し_元の文のまま足す():
