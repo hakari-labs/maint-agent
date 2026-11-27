@@ -1,0 +1,20 @@
+{
+ "config": "agent_sonnet",
+ "settings": {
+  "form": "agent",
+  "q1_model": "claude-haiku-5-5",
+  "answer_model": "claude-sonnet-5-5"
+ },
+ "config_fp": "sha256:53ff89aba5ab90300b0f735584a3fe634b890c162072fc6900ecd2f867aa33c5",
+ "questions_fp": "sha256:e34a46b40fe42c58846d8eeb45525d36fb54ca8d17917b0a92808eef83985d1d",
+ "n": 60,
+ "started_at": "2026-11-27T19:27:18+00:00",
+ "finished_at": null,
+ "calibration": {
+  "kappa": 0.8501199040767387,
+  "n": 150,
+  "at": "2026-11-27T14:23:01.647Z",
+  "shortfall": null,
+  "source": "model_panel"
+ }
+}

@@ -1,0 +1,20 @@
+{
+ "config": "main",
+ "settings": {
+  "form": "agent",
+  "q1_model": "claude-haiku-5-5",
+  "answer_model": "claude-opus-5-5"
+ },
+ "config_fp": "sha256:53ff89aba5ab90300b0f735584a3fe634b890c162072fc6900ecd2f867aa33c5",
+ "questions_fp": "sha256:ac6a17a70a7e90dfca7db1bc88a7ff9e0fcbd45713bc39817872c697cac594f9",
+ "n": 192,
+ "started_at": "2026-11-27T14:42:39+00:00",
+ "finished_at": "2026-11-27T18:45:51+00:00",
+ "calibration": {
+  "kappa": 0.8501199040767387,
+  "n": 150,
+  "at": "2026-11-27T14:23:01.647Z",
+  "shortfall": null,
+  "source": "model_panel"
+ }
+}

@@ -3,3 +3,6 @@
 data/
 __pycache__/
 *.pyc
+
+# テスト用の本番の claude -p の生の応答 (回答の引用 = マニュアルの本文を含むので置かない)
+eval/test_runs/raw/

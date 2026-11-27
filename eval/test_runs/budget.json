@@ -1,0 +1,13 @@
+{
+ "what": "テスト用の本番の claude -p の回数と、上限で決めた事 (2026-11-27〜28)",
+ "limit": {"first": 1500, "raised_to": 2200, "raised_by": "main の裁定 (主の構成だけで約 1,500 回になったため)"},
+ "used": {"dev_checks_before_freeze": 42, "test_runs_raw": 2158, "total": 2200},
+ "test_runs_by_config_kept_rows": {"main": 1531, "rag": 283, "agent_sonnet": 325, "partial_questions_discarded": 19},
+ "configs": {
+  "main": {"questions": 192, "of": 192},
+  "rag": {"questions": 60, "of": 60, "note": "途中で週の利用の上限に当たり、アカウントを切り替えた後に同じ命令で続きから回した"},
+  "agent_sonnet": {"questions": 45, "of": 60, "note": "合計 2,200 回に届いたので、流す順の最初の 45 問で止めた"},
+  "agent_haiku": {"questions": 0, "of": 60, "note": "回していない。主の構成で約 1,500 回を使い、上限の中で 3 つ目の比べを回せないため (main の裁定)"}
+ },
+ "bedrock_titan_embedding_usd": 0.0005
+}
