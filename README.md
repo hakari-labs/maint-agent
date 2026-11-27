@@ -15,6 +15,8 @@
 - `scripts/11_retrieval_compare.py` — 検索の比べ (開発用だけ・`eval/retrieval_dev.json`)
 - `scripts/12_rag_cost.py` — 素の RAG の 1 問の費用 (`eval/rag_cost_dev10.json`)。説明は `eval/week2_eval_report.md`
 - `scripts/13_review_sheet.py` — 人が問いを確かめる HTML (`data/review/review_sheet.html`)
+- `scripts/14_fusion_dev.py` — bm25 を RRF で混ぜる重みと G1 のしきい値を開発用で決める (`eval/fusion_dev.json`・LLM なし)
+- `scripts/16_answer_dev10.py` — 質問の処理を開発用 10 問で回す (`eval/answer_dev10_<形>.json`・説明は `eval/week3_answer_dev10.md`)
 
 実行は `.venv/bin/python -I scripts/<name>.py` (PDF を置いたディレクトリの中からは実行しない)。`data/` は git に入れない。
 
@@ -35,3 +37,25 @@ export CUDA_VISIBLE_DEVICES=""                # 埋め込みは CPU で動かす
   結果は `{id, slug, tm, kind, section, page_start, page_end, text, warning, rank, score, dense_sim, ranks}` の列。
   `kind` = `text` (本文) / `ts_table` (故障探求の表の行) / `ts_flow` (流れ図の分岐) / `ts_page` (流れ図にできなかった頁)。
 - LLM の呼び出しは全部 gateledger の Pipeline を通り、記録は `data/runs/`。料金は `prices/bedrock-global-2026-11.toml` (Bedrock global の単価)。
+
+## 質問に答える (週 3・`hozen ask`)
+
+```bash
+.venv/bin/hozen ask "MEP-805B のエンジンがクランキングするのに始動しない"            # 調査つき (既定)
+.venv/bin/hozen ask "engine cranks but will not start" --form rag --json          # 1 回きりの RAG・JSON で
+.venv/bin/ruff check . && .venv/bin/mypy                                            # 週 3 から書いた物の検査
+```
+
+流れ (設計書 §4.4): Q1 正規化 (Haiku 5.5・問いの設備を 18 冊の TM に当てる) → Q2 検索 (Titan v2・dense・上位 8 塊・名指しの冊に加点)
+→ G1 → Q3 調査 (`--form agent` だけ・Opus 5.5・道具 4 つで最大 6 回) → Q4 回答 (Opus 5.5・§2 の JSON) → G2・G3・G4 → 仕上げ。
+
+| ゲート | 中身 | 落ちた時 |
+|---|---|---|
+| G1 根拠は足りるか (機械的) | 密ベクトルの類似度の最大値が 0.353 未満 (開発用の答えのある 43 問を 1 問も打ち切らない値)、または問いの設備が 18 冊に無い | record。Q3・Q4 は LLM を呼ばずに「根拠なし」 |
+| G2 引用の照合 (機械的) | 引用が指した塊に実在する (空白・大文字小文字をそろえた部分一致・3 語以上)・頁が塊の範囲に入る | repair を 1 回。残った引用は仕上げで外し、引用の残らない候補は落とす (`dropped`) |
+| G3 主張は引用に支えられているか (採点役) | 口だけ。`make_pipeline(judge=...)` で繋ぐ | 繋ぐまでは理由つきで waive (記録に毎回残る) |
+| G4 警告文の引き継ぎ (機械的) | 引用の位置で効いている WARNING / CAUTION (引用より前・同じ段落) が回答に無い | record。仕上げで元の文のまま足す |
+
+- コードから: `from hozen.ask import ask; ask("...", "agent")` (結果は §2 の形に `run_id`・`cost_usd`・`dropped`・`trace` を足した物)。
+- 金額は Bedrock の単価で計算した値 (問い文の埋め込みも記録に入る)。LLM は `claude -p` なので実際の支払いは 0 円。
+- 作業記録の道具は MaintIE の人の注釈 (https://github.com/nlp-tlp/maintie の `gold_release.json` を `data/maintie/` へ・MIT)。別の現場の記録なので、原因の根拠には使わず件数の参考に留める。

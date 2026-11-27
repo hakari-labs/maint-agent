@@ -1,0 +1,1058 @@
+{
+ "form": "agent",
+ "n": 10,
+ "claude_calls": 43,
+ "embedder": "amazon.titan-embed-text-v2:0",
+ "runs": [
+  {
+   "id": "A020",
+   "type": "A",
+   "lang": "en",
+   "style": "doc_en",
+   "question": "On the 10 kW tactical skid-mounted diesel generator set, what should I check and do if there is HIGH OIL PRESSURE?",
+   "gold": [
+    [
+     {
+      "slug": "gov_lps36903",
+      "page": 48
+     }
+    ]
+   ],
+   "run_id": "20261127T122627485Z-568d",
+   "status": "answered",
+   "equipment": [
+    "TM 5-6115-585-34"
+   ],
+   "causes": [
+    {
+     "rank": 1,
+     "cause": "Oil by-pass valve plunger stuck closed",
+     "pages": [
+      "TM 5-6115-585-34 p48",
+      "TM 5-6115-585-34 p48",
+      "TM 5-6115-585-34 p125",
+      "TM 5-6115-585-34 p125"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 2,
+     "cause": "Clogged oil passages",
+     "pages": [
+      "TM 5-6115-585-34 p48",
+      "TM 5-6115-585-34 p48",
+      "TM 5-6115-585-34 p125",
+      "TM 5-6115-585-34 p147"
+     ],
+     "warnings": 0
+    }
+   ],
+   "dropped": [],
+   "missing_info": [],
+   "gold_groups_hit": [
+    true
+   ],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 6,
+   "tool_calls": 6,
+   "cost_usd": 0.166366946,
+   "stage_cost": {
+    "Q1_normalize": 0.00048510000000000003,
+    "Q2_search": 7.54e-07,
+    "Q3_research": 0.100685092,
+    "Q4_answer": 0.065196
+   },
+   "embed_usd": 1.8459999999999998e-06,
+   "llm_seconds": 44.419,
+   "wall_seconds": 44.426
+  },
+  {
+   "id": "A105",
+   "type": "A",
+   "lang": "en",
+   "style": "doc_en",
+   "question": "On the MEP-805B/MEP-815B 30 kW Tactical Quiet generator set, the FAULT INDICATOR displays SHUTDOWN - OVERSPEED. What could be causing this, and what should be checked?",
+   "gold": [
+    [
+     {
+      "slug": "gov_lps37164",
+      "page": 406
+     }
+    ]
+   ],
+   "run_id": "20261127T122711912Z-02d3",
+   "status": "answered",
+   "equipment": [
+    "TM 9-6115-671-14"
+   ],
+   "causes": [
+    {
+     "rank": 1,
+     "cause": "Failed electric actuator on the injection fuel pump",
+     "pages": [
+      "TM 9-6115-671-14 p406",
+      "TM 9-6115-671-14 p436",
+      "TM 9-6115-671-14 p436"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 2,
+     "cause": "Engine-level speed control problem (actuator tests OK)",
+     "pages": [
+      "TM 9-6115-671-14 p406",
+      "TM 9-6115-671-14 p73"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 3,
+     "cause": "One-time or spurious overspeed trip, with no ongoing speed problem",
+     "pages": [
+      "TM 9-6115-671-14 p73",
+      "TM 9-6115-671-14 p73",
+      "TM 9-6115-671-14 p119"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 4,
+     "cause": "Fault in the actuator-to-module connection or in the module itself",
+     "pages": [
+      "TM 9-6115-671-14 p73"
+     ],
+     "warnings": 0
+    }
+   ],
+   "dropped": [],
+   "missing_info": [
+    "The engine-level speed control procedures in TM 9-2815-259-24 are not included in the excerpts.",
+    "None of the excerpts give an overspeed trip RPM setpoint or a check of the flywheel speed sensor's calibration or output value."
+   ],
+   "gold_groups_hit": [
+    true
+   ],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 6,
+   "tool_calls": 6,
+   "cost_usd": 0.190050804,
+   "stage_cost": {
+    "Q1_normalize": 0.0004801,
+    "Q2_search": 1.222e-06,
+    "Q3_research": 0.118993482,
+    "Q4_answer": 0.070576
+   },
+   "embed_usd": 2.704e-06,
+   "llm_seconds": 50.166,
+   "wall_seconds": 50.18
+  },
+  {
+   "id": "A117",
+   "type": "A",
+   "lang": "ja",
+   "style": "ja",
+   "question": "軽量整備用シェルター（LME）の電源コンセントが使えません。考えられる原因と確認すべき点を教えてください。",
+   "gold": [
+    [
+     {
+      "slug": "gov_lps37165",
+      "page": 65
+     }
+    ]
+   ],
+   "run_id": "20261127T122802092Z-9ae9",
+   "status": "answered",
+   "equipment": [
+    "TM 10-5410-284-13&P"
+   ],
+   "causes": [
+    {
+     "rank": 1,
+     "cause": "外部電源が配電ボックスに供給されていない、または端子台への接続が不適切",
+     "pages": [
+      "TM 10-5410-284-13&P p65",
+      "TM 10-5410-284-13&P p63",
+      "TM 10-5410-284-13&P p62"
+     ],
+     "warnings": 2
+    },
+    {
+     "rank": 2,
+     "cause": "コンセント用サーキットブレーカーのトリップ",
+     "pages": [
+      "TM 10-5410-284-13&P p65",
+      "TM 10-5410-284-13&P p19",
+      "TM 10-5410-284-13&P p46"
+     ],
+     "warnings": 1
+    },
+    {
+     "rank": 3,
+     "cause": "GFCI（漏電保護）コンセントの作動（トリップ）",
+     "pages": [
+      "TM 10-5410-284-13&P p40",
+      "TM 10-5410-284-13&P p40",
+      "TM 10-5410-284-13&P p19"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 4,
+     "cause": "回路の過負荷または短絡（ブレーカーの繰り返し作動）",
+     "pages": [
+      "TM 10-5410-284-13&P p65",
+      "TM 10-5410-284-13&P p62",
+      "TM 10-5410-284-13&P p44"
+     ],
+     "warnings": 1
+    },
+    {
+     "rank": 5,
+     "cause": "配電ボックス内部部品の不良（サーキットブレーカー、GFCIレセプタクル、端子台、配電ブロック、電源コード）",
+     "pages": [
+      "TM 10-5410-284-13&P p102",
+      "TM 10-5410-284-13&P p102",
+      "TM 10-5410-284-13&P p112"
+     ],
+     "warnings": 2
+    }
+   ],
+   "dropped": [],
+   "missing_info": [],
+   "gold_groups_hit": [
+    true
+   ],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 4,
+   "tool_calls": 2,
+   "cost_usd": 0.13231565,
+   "stage_cost": {
+    "Q1_normalize": 0.0003377,
+    "Q2_search": 1.508e-06,
+    "Q3_research": 0.039820442,
+    "Q4_answer": 0.092156
+   },
+   "embed_usd": 1.95e-06,
+   "llm_seconds": 43.44,
+   "wall_seconds": 43.446
+  },
+  {
+   "id": "A054",
+   "type": "A",
+   "lang": "ja",
+   "style": "ja",
+   "question": "6068TF151ディーゼルエンジンがクランキングはするのに始動しません。何が原因として考えられ、どこを点検すべきですか？",
+   "gold": [
+    [
+     {
+      "slug": "gov_lps37163",
+      "page": 33
+     },
+     {
+      "slug": "gov_lps37163",
+      "page": 82
+     }
+    ]
+   ],
+   "run_id": "20261127T122845540Z-0204",
+   "status": "answered",
+   "equipment": [
+    "TM 9-2815-260-24"
+   ],
+   "causes": [
+    {
+     "rank": 1,
+     "cause": "燃料フィルタの詰まりまたは不良",
+     "pages": [
+      "TM 9-2815-260-24 p33",
+      "TM 9-2815-260-24 p68",
+      "TM 9-2815-260-24 p70"
+     ],
+     "warnings": 2
+    },
+    {
+     "rank": 2,
+     "cause": "燃料ラインへのエア混入、または燃料ラインの閉塞",
+     "pages": [
+      "TM 9-2815-260-24 p33",
+      "TM 9-2815-260-24 p65"
+     ],
+     "warnings": 2
+    },
+    {
+     "rank": 3,
+     "cause": "燃料トランスファ（サプライ）ポンプの不良",
+     "pages": [
+      "TM 9-2815-260-24 p33",
+      "TM 9-2815-260-24 p71"
+     ],
+     "warnings": 3
+    },
+    {
+     "rank": 4,
+     "cause": "燃料噴射ノズルの開弁圧または噴霧パターンの不良",
+     "pages": [
+      "TM 9-2815-260-24 p82"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 5,
+     "cause": "燃料噴射ポンプのタイミング不良",
+     "pages": [
+      "TM 9-2815-260-24 p82"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 6,
+     "cause": "燃料噴射ポンプ本体の不良",
+     "pages": [
+      "TM 9-2815-260-24 p82",
+      "TM 9-2815-260-24 p75"
+     ],
+     "warnings": 2
+    }
+   ],
+   "dropped": [],
+   "missing_info": [
+    "提供された抜粋（TM 9-2815-260-24）には、対象エンジンが6068TF151であることを確認できる記述がありません。適用機種を確認してください。",
+    "両フローチャートとも最初にエンドアイテム側のトラブルシューティング（TM 9-6115-672-14など）を行うよう指示していますが、その内容は抜粋に含まれていません。",
+    "paragraph 3.12.4（燃料ライン）、4.6.2（噴射ノズル）、5.3.1（噴射ポンプ／タイミング）の具体的な手順と規定値は抜粋に含まれていません。",
+    "過去の作業記録（類似事例）のデータは提供されていないため、past_casesはnullとしています。"
+   ],
+   "gold_groups_hit": [
+    true
+   ],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 4,
+   "tool_calls": 3,
+   "cost_usd": 0.168153916,
+   "stage_cost": {
+    "Q1_normalize": 0.00043620000000000003,
+    "Q2_search": 1.4299999999999999e-06,
+    "Q3_research": 0.05161228599999999,
+    "Q4_answer": 0.116104
+   },
+   "embed_usd": 1.7159999999999997e-06,
+   "llm_seconds": 52.506,
+   "wall_seconds": 52.513
+  },
+  {
+   "id": "A061",
+   "type": "A",
+   "lang": "en",
+   "style": "field_en",
+   "question": "Our 6068TF151 6.8L six-cylinder diesel is burning way more fuel than it should. How do we run this down?",
+   "gold": [
+    [
+     {
+      "slug": "gov_lps37163",
+      "page": 39
+     },
+     {
+      "slug": "gov_lps37163",
+      "page": 87
+     }
+    ]
+   ],
+   "run_id": "20261127T122938054Z-dde2",
+   "status": "answered",
+   "equipment": [
+    "TM 9-2815-260-24"
+   ],
+   "causes": [
+    {
+     "rank": 1,
+     "cause": "Dirty, defective, or leaking fuel injection nozzles",
+     "pages": [
+      "TM 9-2815-260-24 p87",
+      "TM 9-2815-260-24 p77",
+      "TM 9-2815-260-24 p133",
+      "TM 9-2815-260-24 p136",
+      "TM 9-2815-260-24 p138",
+      "TM 9-2815-260-24 p138"
+     ],
+     "warnings": 7
+    },
+    {
+     "rank": 2,
+     "cause": "Leaks in the fuel system",
+     "pages": [
+      "TM 9-2815-260-24 p39",
+      "TM 9-2815-260-24 p65"
+     ],
+     "warnings": 2
+    },
+    {
+     "rank": 3,
+     "cause": "Incorrect fuel injection pump timing",
+     "pages": [
+      "TM 9-2815-260-24 p87",
+      "TM 9-2815-260-24 p131",
+      "TM 9-2815-260-24 p181"
+     ],
+     "warnings": 4
+    },
+    {
+     "rank": 4,
+     "cause": "Defective fuel injection pump",
+     "pages": [
+      "TM 9-2815-260-24 p87",
+      "TM 9-2815-260-24 p77",
+      "TM 9-2815-260-24 p131"
+     ],
+     "warnings": 3
+    },
+    {
+     "rank": 5,
+     "cause": "Defective turbocharger",
+     "pages": [
+      "TM 9-2815-260-24 p87",
+      "TM 9-2815-260-24 p88"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 6,
+     "cause": "Improperly adjusted valves, low engine compression, or worn/stuck valves",
+     "pages": [
+      "TM 9-2815-260-24 p87",
+      "TM 9-2815-260-24 p87",
+      "TM 9-2815-260-24 p87"
+     ],
+     "warnings": 0
+    }
+   ],
+   "dropped": [],
+   "missing_info": [
+    "Both flowcharts begin with end item troubleshooting in TM 9-6115-672-14 (or other applicable TM). That manual is not in the excerpts.",
+    "The excerpts (TM 9-2815-260-24) do not name the engine model, so they do not confirm they apply to the 6068TF151.",
+    "These procedures are referenced but not included: para 3.12.4 (fuel leak check), 4.4.1 (turbocharger), 4.7.2 (valve adjustment), 3.7.1 (compression), 4.7.4 (valves/seats). The pump timing values and Table 5-2 from para 5.3.1 are also missing.",
+    "Symptom details would help narrow it down: black or gray smoke, visible fuel leaks, and operating load and hours."
+   ],
+   "gold_groups_hit": [
+    true
+   ],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 5,
+   "tool_calls": 6,
+   "cost_usd": 0.28266106599999996,
+   "stage_cost": {
+    "Q1_normalize": 0.0004427,
+    "Q2_search": 8.319999999999999e-07,
+    "Q3_research": 0.10847353400000001,
+    "Q4_answer": 0.17374399999999998
+   },
+   "embed_usd": 2.366e-06,
+   "llm_seconds": 73.955,
+   "wall_seconds": 73.961
+  },
+  {
+   "id": "A194",
+   "type": "A",
+   "lang": "ja",
+   "style": "ja",
+   "question": "LCM-8上陸用舟艇の操舵装置で、舵の動きが遅いです。何を確認すればいいですか？",
+   "gold": [
+    [
+     {
+      "slug": "gov_lps37193",
+      "page": 100
+     },
+     {
+      "slug": "gov_lps37193",
+      "page": 122
+     }
+    ]
+   ],
+   "run_id": "20261127T123052017Z-dda5",
+   "status": "answered",
+   "equipment": [
+    "TM 55-1905-217-12"
+   ],
+   "causes": [
+    {
+     "rank": 1,
+     "cause": "ポンプ吐出側ボールバルブの設定誤り（船体番号8500～8519）",
+     "pages": [
+      "TM 55-1905-217-12 p100",
+      "TM 55-1905-217-12 p178"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 2,
+     "cause": "フローコントロールバルブ（フローディバイダ）の詰まりまたは故障",
+     "pages": [
+      "TM 55-1905-217-12 p122",
+      "TM 55-1905-217-12 p178",
+      "TM 55-1905-217-12 p182",
+      "TM 55-1905-217-12 p181"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 3,
+     "cause": "ポンプ1台のみの運転、またはポンプの不調（船体番号8520～8560、8580～8618）",
+     "pages": [
+      "TM 55-1905-217-12 p178",
+      "TM 55-1905-217-12 p178",
+      "TM 55-1905-217-12 p180"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 4,
+     "cause": "作動油の量不足",
+     "pages": [
+      "TM 55-1905-217-12 p178",
+      "TM 55-1905-217-12 p180"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 5,
+     "cause": "ステアリングシリンダの内部リーク、またはラザレットのシリンダ用ボールバルブの閉状態",
+     "pages": [
+      "TM 55-1905-217-12 p181",
+      "TM 55-1905-217-12 p181"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 6,
+     "cause": "リリーフバルブの設定圧が低い",
+     "pages": [
+      "TM 55-1905-217-12 p181",
+      "TM 55-1905-217-12 p182"
+     ],
+     "warnings": 0
+    }
+   ],
+   "dropped": [],
+   "missing_info": [
+    "船体番号（8500～8519か、8520～8560・8580～8618か）によって点検箇所と設定値が異なります",
+    "トラブルシューティング表の記載は各ページの Step 1 のみで、それ以降の手順は抜粋に含まれていません"
+   ],
+   "gold_groups_hit": [
+    true
+   ],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 4,
+   "tool_calls": 3,
+   "cost_usd": 0.145136146,
+   "stage_cost": {
+    "Q1_normalize": 0.0003663,
+    "Q2_search": 1.222e-06,
+    "Q3_research": 0.046028624,
+    "Q4_answer": 0.09874
+   },
+   "embed_usd": 1.8459999999999998e-06,
+   "llm_seconds": 48.799,
+   "wall_seconds": 48.802
+  },
+  {
+   "id": "B082",
+   "type": "B",
+   "lang": "en",
+   "style": "field_en",
+   "question": "Our MEP-805B 30 kW genset won't fire up in the cold, and troubleshooting has brought us to the ETHER START switch. How do we test that switch?",
+   "gold": [
+    [
+     {
+      "slug": "gov_lps37164",
+      "page": 202
+     }
+    ],
+    [
+     {
+      "slug": "gov_lps37164",
+      "page": 271
+     }
+    ]
+   ],
+   "run_id": "20261127T123140820Z-74eb",
+   "status": "answered",
+   "equipment": [
+    "TM 9-6115-671-14"
+   ],
+   "causes": [
+    {
+     "rank": 1,
+     "cause": "ETHER START switch (S9, item 11, Figure 4-12) is defective: its contacts do not open or close correctly.",
+     "pages": [
+      "TM 9-6115-671-14 p271",
+      "TM 9-6115-671-14 p271",
+      "TM 9-6115-671-14 p271",
+      "TM 9-6115-671-14 p202"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 2,
+     "cause": "Loose connections, loose mounting hardware or other damage at the ETHER START switch.",
+     "pages": [
+      "TM 9-6115-671-14 p271"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 3,
+     "cause": "Ether solenoid relay is defective.",
+     "pages": [
+      "TM 9-6115-671-14 p202"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 4,
+     "cause": "Ether cylinder is missing, empty or defective.",
+     "pages": [
+      "TM 9-6115-671-14 p202"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 5,
+     "cause": "Ether solenoid valve is faulty.",
+     "pages": [
+      "TM 9-6115-671-14 p202"
+     ],
+     "warnings": 0
+    },
+    {
+     "rank": 6,
+     "cause": "Low or no battery charge.",
+     "pages": [
+      "TM 9-6115-671-14 p202"
+     ],
+     "warnings": 0
+    }
+   ],
+   "dropped": [],
+   "missing_info": [
+    "Procedures for para 4.11.7 (ether cylinder), 4.11.8 (ether solenoid valve) and 4.11.9 (ether solenoid relay) are not in the excerpts.",
+    "Schematic FO-1 (terminal identification for the ETHER START switch) is not in the excerpts.",
+    "No past work order data was provided."
+   ],
+   "gold_groups_hit": [
+    true,
+    true
+   ],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 6,
+   "tool_calls": 5,
+   "cost_usd": 0.198818872,
+   "stage_cost": {
+    "Q1_normalize": 0.000317,
+    "Q2_search": 9.88e-07,
+    "Q3_research": 0.088292884,
+    "Q4_answer": 0.110208
+   },
+   "embed_usd": 1.8719999999999998e-06,
+   "llm_seconds": 58.616,
+   "wall_seconds": 58.621
+  },
+  {
+   "id": "C039",
+   "type": "C",
+   "lang": "en",
+   "style": "field_en",
+   "question": "The parking brake on the aircraft tug won't hold it on a slope. How do we inspect and adjust it?",
+   "gold": [],
+   "run_id": "20261127T123239443Z-c2de",
+   "status": "no_evidence",
+   "equipment": [],
+   "causes": [],
+   "dropped": [],
+   "missing_info": [
+    "問いの設備 'aircraft tug' は、取り込んだ 18 冊のどれにも当たらない"
+   ],
+   "gold_groups_hit": [],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "fail",
+     "findings": 1
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "cost_usd": 0.000265024,
+   "stage_cost": {
+    "Q1_normalize": 0.0002644,
+    "Q2_search": 6.24e-07
+   },
+   "embed_usd": 6.24e-07,
+   "llm_seconds": 3.011,
+   "wall_seconds": 3.012
+  },
+  {
+   "id": "C046",
+   "type": "C",
+   "lang": "ja",
+   "style": "ja",
+   "question": "補助発電機マニュアルに記載された、エンジン冷却系用防錆剤の販売業者のカタログ番号は何ですか。",
+   "gold": [],
+   "run_id": "20261127T123242456Z-2c88",
+   "status": "no_evidence",
+   "equipment": [
+    "TM 5-685"
+   ],
+   "causes": [],
+   "dropped": [],
+   "missing_info": [
+    "提示された抜粋(TM 5-685 付録D・付録A)には、エンジン冷却系用防錆剤(corrosion inhibitor)の販売業者のカタログ番号は記載されていません。",
+    "抜粋に記載されているのは、政府ストック番号(stock number 6850-00-753-4967、p106)と仕様番号(Inhibitor, Corrosion O-1-490、p106)のみです。これらは販売業者のカタログ番号ではありません。",
+    "販売業者のカタログ番号を確認するには、エンジンメーカーの資料、または付録Aに参照文献として挙げられている TB 750-651(Use of Antifreeze Solutions, Antifreeze Extender, and Cleaning Compounds in Engine Cooling Systems)が必要です。"
+   ],
+   "gold_groups_hit": [],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 6,
+   "tool_calls": 6,
+   "cost_usd": 0.120274604,
+   "stage_cost": {
+    "Q1_normalize": 0.00047989999999999996,
+    "Q2_search": 1.5599999999999997e-06,
+    "Q3_research": 0.092081144,
+    "Q4_answer": 0.027711999999999997
+   },
+   "embed_usd": 2.7039999999999994e-06,
+   "llm_seconds": 36.897,
+   "wall_seconds": 36.9
+  },
+  {
+   "id": "C018",
+   "type": "C",
+   "lang": "en",
+   "style": "field_en",
+   "question": "The hoist on our overhead bridge crane lets the load creep down after I release the button. What needs inspecting or adjusting?",
+   "gold": [],
+   "run_id": "20261127T123319357Z-8693",
+   "status": "no_evidence",
+   "equipment": [],
+   "causes": [],
+   "dropped": [],
+   "missing_info": [
+    "問いの設備 'the hoist on our overhead bridge crane' は、取り込んだ 18 冊のどれにも当たらない"
+   ],
+   "gold_groups_hit": [],
+   "gates": [
+    {
+     "gate": "Q1_json",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G1_grounds",
+     "attempt": 1,
+     "verdict": "fail",
+     "findings": 1
+    },
+    {
+     "gate": "G2_quotes",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    },
+    {
+     "gate": "G3_supported",
+     "attempt": 1,
+     "verdict": "waived",
+     "findings": 0
+    },
+    {
+     "gate": "G4_warnings",
+     "attempt": 1,
+     "verdict": "pass",
+     "findings": 0
+    }
+   ],
+   "llm_calls": 1,
+   "tool_calls": 0,
+   "cost_usd": 0.000353202,
+   "stage_cost": {
+    "Q1_normalize": 0.0003525,
+    "Q2_search": 7.019999999999999e-07
+   },
+   "embed_usd": 7.019999999999999e-07,
+   "llm_seconds": 9.691,
+   "wall_seconds": 9.692
+  }
+ ]
+}

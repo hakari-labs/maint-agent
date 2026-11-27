@@ -42,3 +42,11 @@ input = 0.50
 output = 2.50
 cache_read = 0.05
 cache_write = 0.625
+
+# 埋め込み (問い文を引く時だけ・週 3 から記録に入れる)。Titan に global の口は無く、使っている ap-southeast-2 の単価
+# (AWS の料金 API・2026-11-27・hozen.search.BedrockEmbedder.PRICES と同じ値)。出力のトークンは無い。
+[models."amazon.titan-embed-text-v2:0"]
+input = 0.026
+output = 0.0
+cache_read = 0.0
+cache_write = 0.0

@@ -17,7 +17,7 @@ dependencies = [
 
 [project.optional-dependencies]
 bedrock = ["anthropic[bedrock]>=1.0"]
-dev = ["pytest>=8"]
+dev = ["pytest>=8", "ruff>=0.17", "mypy>=2.4"]
 
 [project.scripts]
 hozen = "hozen.cli:main"
@@ -27,3 +27,27 @@ packages = ["hozen"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+
+# 型と書き方の検査。週 3 から書いた物と、触ったファイルだけを通す。週 2 までの分 (下の一覧) は触る時に直す。
+[tool.ruff]
+line-length = 120
+target-version = "py312"
+extend-exclude = [
+    "hozen/chunk.py", "hozen/corpus.py", "hozen/detect.py", "hozen/evalset.py", "hozen/flow.py", "hozen/ingest.py",
+    "hozen/metrics.py", "hozen/rag.py", "hozen/search.py", "hozen/tables.py", "hozen/review/",
+    "scripts/0*.py", "scripts/1[0-3]_*.py", "scripts/15_build_evalset_w3.py",  # 15 は評価セットの担当が作業中 "tests/test_flow.py", "tests/test_llm.py", "tests/test_metrics.py",
+    "tests/test_search.py", "tests/test_tables.py",
+]
+
+[tool.mypy]
+strict = true
+files = ["hozen/ask.py", "hozen/gates.py", "hozen/research.py", "hozen/workorders.py", "hozen/llm.py", "hozen/cli.py"]
+
+[[tool.mypy.overrides]]  # 週 2 までの分。import はたどるが、中の誤りは触る時に直す
+module = ["hozen.chunk", "hozen.corpus", "hozen.detect", "hozen.evalset", "hozen.flow", "hozen.ingest",
+          "hozen.metrics", "hozen.rag", "hozen.search", "hozen.tables"]
+ignore_errors = true
+
+[[tool.mypy.overrides]]  # 型の情報を持たない外の道具
+module = ["lancedb.*", "pyarrow.*", "fastembed.*", "boto3.*", "botocore.*", "fitz.*", "pymupdf.*"]
+ignore_missing_imports = true

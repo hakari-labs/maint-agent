@@ -2,6 +2,7 @@
 
 - ClaudeCLIProvider: Claude Code の `claude -p` を包む。AWS の鍵が来るまでの代わり。
 - BedrockProvider: Amazon Bedrock (AnthropicBedrockMantle)。鍵が来たら差し替える口で、まだ一度も呼んでいない。
+- recorded_embedding: Bedrock の埋め込み (問い文を引く時) も、LLM と同じ記録に 1 件の呼び出しとして残す。
 
 どちらも料金表のモデル名 (claude-sonnet-5-5 など) で頼み、応えたモデルを同じ名前の形で返す。
 金額は gateledger が料金表の単価で出す。Bedrock の global の口は一次の API と同額 (設計書 §5.2) なので、
@@ -15,10 +16,13 @@ import json
 import re
 import subprocess
 import tempfile
+import time
+from collections.abc import Iterator
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any
+from typing import Any, ClassVar
 
-from gateledger import AnthropicProvider, Completion, Usage
+from gateledger import AnthropicProvider, Completion, StageContext, Usage
 
 
 class ClaudeCLIProvider:
@@ -42,7 +46,8 @@ class ClaudeCLIProvider:
                "--verbose", "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
                "--system-prompt", system or "You are a careful assistant."]
         with tempfile.TemporaryDirectory() as cwd:  # 作業場所の CLAUDE.md などを読ませない
-            proc = subprocess.run(cmd, input=lines, capture_output=True, text=True, cwd=cwd, timeout=self.timeout)
+            proc = subprocess.run(cmd, input=lines, capture_output=True, text=True, cwd=cwd, timeout=self.timeout,
+                                  check=False)  # 終了コードより result の行を見る (下で理由つきで止める)
         events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
         result = next((e for e in events if e.get("type") == "result"), None)
         if result is None:
@@ -53,7 +58,7 @@ class ClaudeCLIProvider:
         return completion_from_cli(result)
 
 
-def completion_from_cli(result: dict) -> Completion:
+def completion_from_cli(result: dict[str, Any]) -> Completion:
     """`claude -p` の result の行を Completion にする。応えたモデルが 2 つ以上なら、1 件の記録にできないので止める。"""
     if result.get("is_error"):
         raise RuntimeError(f"claude -p がエラーを返しました: {result.get('result')!r}")
@@ -80,7 +85,7 @@ class BedrockProvider:
     サーバー側の振り替え (fallbacks) は Bedrock に無いので切る。
     """
 
-    MODEL_IDS = {"claude-sonnet-4-6": "global.anthropic.claude-sonnet-4-6",
+    MODEL_IDS: ClassVar[dict[str, str]] = {"claude-sonnet-4-6": "global.anthropic.claude-sonnet-4-6",
                  "claude-haiku-4-5": "global.anthropic.claude-haiku-4-5-20251001-v1:0"}
 
     def __init__(self, client: Any = None, *, region: str | None = None, max_tokens: int = 8_000) -> None:
@@ -101,6 +106,21 @@ def short_model_name(model_id: str) -> str:
     return re.sub(r"-\d{8}(-v\d+(:\d+)?)?$|-v\d+(:\d+)?$", "", name)
 
 
-def image_block(png: bytes) -> dict:
+def image_block(png: bytes) -> dict[str, Any]:
     """Messages API の画像ブロック (PNG)。"""
     return {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(png).decode()}}
+
+
+@contextmanager
+def recorded_embedding(ctx: StageContext, embedder: Any) -> Iterator[None]:
+    """中で使った埋め込みのトークン (何回引いても合わせて) を、呼び出し 1 件として記録する (金額は料金表の単価)。
+
+    トークンを数える埋め込み (hozen.search.BedrockEmbedder の tokens) だけが対象で、手元の埋め込みと、
+    トークンを使わなかった時は記録しない。同じ埋め込みを別のスレッドと共有しない前提 (数え方が差分のため)。
+    """
+    before = getattr(embedder, "tokens", None)
+    started = time.perf_counter()
+    yield
+    if before is not None and embedder.tokens > before:
+        ctx.record_call(model=embedder.name, served=embedder.name, usage=Usage(input=embedder.tokens - before),
+                        latency_ms=round((time.perf_counter() - started) * 1000))
