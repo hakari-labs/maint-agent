@@ -27,6 +27,8 @@ def test_G1は類似度が低い時と_名指しの設備が索引に無い時�
     assert grounds_findings(MIN_TOP_SIM + 0.1, "MEP-805B", ["TM 9-6115-671-14"]) == []
     assert "類似度" in grounds_findings(MIN_TOP_SIM - 0.01, None, [])[0]
     assert "forklift" in grounds_findings(0.9, "forklift", [])[0]
+    # 作業記録を聞く問い (D) は、マニュアルとの類似度と設備の判定を当てない
+    assert grounds_findings(MIN_TOP_SIM - 0.01, "heavy mining machines", [], asks_work_orders=True) == []
 
 
 def test_G2は改行と大文字小文字の違いを許し_無い文と頁の外を指す():

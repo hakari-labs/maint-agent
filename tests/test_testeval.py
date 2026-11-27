@@ -163,3 +163,27 @@ def test_レポートは回していない欄を空にし_回した構成の数�
     assert "| 答えの無い問いへの誤答率 (C) | 0.0% [0.0%, 0.0%] | 1 |" in report
     assert "支えの無い主張の率 (参考: 採点役は未校正)" in report
     assert "| agent − rag | 1 問の費用 (平均) | +0.0000 [+0.0000, +0.0000] | 2 |" in report
+
+
+def test_合議の確認でも本番を始められ_合議の校正は推定と出す(env, tmp_path):
+    cfg, run, out = env
+    ledger = Ledger(tmp_path / "runs")
+    qs = [{"id": "A1", "review_status": "panel_checked"}, {"id": "A2", "review_status": "llm_checked"}]
+    problems = testeval.readiness_problems(qs, ledger, "supported@x", "claude-sonnet-5-5")
+    assert "確認 (人か合議) が済んでいない問いが 1 問 (例 A2)" in problems[0]
+
+    rows = run(REPLIES)
+    state = json.loads((out / "run.json").read_text())
+    state["calibration"] = {"kappa": 0.8501, "n": 150, "at": "t", "shortfall": None, "source": "model_panel"}
+    report = render_report(cfg, {"rag": (state, rows)}, excluded=[{"id": "B007", "type": "B"}])
+    assert "支えの無い主張の率 (採点役 (合議の校正・κ 0.85) による推定)" in report
+    assert "**model_panel の校正**" in report and "流さなかった問い: 1 問 (B007)" in report
+
+
+def test_比べの問いは種類で層別に割合どおり選び_同じ種なら同じ一覧():
+    qs = [{"id": f"{t}{i:03d}", "type": t} for t, n in [("A", 84), ("B", 36), ("C", 49), ("D", 23)] for i in range(n)]
+    s1, s2 = testeval.make_sample(qs, 60, 7), testeval.make_sample(qs, 60, 7)
+
+    assert s1 == s2 and s1["by_type"] == {"A": 26, "B": 11, "C": 16, "D": 7}
+    assert len(set(s1["ids"])) == 60 and s1["main_order"][:60] == s1["ids"]
+    assert sorted(s1["main_order"]) == sorted(q["id"] for q in qs)

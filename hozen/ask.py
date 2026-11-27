@@ -57,7 +57,10 @@ Question: {question}
 
 Return JSON only:
 {{"named_equipment": "<the equipment the question names, as written, or null if it names none>",
-  "equipment": ["<TM numbers above that cover that equipment; [] if none of them do>"]}}"""
+  "equipment": ["<TM numbers above that cover that equipment; [] if none of them do>"],
+  "asks_work_orders": <true if the question asks what past work orders or maintenance records show, else false>}}
+Equipment means a machine or end item (a generator set, a truck, a crane). A part or component alone
+(a pin, a brake, a sensor, a switch, an engine) is not equipment: if the question names only parts, named_equipment is null."""
 
 ANSWER_SYSTEM = (
     "You answer equipment maintenance questions using only the given manual excerpts. "
@@ -118,7 +121,8 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
         reply = parse_json(ctx.llm.complete([{"role": "user", "content": prompt}], system=Q1_SYSTEM).text)
         equipment = [str(e) for e in reply.get("equipment") or [] if e in catalog]
         return {"question": question, "named_equipment": reply.get("named_equipment") or None,
-                "equipment": equipment} | ({"q1_error": reply["parse_error"]} if "parse_error" in reply else {})
+                "equipment": equipment, "asks_work_orders": reply.get("asks_work_orders") is True} | (
+            {"q1_error": reply["parse_error"]} if "parse_error" in reply else {})
 
     pipe.gate("Q1_normalize", Gate("Q1_json", check=lambda out, _: "q1_error" not in out, on_fail="repair"))
 
@@ -129,7 +133,8 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
         top_sim = max((h["dense_sim"] for h in pool), default=0.0)  # 加点で並びが変わっても、似ている度合いは元の値
         return q1 | {"chunks": [_slim(h) for h in pool[:top_k]], "top_sim": top_sim,
                      "retrieved": [{k: h[k] for k in ("slug", "page_start", "page_end")} for h in pool[:top_k]],
-                     "no_grounds": grounds_findings(top_sim, q1["named_equipment"], q1["equipment"])}
+                     "no_grounds": grounds_findings(top_sim, q1["named_equipment"], q1["equipment"],
+                                                   q1.get("asks_work_orders", False))}
 
     pipe.gate("Q2_search", Gate("G1_grounds", check=lambda out, _: out["no_grounds"], on_fail="record"))
 

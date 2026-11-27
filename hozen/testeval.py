@@ -8,7 +8,10 @@
 - 凍結した指紋と今の指紋が違えば回さない (テスト用を見た後に構成やコードを直して回し直させない)。
 - 回し終えた構成は二度と回さない。途中で落ちた時は、同じ指紋・同じ問いのまま、残りの問いだけを続きから流す。
 - どれかの構成を回し始めた後は、凍結し直せない。
-- 本番は、テスト用の問いが全部人の確認済み (`human_checked`) で、採点役の校正が台帳にある時だけ始める。
+- 本番は、テスト用の問いが全部確認済み (人の `human_checked` か、別の 2 つのモデルの合議の `panel_checked`) で、
+  採点役の校正が台帳にある時だけ始める。合議の確認と合議のラベルの校正は人の物ではないので、レポートにそう出す。
+- 比べの構成 (main 以外) は、回す前に種を固定して層別に無作為に選んだ問い (compare_sample) だけに流す。
+  選んだ一覧は凍結の指紋に入り、選び直せない (sample は一覧があれば止める)。
 開発用の問いを代わりに流す確かめ (stand_in) は data/test_standin/ に書き、上の記録には触らない。
 """
 
@@ -27,7 +30,7 @@ from pathlib import Path
 from typing import Any
 
 import gateledger
-from gateledger import Judge, Ledger, Provider, Rubric
+from gateledger import MIN_KAPPA, MIN_LABELS, Judge, Ledger, Provider, Rubric
 from gateledger.records import fingerprint
 
 from . import DATA, ROOT
@@ -83,8 +86,9 @@ def _sha(paths: Iterable[Path]) -> str:
 
 
 def fingerprint_parts(config: Path = CONFIG) -> dict[str, str]:
-    """答えを変えうる物の指紋。構成・コード (hozen と gateledger)・基準の版・料金表・索引・冊の一覧・作業記録。"""
+    """答えを変えうる物の指紋。構成・コード (hozen と gateledger)・基準の版・料金表・索引・冊の一覧・作業記録・比べの問い。"""
     cfg = load_config(config)
+    sample = ROOT / cfg["compare_sample"] if cfg.get("compare_sample") else None
     library = sorted(Path(gateledger.__file__).parent.rglob("*.py")) + sorted(
         Path(gateledger.__file__).parent.rglob("*.toml")
     )
@@ -97,7 +101,7 @@ def fingerprint_parts(config: Path = CONFIG) -> dict[str, str]:
         "index": _sha([index_dir(cfg["embedder"]) / "meta.json"]),
         "catalog": _sha([CATALOG]),
         "work_orders": _sha([WORK_ORDERS]),
-    }
+    } | ({"compare_sample": _sha([sample]) if sample.exists() else "なし"} if sample else {})
 
 
 def _git(*args: str) -> str:
@@ -140,15 +144,53 @@ def check_frozen(config: Path = CONFIG, frozen: Path = FREEZE) -> str:
     return str(record["fingerprint"])
 
 
+CHECKED = ("human_checked", "panel_checked")  # 人の確認か、別の 2 つのモデルの合議の確認 (hozen.review.panel)
+
+
 def readiness_problems(questions: Sequence[Row], ledger: Ledger, rubric_id: str, judge_model: str) -> list[str]:
-    """本番を始めてよいか。人の確認が残る問いと、採点役の校正の有無。"""
+    """本番を始めてよいか。確認 (人か合議) が残る問いと、採点役の校正の有無。"""
     problems = []
-    unchecked = [q["id"] for q in questions if q.get("review_status") != "human_checked"]
+    unchecked = [q["id"] for q in questions if q.get("review_status") not in CHECKED]
     if unchecked:
-        problems.append(f"人の確認が済んでいない問いが {len(unchecked)} 問 (例 {', '.join(unchecked[:5])})")
+        problems.append(f"確認 (人か合議) が済んでいない問いが {len(unchecked)} 問 (例 {', '.join(unchecked[:5])})")
     if ledger.calibration(rubric_id, judge_model) is None:
         problems.append(f"採点役 {judge_model} × {rubric_id} の校正が台帳 {ledger.calibrations_path} に無い")
     return problems
+
+
+def make_sample(questions: Sequence[Row], n: int, seed: int) -> dict[str, Any]:
+    """比べの問いを種類で層別に無作為に n 問選ぶ (種類ごとの数は割合に比例・端数は大きい順に 1 問ずつ)。
+
+    ids は混ぜた順で、main の流す順 (main_order) は、選んだ問いを先に、残りを同じ種で混ぜた順にする。CLI の回数の
+    上限で途中で止まっても、比べの対が残り、流し終えた問いが種類で偏らないようにするため。テスト用の答えや数字は見ない。
+    """
+    rng = random.Random(seed)
+    types = sorted({q["type"] for q in questions})
+    by_type = {t: sorted(q["id"] for q in questions if q["type"] == t) for t in types}
+    quota = {t: n * len(by_type[t]) / len(questions) for t in types}
+    take = {t: math.floor(quota[t]) for t in types}
+    for t in sorted(types, key=lambda t: (-(quota[t] - take[t]), t))[: n - sum(take.values())]:
+        take[t] += 1
+    ids = [i for t in types for i in sorted(rng.sample(by_type[t], take[t]))]
+    rest = [q["id"] for q in questions if q["id"] not in set(ids)]
+    rng.shuffle(ids)  # 流す順も混ぜる (途中で止まっても、流し終えた分が種類で偏らない)
+    rng.shuffle(rest)
+    return {
+        "how": f"種類で層別・種類ごとの数は割合に比例 (端数は大きい順)・random.Random({seed}) で種類ごとに無作為に選んだ",
+        "seed": seed,
+        "n": n,
+        "population": len(questions),
+        "by_type": take,
+        "ids": ids,
+        "main_order": ids + rest,
+    }
+
+
+def order_by(questions: Sequence[Row], ids: Sequence[str]) -> list[Row]:
+    by_id = {q["id"]: q for q in questions}
+    if missing := [i for i in ids if i not in by_id]:
+        raise SystemExit(f"比べの一覧の問いが、流す問いにありません: {missing[:5]}")
+    return [by_id[i] for i in ids]
 
 
 # ---- 回す ----
@@ -190,7 +232,13 @@ def run_config(
             "finished_at": None,
             "calibration": None
             if cal is None
-            else {"kappa": cal.kappa, "n": cal.n, "at": cal.ts, "shortfall": cal.shortfall},
+            else {
+                "kappa": cal.kappa,
+                "n": cal.n,
+                "at": cal.ts,
+                "shortfall": _shortfall(cal.kappa, cal.n),
+                "source": cal.source,
+            },
         }
         d.mkdir(parents=True, exist_ok=True)
         _write_json(state_path, state)
@@ -283,8 +331,9 @@ class Metric:
     value: Callable[[Row], float | None]  # この問いの値 (割合の時は分子)。None はこの問いを数えない
     denom: Callable[[Row], float] | None = None  # 割合を「分子の和 ÷ 分母の和」で出す時の分母
     target: str = ""
-    judge: bool = False  # 採点役の判定から出す (校正が線に届かなければ「参考」)
+    judge: bool = False  # 採点役の判定から出す (校正が線に届かなければ「参考」・合議の校正なら「推定」)
     money: bool = False
+    secs: bool = False
 
 
 def _claims(r: Row) -> float | None:
@@ -326,6 +375,7 @@ METRICS = [
     Metric("d_match", "作業記録の最多の処置の一致 (D)", lambda r: r["d_match"]),
     Metric("d_replace", "　素朴な答え「交換」で当たる率 (D)", lambda r: r["d_replace"]),
     Metric("cost", "1 問の費用 (平均)", lambda r: r["cost_usd"], target="測って決める", money=True),
+    Metric("seconds", "1 問の時間 (平均・壁時計)", lambda r: r["seconds"], target="測って出す", secs=True),
     Metric("extra", "やり直しの費用の割合", lambda r: r["extra_usd"], lambda r: r["cost_usd"] or 0.0, "測って出す"),
 ]
 BY_KEY = {m.key: m for m in METRICS}
@@ -369,7 +419,7 @@ def percentile(values: Sequence[float], p: float) -> float | None:
     return xs[max(0, math.ceil(p * len(xs)) - 1)] if xs else None
 
 
-COMPARED = ("hit3", "c_wrong", "unsupported_answers", "cost")
+COMPARED = ("hit3", "c_wrong", "unsupported_answers", "cost", "seconds")
 
 
 def compare(base: Sequence[Row], other: Sequence[Row]) -> list[dict[str, Any]]:
@@ -401,17 +451,33 @@ def _fmt(metric: Metric, e: Estimate | None) -> str:
         return ""
     if metric.money:
         return f"${e.value:.4f} [{e.lo:.4f}, {e.hi:.4f}]"
+    if metric.secs:
+        return f"{e.value:.0f} 秒 [{e.lo:.0f}, {e.hi:.0f}]"
     return f"{e.value:.1%} [{e.lo:.1%}, {e.hi:.1%}]"
 
 
+def _shortfall(kappa: float | None, n: int) -> str | None:
+    """止める権限の線 (gateledger の MIN_KAPPA・MIN_LABELS) に届かない理由を日本語で。届いていれば None。"""
+    if kappa is None:
+        return f"κ を出せない ({n} 件で、どちらかの判定が全部同じ)"
+    if kappa < MIN_KAPPA:
+        return f"κ {kappa:.2f} が {MIN_KAPPA} 未満 ({n} 件)"
+    if n < MIN_LABELS:
+        return f"件数 {n} が {MIN_LABELS} 未満 (κ {kappa:.2f})"
+    return None
+
+
 def _label(metric: Metric, calibration: dict[str, Any] | None, ran: bool) -> str:
-    """採点役から出す指標は、校正が止める権限の線に届いていなければ「参考」と付ける (回す前の雛形には付けない)。"""
+    """採点役から出す指標の見出し (回す前の雛形には付けない)。校正が線に届いていなければ「参考」、
+    線に届いていても合議のラベルだけの校正なら「推定」と付ける (人との一致は測っていないため)。"""
     if not metric.judge or not ran:
         return metric.label
     if calibration is None:
         return metric.label + " (参考: 採点役は未校正)"
     if calibration.get("shortfall"):
         return metric.label + f" (参考: {calibration['shortfall']})"
+    if calibration.get("source") == "model_panel":
+        return metric.label + f" (採点役 (合議の校正・κ {calibration['kappa']:.2f}) による推定)"
     return metric.label
 
 
@@ -426,12 +492,19 @@ def render_report(
     *,
     freeze_fp: str = "",
     title: str = "テスト用の評価レポート",
+    excluded: Sequence[Row] = (),
+    sample: dict[str, Any] | None = None,
 ) -> str:
-    """runs は構成の名前 → (run.json, 行の列)。回していない構成は None で、その欄は空になる (雛形)。"""
+    """runs は構成の名前 → (run.json, 行の列)。回していない構成は None で、その欄は空になる (雛形)。
+
+    excluded は合議が「正解の資料と合っていない」として流さなかった問い (id・type)、
+    sample は比べの問いの一覧 (make_sample の結果)。どちらもレポートに書くだけで、数え方は変えない。
+    """
     main = cfg["main"]
     state, rows = runs.get(main) or ({}, [])
     cal = state.get("calibration")
     excl_overlap = [r for r in rows if not r["overlap"]]
+    n_overlap = len(rows) - len(excl_overlap)
     excl_book = [r for r in rows if r["tm"] != SKEWED_BOOK]
     head = [
         f"# {title}",
@@ -444,9 +517,20 @@ def render_report(
         _kv("回した期間", f"{state.get('started_at', '')} 〜 {state.get('finished_at') or ''}".strip(" 〜")),
         _kv("採点役の校正 (回した時点)", _calibration_text(cal) if state else ""),
         _kv(
-            "claude -p の呼び出し (全構成)",
+            "claude -p の呼び出し (全構成・答えを残した問いの分)",
             str(sum(r["claude_calls"] for v in runs.values() if v for r in v[1])) if rows else "",
         ),
+    ]
+    if excluded:
+        head += [
+            _kv(
+                "流さなかった問い",
+                f"{len(excluded)} 問 ({', '.join(q['id'] for q in excluded)})。テスト用の問いの確認は人でなく、"
+                "別の 2 つの LLM の合議 (panel_checked) で、合議が「正解の資料と合っていない」とした問い。"
+                "見出しはこれを除いた数字で、除く前の全問の数字はこの問いを流していないので出せない",
+            )
+        ]
+    head += [
         "",
         f"## 1. 見出しの数字 (構成 `{main}`)",
         "",
@@ -465,7 +549,15 @@ def render_report(
             ]
         )
     lines = head + _table(
-        ["指標", "値 [95% 区間]", "問い", "開発用と重なる 14 問を除く", f"{SKEWED_BOOK} を除く", "目標"], body
+        [
+            "指標",
+            "値 [95% 区間]",
+            "問い",
+            f"開発用と重なる問い ({n_overlap if rows else 14} 問) を除く",
+            f"{SKEWED_BOOK} を除く",
+            "目標",
+        ],
+        body,
     )
     secs = [r["seconds"] for r in rows if r["seconds"] is not None]
     costs = [r["cost_usd"] for r in rows]
@@ -498,13 +590,25 @@ def render_report(
         "",
         f"同じ問いの対の差 (各構成 − `{main}`)。区間はブートストラップの 95%、p は符号を入れ替える並べ替え検定の両側。",
         "「言える」は Holm の補正の後の p が 0.05 以下 (この表の比べ全部で、誤って言う確率を 5% に抑える)。",
-        "",
     ]
+    if sample:
+        by_type = ", ".join(f"{t} {k}" for t, k in sample["by_type"].items())
+        lines.append(
+            f"比べの構成は、回す前に選んだ {sample['n']} 問 ({sample['population']} 問から・{sample['how']}・"
+            f"種類ごとに {by_type}) だけに流した (一覧 `{cfg.get('compare_sample', '')}`)。`{main}` もこの問いの上で対にした。"
+        )
+    lines += [""]
     names = list(cfg["configs"])
     setups = [
         (f"{n} ({c['form']}・{c['answer_model']})", run[1] if (run := runs.get(n)) else None)
         for n, c in cfg["configs"].items()
     ]
+    if sample and rows:
+        picked = set(sample["ids"])
+        c = cfg["configs"][main]
+        setups.insert(
+            1, (f"{main} の比べの問いだけ ({c['form']}・{c['answer_model']})", [r for r in rows if r["id"] in picked])
+        )
     lines += _breakdown("構成 (形・調査と回答のモデル)", list(COMPARED), setups)
     diffs: list[tuple[str, dict[str, Any]]] = []
     for n in names:
@@ -552,9 +656,14 @@ def _kv(key: str, value: str) -> str:
 def _calibration_text(cal: dict[str, Any] | None) -> str:
     if cal is None:
         return "なし (採点役の指標は参考)"
-    power = "止める権限あり" if not cal.get("shortfall") else f"止める権限なし ({cal['shortfall']})"
     kappa = "出せない" if cal["kappa"] is None else f"{cal['kappa']:.2f}"
-    return f"κ {kappa}・{cal['n']} 件・{power}"
+    if cal.get("source") == "model_panel":
+        return (
+            f"**model_panel の校正** (ラベルは別の 2 つの LLM の合議・人のラベルではない)・κ {kappa}・{cal['n']} 件・"
+            "止める権限なし (合議だけの校正には与えない・G3 は記録だけ)"
+        )
+    power = "止める権限あり" if not cal.get("shortfall") else f"止める権限なし ({cal['shortfall']})"
+    return f"人のラベルの校正・κ {kappa}・{cal['n']} 件・{power}"
 
 
 def _pair(a: float | None, b: float | None, fmt: str) -> str:
@@ -568,10 +677,10 @@ def _table_inline(title: str, items: Sequence[tuple[str, str]]) -> str:
 def _diff_row(name: str, d: dict[str, Any]) -> list[str]:
     if not d["n"]:
         return [name, d["label"], "", "0", "", "", ""]
-    money = BY_KEY[d["key"]].money
+    money, secs = BY_KEY[d["key"]].money, BY_KEY[d["key"]].secs
 
     def f(x: float) -> str:
-        return f"{x:+.4f}" if money else f"{x * 100:+.1f} pt"
+        return f"{x:+.4f}" if money else f"{x:+.0f} 秒" if secs else f"{x * 100:+.1f} pt"
 
     return [
         name,

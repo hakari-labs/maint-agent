@@ -35,11 +35,17 @@ def norm(text: str) -> str:
 # ---- G1 根拠は足りるか ----
 
 
-def grounds_findings(top_sim: float, named_equipment: str | None, equipment: list[str]) -> list[str]:
+def grounds_findings(
+    top_sim: float, named_equipment: str | None, equipment: list[str], asks_work_orders: bool = False
+) -> list[str]:
     """調査へ進まず「根拠なし」を返すべき理由。空なら進む。
 
     RRF の点は順位から作る値で高さに意味が無いので使わず、密ベクトルの類似度の最大値で見る。
+    作業記録を聞く問い (種類 D の形) は、根拠がマニュアルでなく作業記録なので、類似度と設備の判定を当てない
+    (開発用の D 11 問で決めた: 部位の名前を設備と読む・マニュアルとの類似度が線より低い、の 2 つで止まっていた)。
     """
+    if asks_work_orders:
+        return []
     reasons = []
     if top_sim < MIN_TOP_SIM:
         reasons.append(f"いちばん近い塊でも類似度 {top_sim:.3f} (しきい値 {MIN_TOP_SIM})")

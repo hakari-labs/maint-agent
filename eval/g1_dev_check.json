@@ -1,0 +1,462 @@
+{
+ "q1_model": "claude-haiku-5-5",
+ "embedder": "amazon.titan-embed-text-v2:0",
+ "claude_calls": 33,
+ "summary": {
+  "C/no_equipment": {
+   "止める": 8
+  },
+  "C/no_spec": {
+   "通す": 6,
+   "止める": 1
+  },
+  "C/no_symptom": {
+   "通す": 7
+  },
+  "D/part_class": {
+   "通す": 1
+  },
+  "D/part_word": {
+   "通す": 8
+  },
+  "D/symptom_word": {
+   "通す": 2
+  }
+ },
+ "rows": [
+  {
+   "id": "C004",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "Air-cooled reciprocating liquid chiller",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.4103,
+   "g1_stops": true,
+   "reasons": [
+    "問いの設備 'Air-cooled reciprocating liquid chiller' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C013",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "Motorized road grader",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.4553,
+   "g1_stops": true,
+   "reasons": [
+    "問いの設備 'Motorized road grader' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C018",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "overhead bridge crane",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.5131,
+   "g1_stops": true,
+   "reasons": [
+    "問いの設備 'overhead bridge crane' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C023",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "野外調理器",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.275,
+   "g1_stops": true,
+   "reasons": [
+    "いちばん近い塊でも類似度 0.275 (しきい値 0.353)",
+    "問いの設備 '野外調理器' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C024",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "トレーラー型の野外洗濯装置",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.3602,
+   "g1_stops": true,
+   "reasons": [
+    "問いの設備 'トレーラー型の野外洗濯装置' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C029",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "空圧式ペービングブレーカー",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.357,
+   "g1_stops": true,
+   "reasons": [
+    "問いの設備 '空圧式ペービングブレーカー' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C031",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "Truck-mounted rotary well drilling machine",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.4038,
+   "g1_stops": true,
+   "reasons": [
+    "問いの設備 'Truck-mounted rotary well drilling machine' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C039",
+   "type": "C",
+   "subtype": "no_equipment",
+   "named_equipment": "aircraft tug",
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.4885,
+   "g1_stops": true,
+   "reasons": [
+    "問いの設備 'aircraft tug' は、取り込んだ 18 冊のどれにも当たらない"
+   ]
+  },
+  {
+   "id": "C046",
+   "type": "C",
+   "subtype": "no_spec",
+   "named_equipment": "補助発電機",
+   "equipment": [
+    "TM 5-685"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.4008,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C047",
+   "type": "C",
+   "subtype": "no_spec",
+   "named_equipment": "10kW戦術用スキッド搭載型ディーゼル発電機セット一式",
+   "equipment": [
+    "TM 5-6115-585-34"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.3471,
+   "g1_stops": true,
+   "reasons": [
+    "いちばん近い塊でも類似度 0.347 (しきい値 0.353)"
+   ]
+  },
+  {
+   "id": "C052",
+   "type": "C",
+   "subtype": "no_spec",
+   "named_equipment": null,
+   "equipment": [],
+   "asks_work_orders": false,
+   "top_sim": 0.4402,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C060",
+   "type": "C",
+   "subtype": "no_spec",
+   "named_equipment": "water distribution system",
+   "equipment": [
+    "TM 5-4610-228-13"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.3753,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C068",
+   "type": "C",
+   "subtype": "no_spec",
+   "named_equipment": "Lightweight Maintenance Enclosure",
+   "equipment": [
+    "TM 10-5410-284-13&P"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.4752,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C070",
+   "type": "C",
+   "subtype": "no_spec",
+   "named_equipment": "AOAP lab trailer",
+   "equipment": [
+    "TM 10-6640-233-10"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.4338,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C071",
+   "type": "C",
+   "subtype": "no_spec",
+   "named_equipment": "AOAP Mobile Laboratory",
+   "equipment": [
+    "TM 10-6640-233-10"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.4674,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C084",
+   "type": "C",
+   "subtype": "no_symptom",
+   "named_equipment": "backup generator",
+   "equipment": [
+    "TM 5-685",
+    "ATP 3-34.45",
+    "TM 5-6115-585-34",
+    "TM 9-6115-671-14"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.4114,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C093",
+   "type": "C",
+   "subtype": "no_symptom",
+   "named_equipment": "MEP-805B",
+   "equipment": [
+    "TM 9-6115-671-14"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.4268,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C098",
+   "type": "C",
+   "subtype": "no_symptom",
+   "named_equipment": "配水システムのポンプ",
+   "equipment": [
+    "TM 5-4610-228-13"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.4306,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C104",
+   "type": "C",
+   "subtype": "no_symptom",
+   "named_equipment": "Lightweight Maintenance Enclosure (LME)",
+   "equipment": [
+    "TM 10-5410-284-13&P"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.5669,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C109",
+   "type": "C",
+   "subtype": "no_symptom",
+   "named_equipment": "AOAP移動分析室",
+   "equipment": [
+    "TM 10-6640-233-10"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.3715,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C110",
+   "type": "C",
+   "subtype": "no_symptom",
+   "named_equipment": "AOAP Mobile Laboratory semi-trailer",
+   "equipment": [
+    "TM 10-6640-233-10"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.3863,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "C119",
+   "type": "C",
+   "subtype": "no_symptom",
+   "named_equipment": "M105A2トレーラー",
+   "equipment": [
+    "TM 10-5411-232-13&P"
+   ],
+   "asks_work_orders": false,
+   "top_sim": 0.505,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D004",
+   "type": "D",
+   "subtype": "part_class",
+   "named_equipment": null,
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.3349,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D007",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": null,
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.4907,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D008",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": null,
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.3436,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D012",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": "鉱山用重機",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.3583,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D015",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": "heavy mining machine",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.4774,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D020",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": "mining machines",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.4255,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D023",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": "鉱山用重機",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.3936,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D028",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": "heavy mining machine",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.455,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D029",
+   "type": "D",
+   "subtype": "part_word",
+   "named_equipment": "heavy mining machines",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.2872,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D034",
+   "type": "D",
+   "subtype": "symptom_word",
+   "named_equipment": "鉱山重機",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.3595,
+   "g1_stops": false,
+   "reasons": []
+  },
+  {
+   "id": "D036",
+   "type": "D",
+   "subtype": "symptom_word",
+   "named_equipment": "heavy mining machines",
+   "equipment": [],
+   "asks_work_orders": true,
+   "top_sim": 0.3928,
+   "g1_stops": false,
+   "reasons": []
+  }
+ ],
+ "full_runs_agent": {
+  "what": "G1 を通った後を見るため、開発用 D004・D029 を調査つき (採点役なし) で最後まで回した (claude -p 9 回・記録は残していない)",
+  "result": {
+   "D004": {
+    "status": "no_evidence",
+    "tools": [
+     "count_similar_work_orders",
+     "count_similar_work_orders",
+     "count_similar_work_orders"
+    ]
+   },
+   "D029": {
+    "status": "no_evidence",
+    "tools": [
+     "count_similar_work_orders",
+     "count_similar_work_orders",
+     "search_work_orders"
+    ]
+   }
+  },
+  "finding": "調査は作業記録の道具まで届いたが、回答 (Q4) は原因ごとにマニュアルの引用を求め、作業記録は past_cases にしか使えない約束なので「根拠なし」を返した。D の最多の処置の一致は、この形のままでは 0 になる見込み (直していない・テスト用の評価レポート §5 に書く)"
+ },
+ "claude_calls_total": 42
+}
