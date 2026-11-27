@@ -1,0 +1,18 @@
+{
+ "fingerprint": "sha256:0630e3a9720b298e79f8acf7805239a782773481c6d8605d74e13c349cd322a7",
+ "parts": {
+  "config": "sha256:53380b437f97ed55731cd2a628a358bed862f0a5a5740220c5dc6185d1d0b816",
+  "code": "sha256:ddbf122488f6e596fa216ee44a565d4445ec9df3210b06867b8d20b4791abbff",
+  "gateledger": "0.1.0 sha256:e204ab83176349a0c48a17ea34113d551595037f803e28918ce7c5ea30ec4bf1",
+  "rubric": "supported@f505050c3394",
+  "prices": "sha256:b1198018363078bbee871d2f00eec87d0e84e61a1f0721f13ce7ef17af05672a",
+  "index": "sha256:d99e67d3809d2ee7104a16c2d49bfc6ec8a615ed97988f4ba72a1c5df761e89c",
+  "catalog": "sha256:1a2ef2e7502e5312bfc6fba6497b96d96b0830c390ea6f6fd94f82a3edf6c44d",
+  "work_orders": "sha256:8ee33bd8c57127866d5c57b8328eb73dd6b5eb4557ed69e992f99981f92fca62"
+ },
+ "frozen_at": "2026-11-27T14:18:42+00:00",
+ "git_commit": "787e016ddd829d9df2f302e469fad44de57ab835",
+ "uncommitted": [
+  "?? hozen/review/panel.py"
+ ]
+}
