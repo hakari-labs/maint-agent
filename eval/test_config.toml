@@ -1,0 +1,42 @@
+# テスト用の評価の構成。開発用だけで決めた物を、テスト用を流す前にここで凍結する (scripts/19_test_eval.py freeze)。
+# このファイル (コメントも)・hozen のコード・gateledger・基準・料金表・索引・冊の一覧・作業記録の指紋が
+# eval/test_freeze.json と違えば、テスト用は回らない。テスト用をどれか 1 構成でも回し始めた後は、凍結し直せない。
+#
+# 決めた所と、その根拠 (どれも開発用だけを見て決めた):
+# - 検索: Titan v2 の密ベクトルだけ・問いは元のまま (英訳しない)・上位 8 塊・問いが名指しした冊に加点
+#   (eval/retrieval_dev.json・eval/fusion_dev.json・週 2 と週 3 の開発用 43 問)。bm25 は混ぜない。
+#   密ベクトルに固定する所と加点の重みは hozen/ask.py・hozen/search.py の中 (コードの指紋に入る)。
+# - ゲート: G1 record (類似度 0.353 未満か、問いの設備が 18 冊に無い)・G2 repair (1 回直させて残りを落とす)・
+#   G4 record (落ちた警告文は仕上げで足す) はコードの中。G3 の落ちた時の扱いだけをここで決める。
+#   採点役が止める権限の線 (κ 0.6 以上・100 件以上) に届いたら repair にしてよい (設計書 §4.4)。届かなければ record のまま。
+# - モデル: 正規化 Haiku 5.5・調査と回答 Opus 5.5・採点役 Sonnet 5.5 (設計書 §5.1)。
+# - 基準: rubrics/supported.md (版は中身の SHA-256 から決まる。凍結の記録 parts.rubric に版が残る)。
+
+questions = "eval/questions.jsonl"
+overlap = "eval/test_overlap_with_dev.json"  # 開発用と同じ症状の頁を持つテスト用の 14 問。除いた値も並べる
+rubric = "rubrics/supported.md"
+judge_model = "claude-sonnet-5-5"
+embedder = "amazon.titan-embed-text-v2:0"
+top_k = 8
+g3_on_fail = "record"
+main = "main"  # 見出しの数字を出す構成
+
+[configs.main]  # 調査つき (エージェント)
+form = "agent"
+q1_model = "claude-haiku-5-5"
+answer_model = "claude-opus-5-5"
+
+[configs.rag]  # 比べ: 1 回きりの RAG (調査なし・ほかは同じ)
+form = "rag"
+q1_model = "claude-haiku-5-5"
+answer_model = "claude-opus-5-5"
+
+[configs.agent_sonnet]  # 比べ: 調査と回答を Sonnet 5.5 に
+form = "agent"
+q1_model = "claude-haiku-5-5"
+answer_model = "claude-sonnet-5-5"
+
+[configs.agent_haiku]  # 比べ: 調査と回答を Haiku 5.5 に
+form = "agent"
+q1_model = "claude-haiku-5-5"
+answer_model = "claude-haiku-5-5"

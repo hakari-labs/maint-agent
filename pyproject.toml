@@ -44,7 +44,7 @@ extend-exclude = [
 [tool.mypy]
 strict = true
 files = ["hozen/ask.py", "hozen/gates.py", "hozen/research.py", "hozen/workorders.py", "hozen/llm.py", "hozen/cli.py",
-         "hozen/review/judge_sheet.py"]
+         "hozen/review/judge_sheet.py", "hozen/testeval.py"]
 
 [[tool.mypy.overrides]]  # 週 2 までの分。import はたどるが、中の誤りは触る時に直す (週 4 の公開の前に外す)
 module = ["hozen.chunk", "hozen.corpus", "hozen.detect", "hozen.evalset", "hozen.flow", "hozen.ingest",

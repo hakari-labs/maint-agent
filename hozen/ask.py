@@ -20,6 +20,7 @@ from collections.abc import Callable
 from typing import Any, Literal
 
 from gateledger import Gate, Judge, Ledger, Pipeline, Provider, StageContext
+from gateledger.records import OnFail
 
 from . import DATA, ROOT
 from .corpus import books
@@ -97,16 +98,21 @@ def parse_json(text: str) -> dict[str, Any]:
     return value if isinstance(value, dict) else {"parse_error": text[:300]}
 
 
-def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledger, judge: Judge | None = None) -> Pipeline:
+def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledger, judge: Judge | None = None,
+                  q1_model: str = Q1_MODEL, answer_model: str = ANSWER_MODEL, top_k: int = TOP_K,
+                  g3_on_fail: OnFail = "record") -> Pipeline:
     """1 問を処理する Pipeline。judge (G3 の採点役) を渡さなければ、G3 を理由つきで waive する。
 
     judge は基準とモデルだけを使い、見せる物 (view) は主張の枠ごとにここで決める (claim_item)。
+    answer_model は Q3 の調査と Q4 の回答の両方のモデル (設計書 §4.8 の比べで替える)。
+    既定の値は `hozen ask` の構成で、テスト用の評価は eval/test_config.toml の値を渡す。
     """
     pipe = Pipeline(f"ask_{form}", ledger=ledger, prices=PRICES, llm=provider)
     catalog = {b.tm: b.title[:160] for b in books()}
     tools = Tools(index) if form == "agent" else None
+    quotes_first: dict[str, int] = {}  # run_id → 1 回目の回答の引用の数 (照合の前のでっち上げ率の分母)
 
-    @pipe.stage("Q1_normalize", model=Q1_MODEL)
+    @pipe.stage("Q1_normalize", model=q1_model)
     def normalize(ctx: StageContext, question: str) -> dict[str, Any]:
         prompt = Q1_PROMPT.format(catalog="\n".join(f"{tm}: {t}" for tm, t in catalog.items()), question=question)
         reply = parse_json(ctx.llm.complete([{"role": "user", "content": prompt}], system=Q1_SYSTEM).text)
@@ -121,23 +127,25 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
         with recorded_embedding(ctx, index.embedder):
             pool = index.search(q1["question"], k=POOL, mode="dense", equipment=q1["equipment"])
         top_sim = max((h["dense_sim"] for h in pool), default=0.0)  # 加点で並びが変わっても、似ている度合いは元の値
-        return q1 | {"chunks": [_slim(h) for h in pool[:TOP_K]], "top_sim": top_sim,
+        return q1 | {"chunks": [_slim(h) for h in pool[:top_k]], "top_sim": top_sim,
+                     "retrieved": [{k: h[k] for k in ("slug", "page_start", "page_end")} for h in pool[:top_k]],
                      "no_grounds": grounds_findings(top_sim, q1["named_equipment"], q1["equipment"])}
 
     pipe.gate("Q2_search", Gate("G1_grounds", check=lambda out, _: out["no_grounds"], on_fail="record"))
 
     if tools is not None:
-        @pipe.stage("Q3_research", model=ANSWER_MODEL)
+        @pipe.stage("Q3_research", model=answer_model)
         def research(ctx: StageContext, prev: dict[str, Any]) -> dict[str, Any]:
             if prev["no_grounds"]:
                 return prev
             state = investigate(ctx, tools, prev["question"], prev["equipment"], prev["chunks"], parse_json)
             return prev | {"chunks": list(state.pool.values()), "work_orders": state.work_orders, "trace": state.trace}
 
-    @pipe.stage("Q4_answer", model=ANSWER_MODEL)
+    @pipe.stage("Q4_answer", model=answer_model)
     def answer(ctx: StageContext, prev: dict[str, Any]) -> dict[str, Any]:
         if prev["no_grounds"]:
-            return prev | {"answer": {"no_evidence": True, "causes": [], "missing_info": prev["no_grounds"]}}
+            return prev | {"answer": {"no_evidence": True, "causes": [], "missing_info": prev["no_grounds"]},
+                           "quotes_before_g2": 0}
         prompt = ANSWER_PROMPT.format(
             question=prev["question"], excerpts=_excerpts(prev["chunks"]),
             work_orders=WORK_ORDERS.format(results=json.dumps(prev["work_orders"], ensure_ascii=False))
@@ -145,7 +153,9 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
         if ctx.findings:
             prompt += REPAIR.format(findings=json.dumps(ctx.findings, ensure_ascii=False))
         reply = parse_json(ctx.llm.complete([{"role": "user", "content": prompt}], system=ANSWER_SYSTEM).text)
-        return prev | {"answer": reply}
+        if ctx.attempt == 1:
+            quotes_first[ctx.run_id] = sum(len(c.get("evidence") or []) for c in reply.get("causes") or [])
+        return prev | {"answer": reply, "quotes_before_g2": quotes_first[ctx.run_id]}
 
     pipe.gate("Q4_answer", Gate("G2_quotes", check=lambda out, _: quote_findings(out["answer"], out["chunks"]),
                                 on_fail="repair"))
@@ -155,7 +165,7 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
     else:
         for i in range(MAX_CAUSES):
             claim_judge = Judge(judge.rubric, model=judge.model, view=_claim_view(i))
-            pipe.gate("Q4_answer", Gate(f"G3_supported_{i + 1}", check=claim_judge, on_fail="record"))
+            pipe.gate("Q4_answer", Gate(f"G3_supported_{i + 1}", check=claim_judge, on_fail=g3_on_fail))
     pipe.gate("Q4_answer", Gate("G4_warnings", check=lambda out, _: missing_warnings(out["answer"], out["chunks"]),
                                 on_fail="record"))
 
@@ -181,7 +191,7 @@ def finish(prev: dict[str, Any], form: Form) -> dict[str, Any]:
     return {"status": "answered" if causes else "no_evidence", "form": form, "question": prev["question"],
             "equipment": prev["equipment"], "causes": causes, "missing_info": missing,
             "dropped": [{"cause": c.get("cause", ""), "evidence": c.get("evidence")} for c in dropped],
-            "trace": prev.get("trace", [])}
+            "trace": prev.get("trace", []), "retrieved": prev["retrieved"], "quotes_before_g2": prev["quotes_before_g2"]}
 
 
 def claim_item(question: str, cause: dict[str, Any], chunks: dict[str, Chunk]) -> dict[str, Any]:
