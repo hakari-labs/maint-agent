@@ -1,0 +1,178 @@
+{
+ "seed": 20261127,
+ "quota": {
+  "A": [
+   36,
+   84
+  ],
+  "B": [
+   9,
+   21
+  ],
+  "C": [
+   22,
+   53
+  ]
+ },
+ "pools": {
+  "A": {
+   "units": 209,
+   "by_stratum": {
+    "army_tm5_685": 10,
+    "gov_lps36903": 22,
+    "gov_lps36952": 18,
+    "gov_lps37163": 14,
+    "gov_lps37164": 48,
+    "gov_lps37165": 5,
+    "gov_lps37173": 4,
+    "gov_lps37181": 22,
+    "gov_lps37193": 60,
+    "gov_lps45213": 6
+   }
+  },
+  "B": {
+   "units": 128,
+   "by_stratum": {
+    "gov_lps36903": 11,
+    "gov_lps36952": 2,
+    "gov_lps37163": 25,
+    "gov_lps37164": 58,
+    "gov_lps37193": 32
+   }
+  },
+  "C": {
+   "units": 120,
+   "by_stratum": {
+    "no_equipment": 40,
+    "no_spec": 40,
+    "no_symptom": 40
+   }
+  }
+ },
+ "dropped": {
+  "A": [
+   {
+    "id": "A024",
+    "split": "dev",
+    "reason": "The evidence is a '(CONT)' fragment with only Steps 2-3; Step 1 is missing. A question about what to check for LOW OIL PRESSURE cannot be fully answered from it, so any reference answer would be incom"
+   },
+   {
+    "id": "A031",
+    "split": "test",
+    "reason": "The evidence is a '(CONT)' fragment containing only Step 3 (stem-to-guide clearance); Steps 1-2 are missing. A general question about sticking valves cannot be fully answered from it. Narrowing the qu"
+   },
+   {
+    "id": "A084",
+    "split": "test",
+    "reason": "The evidence is only the 'Continued' half of the entry. It starts mid-tree at 'Is the K1 Aux Relay K17 actuating?' and is missing the first steps from the previous page. A general 'circuit interrupter"
+   },
+   {
+    "id": "A095",
+    "split": "test",
+    "reason": "The evidence is only a bare cross-reference ('Refer to TM 9-2815-259-24'). This manual gives no cause, check or action for high oil pressure, so a kind A answer cannot be grounded in this manual's con"
+   },
+   {
+    "id": "A197",
+    "split": "test",
+    "reason": "The evidence is broken. The 'symptom' field is a misparsed step label ('step 2. Check regulator.'), not an actual alternator symptom. The evidence is a single orphan action with no real fault conditio"
+   },
+   {
+    "id": "A171",
+    "split": "test",
+    "reason": "The evidence is only the dangling cross-reference 'Recheck steps 5 and 6 (1) above', with no test content of its own. It cannot answer how to check for insufficient fuel. The question also leaks the c"
+   }
+  ],
+  "B": [
+   {
+    "id": "B050",
+    "split": "dev",
+    "reason": "Broken evidence. The pointed step is 'drain oil, replace oil filter, refill', but the 4.1.2 excerpt only covers batteries, radiator coolant and fuel tank. It contains no engine oil drain or filter con"
+   },
+   {
+    "id": "B051",
+    "split": "test",
+    "reason": "Symptom and evidence do not match. The labeled symptom is 'COOLANT IN CRANKCASE OR OIL IN COOLANT', which leads only to the oil cooler and TM 9-2815-259-24. The pointed step comes from a different ent"
+   },
+   {
+    "id": "B052",
+    "split": "test",
+    "reason": "The cited linking step ('Check for evidence of air bubbles or fuel line blockage -> Not OK -> ... para 4.11.1') does not appear anywhere in the troubleshooting evidence. The p200 chain stops at 'Conti"
+   },
+   {
+    "id": "B120",
+    "split": "dev",
+    "reason": "The evidence does not match itself. The linking step is 'Bleed air from system. Correct air leak and refill (para 4-82)', but the 4-82 excerpt covers only helm unit removal and installation and contai"
+   },
+   {
+    "id": "B118",
+    "split": "test",
+    "reason": "Evidence is broken. Step 2 (replace plugged filter element) cites para 4-69, but the 4-69 excerpt is Emergency Clutch Engagement and the transmission oil pump. It contains nothing about the hydraulic "
+   },
+   {
+    "id": "B125",
+    "split": "test",
+    "reason": "Evidence is broken. The pointing step ('Check pump or motor. Replace defective component (para 4-93)') does not appear in the listed troubleshooting entry, which covers ball valve, engine speed and pu"
+   },
+   {
+    "id": "B110",
+    "split": "test",
+    "reason": "Evidence is broken. Step 2 (inspect starting motor brushes, replace if worn) cites para 4-48, but the excerpt is the Alternators section (in-vessel alternator and regulator tests). It contains no star"
+   },
+   {
+    "id": "B128",
+    "split": "test",
+    "reason": "The evidence is mismatched. The step sends the reader to para 4-97 for the ramp locking system two-way valve, but 4-97 covers the ramp locking cylinder, and 4-98 covers the ramp selector valve. No tex"
+   },
+   {
+    "id": "B097",
+    "split": "test",
+    "reason": "The linked procedure does not match the step. Step 2 points to 'para 3-1l' for adjusting the alternator belt, but the excerpt is paragraphs 3-1/3-2, General and Detailed Lubrication Information (oil, "
+   }
+  ],
+  "C": [
+   {
+    "id": "C097",
+    "split": "dev",
+    "reason": "This passage is in the same TM 5-4610-228-13 manual. It says that if an unpleasant taste or odor is present, the hoses should be rinsed with a 100 ppm calcium hypochlorite solution. That is a specific"
+   },
+   {
+    "id": "C082",
+    "split": "test",
+    "reason": "Table 5-1 (low voltage circuit breaker troubleshooting) lists causes under FALSE TRIPPING. A trip with all loads disconnected is a false trip, and the listed causes are: overcurrent pick-up set too lo"
+   }
+  ]
+ },
+ "unfilled": {
+  "A": {
+   "dev": 0,
+   "test": 0
+  },
+  "B": {
+   "dev": 0,
+   "test": 0
+  },
+  "C": {
+   "dev": 0,
+   "test": 0
+  }
+ },
+ "counts": {
+  "A_dev": 36,
+  "A_test": 84,
+  "B_dev": 9,
+  "B_test": 21,
+  "C_dev": 22,
+  "C_test": 53
+ },
+ "review_status": {
+  "llm_checked": 225
+ },
+ "check_verdicts": {
+  "A_ok": 102,
+  "A_fix": 18,
+  "B_fix": 7,
+  "B_ok": 23,
+  "C_ok": 68,
+  "C_fix": 7
+ }
+}

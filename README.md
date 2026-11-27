@@ -11,6 +11,10 @@
 - `scripts/05_extract.py` / `06_compare_tables.py` — 表の抽出の方法比べ (`eval/`)
 - `scripts/07_build_catalog.py` — 一覧の組み立て (取り込むのは usable が yes・fallback・wide の 18 冊)
 - `scripts/09_ingest_numbers.py` — 週 2 の取り込みの数字 (`eval/week2_ingest_numbers.json`・説明は `eval/week2_ingest_report.md`)
+- `scripts/10_build_evalset.py` — 評価セット A・C と B の半分 (`eval/questions.jsonl`・開発用 67 / テスト用 158・LLM の点検済みで人は未確認)
+- `scripts/11_retrieval_compare.py` — 検索の比べ (開発用だけ・`eval/retrieval_dev.json`)
+- `scripts/12_rag_cost.py` — 素の RAG の 1 問の費用 (`eval/rag_cost_dev10.json`)。説明は `eval/week2_eval_report.md`
+- `scripts/13_review_sheet.py` — 人が問いを確かめる HTML (`data/review/review_sheet.html`)
 
 実行は `.venv/bin/python -I scripts/<name>.py` (PDF を置いたディレクトリの中からは実行しない)。`data/` は git に入れない。
 
