@@ -1,0 +1,26 @@
+{
+ "_note": "TM 5-3805-280-10 の 378 頁 (Symptom / Problem / Solution の罫線のない 3 列の表)。目で数えた 19 行。キー = 原因 (Problem) と処置 (Solution) の最初の数語。この冊は第三者 (Deere) の表示があり一覧では外した冊で、表の抽出の比較にだけ使った (本文は置かない)。",
+ "pages": {
+  "gov_lps36948:378": [
+   ["contaminated fuel","drain tank clean tank strainer add clean fuel"],
+   ["injection pump out of time","go to your authorized dealer"],
+   ["wrong valve clearance","check and adjust valves"],
+   ["injection nozzles","go to your authorized dealer"],
+   ["coolant temperature low","thermostat not operating within correct temperature range"],
+   ["injection pump","go to your authorized dealer"],
+   ["air filters clogged","clean or replace filter elements"],
+   ["fuel filter clogged","change filter bleed air"],
+   ["contaminated fuel","drain fuel tank clean tank strainer"],
+   ["wrong fuel","use correct fuel"],
+   ["fuel line restricted","repair or replace fuel line"],
+   ["clogged vent in fuel tank cap","clean or install new cap"],
+   ["injection pump linkage adjustment","adjust or go to your authorized dealer"],
+   ["intake system leakage","go to your authorized dealer"],
+   ["exhaust restriction","remove muffler and run engine"],
+   ["wrong valve clearance","check and adjust valves"],
+   ["engine too hot or cold","see below"],
+   ["wrong oil","use correct oil"],
+   ["injection nozzles","go to your authorized dealer"]
+  ]
+ }
+}

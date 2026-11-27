@@ -1,0 +1,62 @@
+{
+ "pymupdf_lines": {
+  "recovered": 0,
+  "gold": 41,
+  "rate": 0.0,
+  "mixed_cells": 0,
+  "per_page": {
+   "gov_lps36903:46": "0/13",
+   "gov_lps36903:48": "0/12",
+   "gov_lps36952:107": "0/3",
+   "gov_lps36952:108": "0/13"
+  }
+ },
+ "pymupdf_text": {
+  "recovered": 0,
+  "gold": 41,
+  "rate": 0.0,
+  "mixed_cells": 0,
+  "per_page": {
+   "gov_lps36903:46": "0/13",
+   "gov_lps36903:48": "0/12",
+   "gov_lps36952:107": "0/3",
+   "gov_lps36952:108": "0/13"
+  }
+ },
+ "plumber_lines": {
+  "recovered": 0,
+  "gold": 41,
+  "rate": 0.0,
+  "mixed_cells": 0,
+  "per_page": {
+   "gov_lps36903:46": "0/13",
+   "gov_lps36903:48": "0/12",
+   "gov_lps36952:107": "0/3",
+   "gov_lps36952:108": "0/13"
+  }
+ },
+ "plumber_text": {
+  "recovered": 0,
+  "gold": 41,
+  "rate": 0.0,
+  "mixed_cells": 0,
+  "per_page": {
+   "gov_lps36903:46": "0/13",
+   "gov_lps36903:48": "0/12",
+   "gov_lps36952:107": "0/3",
+   "gov_lps36952:108": "0/13"
+  }
+ },
+ "anchored": {
+  "recovered": 41,
+  "gold": 41,
+  "rate": 1.0,
+  "mixed_cells": 0,
+  "per_page": {
+   "gov_lps36903:46": "13/13",
+   "gov_lps36903:48": "12/12",
+   "gov_lps36952:107": "3/3",
+   "gov_lps36952:108": "13/13"
+  }
+ }
+}

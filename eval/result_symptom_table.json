@@ -1,0 +1,47 @@
+{
+ "pymupdf_lines": {
+  "recovered": 19,
+  "gold": 19,
+  "tables": [
+   [
+    20,
+    3
+   ]
+  ]
+ },
+ "pymupdf_text": {
+  "recovered": 0,
+  "gold": 19,
+  "tables": [
+   [
+    48,
+    6
+   ]
+  ]
+ },
+ "plumber_lines": {
+  "recovered": 0,
+  "gold": 19,
+  "tables": []
+ },
+ "plumber_text": {
+  "recovered": 0,
+  "gold": 19,
+  "tables": [
+   [
+    46,
+    6
+   ]
+  ]
+ },
+ "header_cols": {
+  "recovered": 19,
+  "gold": 19,
+  "tables": [
+   [
+    19,
+    3
+   ]
+  ]
+ }
+}

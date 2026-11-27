@@ -1,0 +1,54 @@
+{
+ "_note": "目で見て数えた正解 (頁の画像と突き合わせ)。キー = 試験/処置の最初の数語 (小文字・英数字のみで照合)。1 件 = 処置の 1 行。",
+ "pages": {
+  "gov_lps36903:46": [
+   ["check starter for grounded switch","replace any grounded component"],
+   ["check for frozen armature shaft bushing","replace bushing and"],
+   ["check for open armature windings","replace armature if necessary"],
+   ["check for open starter field windings","replace field windings if necessary"],
+   ["check for broken or weak brush springs","replace brush springs"],
+   ["check for worn commutator","refinish commutator or replace"],
+   ["check for dirty commutator","clean or refinish commutator"],
+   ["check for worn armature shaft bushings","replace bushings and"],
+   ["check for burned solenoid contacts","replace solenoid"],
+   ["check for open or shorted starter field windings","replace windings if necessary"],
+   ["check for shorted generator stator windings","replace stator windings"],
+   ["check for worn generator end bearing","replace bearing if necessary"],
+   ["check for worn engine crankshaft","replace bearings as necessary"]
+  ],
+  "gov_lps36903:48": [
+   ["check for worn oil pump","replace pump"],
+   ["check for worn engine bearings","replace worn bearings"],
+   ["check to see if oil by-pass is stuck closed","clean or replace oil by-pass valve"],
+   ["check for clogged oil passages","clean all oil lines"],
+   ["check for worn valve guides","replace guides valves and seals"],
+   ["check for worn or sticking piston rings","replace rings if necessary"],
+   ["check for air leaks to crankcase","replace gaskets and seals"],
+   ["check for incorrect timing","adjust injection timing"],
+   ["check for faulty injection pump or nozzles","repair overhaul rebuild"],
+   ["check valve condition","replace worn valves"],
+   ["check for too great a valve clearance","adjust clearance"],
+   ["check for broken valve spring","replace broken springs"]
+  ],
+  "gov_lps36952:107": [
+   ["inspect for cut or cracked hose","replace or repair hose assy"],
+   ["inspect for damaged or missing coupling half gasket","install serviceable coupling half gasket"],
+   ["inspect for cracked coupling half","install a serviceable coupling half"]
+  ],
+  "gov_lps36952:108": [
+   ["inspect control handle shaft for leaks","replace with serviceable 2 inch valve assy"],
+   ["inspect tanks for punctures or tears","repair punctures or tears in accordance"],
+   ["inspect relief cap quick disconnect couplings","remove the relief cap and replace the gasket"],
+   ["inspect relief cap quick disconnect couplings","remove the flanged quick disconnect coupling"],
+   ["inspect relief cap quick disconnect couplings","remove the vent pipe and replace"],
+   ["inspect relief cap quick disconnect couplings","replace all missing capscrews and torque"],
+   ["inspect relief cap for a broken or bent pivot pin","remove and replace relief valve"],
+   ["inspect for missing or loose hexagon head capscrews or washers","replace all missing screws and washers"],
+   ["inspect for missing or loose hexagon head capscrews or washers","torque screws to 30 inch pounds"],
+   ["inspect o ring gasket between oval closure","replace o ring gasket"],
+   ["inspect for missing or loose hexagon head capscrews","replace all missing screws and washers"],
+   ["inspect for missing or loose hexagon head capscrews","torque screws to 30 inch pounds"],
+   ["check round flange of gasket for damage","remove the flanged adaptor and replace gasket"]
+  ]
+ }
+}

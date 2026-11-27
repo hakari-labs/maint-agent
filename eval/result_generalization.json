@@ -1,0 +1,12 @@
+{
+ "gov_lps36903": {
+  "ts_table_pages": 6,
+  "step_markers": 70,
+  "rows_with_test_and_action": 70
+ },
+ "gov_lps36952": {
+  "ts_table_pages": 6,
+  "step_markers": 24,
+  "rows_with_test_and_action": 24
+ }
+}
