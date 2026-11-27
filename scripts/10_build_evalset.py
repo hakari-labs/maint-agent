@@ -7,6 +7,7 @@
 3. 漏れ (問い文が正解の本文を写していないか) を測り、eval/questions.jsonl と eval/evalset_build.json に書く。
 
 LLM の呼び出しは全部 gateledger の記録 (data/runs/) に残る。応答の控えは data/evalset_work/ (同じ呼び出しを繰り返さない)。
+週 3 の B の残りと D は scripts/15_build_evalset_w3.py が足す。★この 10 を回し直すと questions.jsonl は週 2 の分だけに戻る★ (応答の控えがあるので LLM は呼ばない)。
 使い方: CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/10_build_evalset.py
 """
 import json

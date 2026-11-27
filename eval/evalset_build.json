@@ -159,21 +159,25 @@
  "counts": {
   "A_dev": 36,
   "A_test": 84,
-  "B_dev": 7,
-  "B_test": 21,
+  "B_dev": 18,
+  "B_test": 42,
   "C_dev": 22,
-  "C_test": 53
+  "C_test": 53,
+  "D_dev": 11,
+  "D_test": 23
  },
  "review_status": {
-  "llm_checked": 223
+  "llm_checked": 289
  },
  "check_verdicts": {
   "A_ok": 102,
   "A_fix": 18,
-  "B_fix": 6,
-  "B_ok": 22,
+  "B_fix": 14,
+  "B_ok": 46,
   "C_ok": 68,
-  "C_fix": 7
+  "C_fix": 7,
+  "D_ok": 6,
+  "D_fix": 28
  },
  "dropped_after_review": [
   {
@@ -186,5 +190,251 @@
    "split": "dev",
    "reason": "審査で外した: 故障探求が「油ポンプの点検 (paragraph 5.4.9)」と指す節は、本文では油のバイパス弁 (頁 282) で、元の文書の参照が食い違っている。点検役の直しの後の問いは節の番号と取り違えを書き込んでいた。正解の頁を確かめられないので落とし、控えでは補わない。"
   }
- ]
+ ],
+ "week3": {
+  "seed": 20261127,
+  "b_quota": [
+   11,
+   21
+  ],
+  "b": {
+   "remaining_units": 89,
+   "gate_failed": {
+    "B001": [
+     "the title of paragraph 6-4 ('CONTROL CUBICLE') shares no word with the step"
+    ],
+    "B003": [
+     "the title of paragraph 6-9 ('AC OUTPUT CONTROL BOX (INTERNAL COMPONENTS)') shares no word with the step",
+     "paragraph 6-9 has no procedure line (a. Remove ... / (1) Disconnect ...) in the text"
+    ],
+    "B008": [
+     "the title of paragraph 7-18 ('FUEL INJECTION PUMP') shares no word with the step"
+    ],
+    "B013": [
+     "the title of paragraph 5-9 ('HYPOCHLORINATOR PUMP/REPAIR LOCATION/ITEM ACTION REMARKS') shares no word with the step"
+    ],
+    "B020": [
+     "paragraph 3.12.5 has no procedure line (a. Remove ... / (1) Disconnect ...) in the text"
+    ],
+    "B021": [
+     "paragraph 3.12.6 has no procedure line (a. Remove ... / (1) Disconnect ...) in the text"
+    ],
+    "B034": [
+     "the title of paragraph 4.7.3 ('ROCKER ARM ASSEMBLY') shares no word with the step"
+    ],
+    "B035": [
+     "the title of paragraph 4.7.4 ('CYLINDER HEAD') shares no word with the step"
+    ],
+    "B041": [
+     "the title of paragraph 2.12.2 ('Pre-Operation') shares no word with the step"
+    ],
+    "B086": [
+     "paragraph 4.9.1 has no procedure line (a. Remove ... / (1) Disconnect ...) in the text"
+    ],
+    "B099": [
+     "the title of paragraph 3-19 ('Stuffing Box Adjustment ') shares no word with the step"
+    ],
+    "B101": [
+     "the title of paragraph 4-1 ('General The services performed upon receipt of a new or used') shares no word with the step"
+    ],
+    "B107": [
+     "the title of paragraph 4-41 ('General') shares no word with the step",
+     "paragraph 4-41 has no procedure line (a. Remove ... / (1) Disconnect ...) in the text"
+    ],
+    "B114": [
+     "the title of paragraph 4-60 ('Accumulator ') shares no word with the step"
+    ],
+    "B117": [
+     "the title of paragraph 4-68 ('General') shares no word with the step"
+    ],
+    "B119": [
+     "the title of paragraph 4-81 ('Steering System Valve Adjustments (HuIH1 Numbers 8520 thru 8') shares no word with the step"
+    ]
+   },
+   "conflict_units": [
+    "B012",
+    "B014",
+    "B015",
+    "B016",
+    "B018",
+    "B019",
+    "B030",
+    "B031",
+    "B037",
+    "B045",
+    "B047",
+    "B048",
+    "B053",
+    "B055",
+    "B056",
+    "B057",
+    "B070",
+    "B072",
+    "B074",
+    "B075",
+    "B080",
+    "B085",
+    "B095",
+    "B096",
+    "B100",
+    "B102",
+    "B104",
+    "B106",
+    "B113",
+    "B116",
+    "B122",
+    "B123",
+    "B124",
+    "B127"
+   ],
+   "candidates": 39,
+   "picked": {
+    "dev": 11,
+    "test": 21
+   },
+   "dropped": [
+    {
+     "id": "B005",
+     "split": "dev",
+     "reason": "the checker's fix failed the machine gate: the question names a manual number (TM / NAVFAC / MO-); use the equipment name"
+    }
+   ],
+   "unfilled": {
+    "dev": 0,
+    "test": 0
+   },
+   "week2_b_gate": {
+    "passed_questions": [
+     "B007",
+     "B011",
+     "B017",
+     "B025",
+     "B032",
+     "B033",
+     "B036",
+     "B042",
+     "B043",
+     "B062",
+     "B064",
+     "B067",
+     "B069",
+     "B076",
+     "B077",
+     "B081",
+     "B082",
+     "B083",
+     "B088",
+     "B092",
+     "B093",
+     "B105",
+     "B108",
+     "B111",
+     "B121",
+     "B126"
+    ],
+    "failed_questions": {
+     "B004": [
+      "paragraph 7-10 has no procedure line (a. Remove ... / (1) Disconnect ...) in the text"
+     ],
+     "B109": [
+      "the title of paragraph 4-47 ('General The electrical system (1-3 and 1-4 )includes two 70-') shares no word with the step"
+     ]
+    },
+    "failed_dropped_in_w2": {
+     "B038": false,
+     "B050": true,
+     "B051": false,
+     "B052": false,
+     "B097": true,
+     "B110": true,
+     "B112": true,
+     "B118": true,
+     "B120": true,
+     "B125": true,
+     "B128": false
+    }
+   }
+  },
+  "d": {
+   "source": {
+    "url": "https://raw.githubusercontent.com/nlp-tlp/maintie/master/data/gold_release.json",
+    "sha256": "ef811cf4ffd0c90e6a13b1369e24e9d1d08f9a294d873ab4fb1a580096d7d6e0",
+    "records": 1076,
+    "license": "MIT"
+   },
+   "cells": 36,
+   "skipped": {
+    "no_clear_top": 4,
+    "not_a_part_or_symptom": 3,
+    "too_few_records": 381,
+    "same_records_as_another_cell": 18
+   },
+   "min_records": {
+    "part_word": 4,
+    "symptom_word": 4,
+    "part_class": 6
+   },
+   "dropped": [
+    {
+     "id": "D002",
+     "split": "dev",
+     "reason": "The evidence does not cover exactly the named parts. The member words (rim, harness, mount, frame, plate, stabilizer bar) are an unrelated grab-bag. The samples also include a dump rope, boom cracks a"
+    },
+    {
+     "id": "D035",
+     "split": "test",
+     "reason": "the checker's fix failed the machine gate: the question names a kind of work (replace / repair / inspect ...); ask for it instead"
+    }
+   ],
+   "counts": {
+    "D_test": 23,
+    "D_dev": 11
+   },
+   "families": {
+    "part_class": 4,
+    "part_word": 25,
+    "symptom_word": 5
+   },
+   "tie_cells": 2,
+   "records_per_cell": [
+    4,
+    4,
+    4,
+    4,
+    4,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    5,
+    6,
+    6,
+    6,
+    6,
+    6,
+    7,
+    7,
+    7,
+    10,
+    10,
+    12,
+    12,
+    12,
+    14,
+    14,
+    14,
+    14,
+    18,
+    20,
+    21,
+    22,
+    41
+   ],
+   "cross_split_pairs_sharing_one_record": 12
+  }
+ }
 }

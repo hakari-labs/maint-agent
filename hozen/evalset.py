@@ -42,6 +42,7 @@ QUESTIONS = ROOT / "eval" / "questions.jsonl"
 BATCH = 8
 JA = re.compile(r"[぀-ヿ一-鿿]")
 DOC_NUMBER = re.compile(r"\bTM\s?\d|NAVFAC|\bMO-\d")
+ACTION_WORDS = re.compile(r"(?i)replac|repair|inspect|servic|diagnos|calibrat|adjust|overhaul|swap|swapp|fix(?:ed|ing)?\b|change[sd]? out|交換|修理|点検|整備|診断|校正|調整|取り替え|取替")
 PARA = re.compile(r"(?i)\bpara(?:graph)?s?\.?\s*(\d+[-.]\d+(?:\.\d+)*)")
 
 
@@ -152,6 +153,51 @@ def b_units() -> list[dict]:
     return out
 
 
+# B の正解の頁を、本文の文字で確かめる (週 3)。節の番号から機械で引いた頁が、段の指す手順でない取り違えが
+# 週 2 の下書きの 24% あった。番号は一致しても、その節の見出しが段の言葉と無関係な物を落とす。
+_GENERIC = frozenset("""step check checks checking replace replaced repair repaired inspect test tests testing see refer para paragraph
+paragraphs not ok if is are the a an and or of to for in on at by with from as then all any necessary defective damaged bad worn clean
+cleaned continued previous page proper properly correct correctly tighten loose install installed remove removed adjust adjusted fig
+figure table appendix perform end item troubleshooting procedures applicable tm other according per make sure ensure that this these
+those when while has have had be been it its into up out no yes you your can cannot may must should shall use used using also each one
+two three first second determine whether""".split())  # noqa: SIM905
+_PROC_STEP = re.compile(r"(?:\(\d+\)|\b[a-z]\.)\s+(?:Remove|Install|Inspect|Test|Check|Replace|Disconnect|Connect|Loosen|Tighten|Adjust|Drain|Fill|"
+                        r"Clean|Open|Close|Shut|Measure|Position|Place|Turn|Pull|Push|Insert|Apply|Lubricate|Tag|Unscrew|Hold|Slide|Lift|Lower|Set|"
+                        r"Start|Stop|Using|Use|Visually|Examine|Support|Detach|Attach)\b")
+
+
+def _word_stems(text: str) -> list[str]:
+    out = []
+    for w in re.findall(r"[a-z]{3,}", text.lower()):
+        for suffix in ("ing", "es", "s"):
+            if w.endswith(suffix) and len(w) - len(suffix) >= 3:
+                w = w[: -len(suffix)]
+                break
+        out.append(w)
+    return out
+
+
+def _para_title(u: dict) -> str:
+    """節の見出しの題 ("4-93. Relief Valve, Ramp Hoist System ..." の題の部分)。見出しの番号の後から、"a." や "(1)" や文の終わりまで。"""
+    body = u["proc_excerpt"][len(u["ref"]):].lstrip(". ")
+    m = re.search(r"\s(?:[a-z]\.|\(\d+\)|\d+\.\d+)\s|\.\s|\(fig", body)
+    return body[: m.start()] if m else body[:80]
+
+
+def verify_b_gold(u: dict) -> list[str]:
+    """B の正解の手順の頁を機械で確かめる。返すのは落とす理由 (空なら通る)。
+    1. 節の見出しの題が、段の言葉 (一般の語を除く) と 1 語も重ならない → 別の節を引いている (週 2: B050・B097・B110・B112・B118・B120・B125)
+    2. 節の本文に、手順の行 ("a. Remove …" や "(1) Disconnect …") が 1 つも無い → 手順が書かれていない"""
+    step_words = [w for w in dict.fromkeys(_word_stems(u["step"])) if w not in _GENERIC]
+    title = [t for t in _word_stems(_para_title(u)) if t not in _GENERIC]
+    out = []
+    if not any(t.startswith(w[:4]) or w.startswith(t[:4]) for w in step_words for t in title):
+        out.append(f"the title of paragraph {u['ref']} ('{_para_title(u)[:60]}') shares no word with the step")
+    if not _PROC_STEP.search(u["proc_excerpt"]):
+        out.append(f"paragraph {u['ref']} has no procedure line (a. Remove ... / (1) Disconnect ...) in the text")
+    return out
+
+
 # ---- 分け方 ----
 
 def allocate(counts: dict[str, int], total: int) -> dict[str, int]:
@@ -207,9 +253,10 @@ DRAFT_PROMPT = """Write one question for each item below.
 Kinds:
 - A: the user describes the symptom on the named equipment and asks what could cause it or what to check. The evidence is the manual's troubleshooting entry.
 - B: the user describes the symptom, names the component that the troubleshooting led them to (the component only, not the test wording), and asks how to carry out the check or repair in the referenced paragraph. Answering needs both the troubleshooting entry and the procedure. Do not mention the paragraph number.
+- D: the user asks about the maintenance work-order records (short texts that technicians wrote about heavy mining machines): which kind of work was recorded most often for the given part, or for the given condition, and roughly how often. The evidence is the count table made from those records. Say "in the work orders" / "in past work orders" so that the records are meant. Name the part or the condition in everyday words (for a class of parts, describe it with the listed member words). Never name any kind of work (replace, repair, inspect, service, diagnose, calibrate, adjust, fix); the question must ask for it.
 
 Rules:
-- Refer to the equipment by its common name and model designation if there is one (e.g. "MEP-805B 30 kW generator set"), never by TM number.
+- Refer to the equipment by its common name and model designation if there is one (e.g. "MEP-805B 30 kW generator set"), never by TM number (kind D has no equipment: use "the work orders").
 - Kind A: never put a cause, test, or corrective action from the evidence into the question.
 - One or two sentences. Follow the item's style exactly.
 - "answer_note": the expected answer in your own words, in Japanese, at most 60 characters. Do not copy the manual's sentences.
@@ -228,8 +275,8 @@ Fix them and return the whole JSON again."""
 CHECK_SYSTEM = "You review evaluation questions for a maintenance-manual QA system. Be strict and concrete."
 CHECK_PROMPT = """For each item: the evidence is the manual's content that should answer the question.
 Judge:
-1. answerable: does the evidence answer the question (for kind B: the troubleshooting entry plus the procedure)?
-2. no_leak: kind A does not reveal the cause, check, or action; kind B may name the component but must not quote the procedure.
+1. answerable: does the evidence answer the question (for kind B: the troubleshooting entry plus the procedure; for kind D: do the counts answer which kind of work is most frequent for exactly this part or condition, with nothing else mixed in)?
+2. no_leak: kind A does not reveal the cause, check, or action; kind D does not name any kind of work; kind B may name the component but must not quote the procedure.
 3. style: the question follows its style ({styles}) and reads naturally; Japanese must be natural Japanese.
 4. specific: the equipment is identified well enough to find the right manual.
 
@@ -278,6 +325,10 @@ def check_drafts(output: list[dict] | None, batch: list[dict]) -> list[dict]:
             out.append({"id": u["id"], "problem": f"question language does not match style {u['style']}"})
         if DOC_NUMBER.search(q):
             out.append({"id": u["id"], "problem": "the question names a manual number (TM / NAVFAC / MO-); use the equipment name"})
+        if PARA.search(q):
+            out.append({"id": u["id"], "problem": "the question names a paragraph number; describe the component instead"})
+        if u["type"] == "D" and ACTION_WORDS.search(q + " " + str(d.get("en_gloss", ""))):
+            out.append({"id": u["id"], "problem": "the question names a kind of work (replace / repair / inspect ...); ask for it instead"})
         if len(str(d.get("answer_note", ""))) > 80:
             out.append({"id": u["id"], "problem": "answer_note longer than 60 characters"})
         if u["type"] == "A":
@@ -356,9 +407,13 @@ def draft_and_check(units: list[dict], provider: Provider, tag: str, workers: in
             c = checks.get(u["id"], {"verdict": "drop", "reason": "checker returned nothing"})
             u = dict(u, check={"model": CHECK_MODEL, "verdict": c.get("verdict"), "reason": c.get("reason", "")})
             if c.get("verdict") == "fix" and c.get("fixed_question"):
-                u["draft_question"] = u["question"]
-                u["question"] = c["fixed_question"].strip()
-                u["en_gloss"] = (c.get("fixed_en_gloss") or u["en_gloss"]).strip()
+                fixed = dict(u, question=c["fixed_question"].strip(), en_gloss=(c.get("fixed_en_gloss") or u["en_gloss"]).strip())
+                # 点検役の直しも下書きと同じ機械の点検を通す (週 2: 直しの後に節の番号が入った B038 がすり抜けた)
+                bad = check_drafts([{"id": u["id"], "question": fixed["question"], "en_gloss": fixed["en_gloss"], "answer_note": u["answer_note"]}], [u])
+                if bad:
+                    u["check"] = dict(u["check"], verdict="drop", reason="the checker's fix failed the machine gate: " + "; ".join(b["problem"] for b in bad))
+                else:
+                    u = dict(fixed, draft_question=u["question"])
             out.append(u)
         return out
 
@@ -389,6 +444,8 @@ def public_record(u: dict) -> dict:
            "tm": u.get("tm"), "slug": u.get("slug"), "gold": u.get("gold", []), "answer_note": u.get("answer_note", ""),
            "source": {k: u[k] for k in ("source", "symptom", "ref") if u.get(k)},
            "review_status": "llm_checked", "check": u.get("check")}
+    if u.get("gold_agg"):
+        rec["gold_agg"] = u["gold_agg"]
     if u.get("draft_question"):
         rec["draft_question"] = u["draft_question"]
     if u.get("no_answer_check"):
@@ -408,7 +465,7 @@ def gold_of(u: dict) -> list[list[dict]]:
 
 def write_questions(rows: list[dict], path: Path = QUESTIONS) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    order = {"A": 0, "B": 1, "C": 2}
+    order = {"A": 0, "B": 1, "C": 2, "D": 3}
     rows = sorted(rows, key=lambda r: (order[r["type"]], r["split"] != "dev", r["id"]))
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 

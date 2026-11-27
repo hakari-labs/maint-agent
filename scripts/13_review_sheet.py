@@ -32,6 +32,8 @@ def chunk_label(cid):
 
 
 units = {u["id"]: u for u in make_pool(a_units(), "A") + make_pool(b_units(), "B")}
+MAINTIE = DATA / "maintie" / "gold_release.json"
+maintie = json.loads(MAINTIE.read_text()) if MAINTIE.exists() else []
 items = []
 for q in sorted(load_questions(), key=lambda r: (r["split"] != "test", r["type"], r["id"])):
     u = units.get(q["id"], {})
@@ -42,6 +44,13 @@ for q in sorted(load_questions(), key=lambda r: (r["split"] != "test", r["type"]
         ex = [{"label": "故障探求の項", "pages": [g["page"] for g in q["gold"][0]], "text": clip(u["symptom"] + " — " + u["step"], 30)},
               {"label": f"手順 (節 {u['ref']})", "pages": [g["page"] for g in q["gold"][1]], "text": clip(u["proc_excerpt"], 30)}]
         ask = "問いは、この項と手順の両方で答えられるか。手順の頁は正しい節か。"
+    elif q["type"] == "D":
+        g = q["gold_agg"]
+        counts = " / ".join(f"{a} {n}" for a, n in g["counts"].items())
+        samples = " | ".join(maintie[i]["text"] for i in g["record_ids"][:: max(1, len(g["record_ids"]) // 6)][:6]) if maintie else "(MaintIE の写しが無い)"
+        ex = [{"label": f"集計 ({g['cell']['kind']}: {g['cell']['value']} · {g['n_records']} 件)", "pages": [], "text": counts + " → 最多: " + " と ".join(g["top"])},
+              {"label": "元の作業記録 (抜き)", "pages": [], "text": samples}]
+        ask = "問いの範囲 (部位・状態) は、この集計の範囲と合うか。問いに処置の名前が入っていないか。"
     else:
         chk = q["no_answer_check"]
         ex = [{"label": "索引で引いた上位 (答えは無いと判定)", "pages": [], "text": clip(" / ".join(chunk_label(c) for c in chk["hit_ids"][:4]))}]
@@ -90,7 +99,7 @@ kbd{font:11px var(--mono);border:1px solid var(--line);border-radius:3px;padding
 <header><h1>評価セットの確認</h1>
 <div class="bar"><span class="count" id="count"></span>
 <label>分け <select id="split"><option value="test">テスト用</option><option value="dev">開発用</option><option value="">全部</option></select></label>
-<label>種類 <select id="type"><option value="">全部</option><option>A</option><option>B</option><option>C</option></select></label>
+<label>種類 <select id="type"><option value="">全部</option><option>A</option><option>B</option><option>C</option><option>D</option></select></label>
 <button id="export" type="button">書き出し</button>
 <span><kbd>j</kbd><kbd>k</kbd> 移動 <kbd>y</kbd> はい <kbd>n</kbd> いいえ</span></div></header>
 <ol id="list"></ol></div>
