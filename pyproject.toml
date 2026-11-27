@@ -1,0 +1,29 @@
+[build-system]
+requires = ["hatchling>=1.25"]
+build-backend = "hatchling.build"
+
+[project]
+name = "hozen"
+version = "0.0.1"
+description = "設備保全の文書を読むエージェント (gateledger の実例)"
+requires-python = ">=3.12"
+dependencies = [
+    "gateledger",          # 手元では ../gateledger を編集可能で入れる (PyPI へは週 4)
+    "pymupdf",
+    "lancedb>=0.41",
+    "pyarrow",
+    "fastembed",           # 仮の埋め込み (CPU)。Bedrock の埋め込みと比べるまでの代わり
+]
+
+[project.optional-dependencies]
+bedrock = ["anthropic[bedrock]>=1.0"]
+dev = ["pytest>=8"]
+
+[project.scripts]
+hozen = "hozen.cli:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["hozen"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

@@ -2,6 +2,7 @@
 data/index/armypubs_details*.jsonl (armypubs の取得可否・取れなかった冊も行にする)。
 判定 (迷う冊は使わない側): 文字の層 <50% → 外す / 第三者の表示が 1 つでもあれば外す (全頁を走査) / A 以外の配布制限の表示が混じれば外す /
 Distribution Statement A の表示が無ければ外す / 対象の機械 (建機・トラック・発電機・コンプレッサー・エンジンなど) でなければ「題材外」。
+題材外でも他の条件を満たす冊は usable=wide (武器の冊を除く)。取り込みに使うのは yes・fallback・wide の 18 冊。
 使い方: .venv/bin/python -I scripts/07_build_catalog.py
 """
 import csv, json, re, pathlib
@@ -21,6 +22,8 @@ SCOPE = {"gov_lps36903": "in", "gov_lps36952": "in", "gov_lps37163": "in", "gov_
          "gov_lps37165": "out", "gov_lps37173": "out", "gov_lps37181": "out", "gov_lps37193": "out", "gov_lps36916": "out", "gov_lps36937": "out", "gov_lps45213": "out"}
 SCOPE_NOTE = {"gov_lps37165": "軽量整備用の覆い (テント状の施設)", "gov_lps37173": "消火器の回収・再充填機", "gov_lps37181": "油の分析用の移動実験室", "gov_lps37193": "上陸用舟艇", "gov_lps36916": "自走榴弾砲の車体",
               "gov_lps36937": "通信の有線装置", "gov_lps45213": "トレーラーの覆い"}
+# 題材外でも条件を満たす冊は usable=wide で使う (12 冊に広げた・設計書 v1.2 §4.1)。武器・戦闘に関わる冊は入れない (§5.1 の補足・2026-11-27 裁定)。
+WEAPON = {"gov_lps36916"}
 COLS = ["slug", "tm", "title", "source", "kind", "url", "sha256", "bytes", "pages", "distribution_statement_a", "third_party_notice", "text_layer_ratio",
         "troubleshooting_pages", "ts_table_pages", "ts_flow_pages", "usable", "reason"]
 rows, have_slugs = [], set()
@@ -47,8 +50,11 @@ for s in seeds:
     scope = SCOPE.get(s["slug"])
     if scope is None and r["kind"].startswith("教本"): scope = "in" if re.search(r"vehicle|power generation|equipment|maintenance operations|motor transport", s["title"], re.I) else "out"
     if scope is None: scope = "out" if r["kind"].startswith("施設") else ("in" if IN_SCOPE.search(s["title"]) else "out")
+    out_only = scope == "out" and not why
     if scope == "out": why.append("題材外 (建機・トラック・発電機・コンプレッサー・エンジンの冊でない" + ("・" + SCOPE_NOTE[s["slug"]] if s["slug"] in SCOPE_NOTE else "") + ")")
-    if why: r.update(usable="no", reason=" / ".join(why))
+    if out_only and s["slug"] not in WEAPON and r["kind"].startswith(("整備", "施設")):
+        r.update(usable="wide", reason=" / ".join(why) + "。範囲を広げて使う (設計書 v1.2 §4.1)")
+    elif why: r.update(usable="no", reason=" / ".join(why))
     else:
         note = "" if d["ts_pages_n"] else "故障探求の表なし (手順・警告文の用)"
         if dist == "sentence": note = ("Dist. A は文のみ (名札なし)。" + note).strip()
@@ -80,4 +86,4 @@ for f in ("armypubs_details.jsonl", "armypubs_details_old.jsonl"):
         rows.append(r)
 with (ROOT / "manuals" / "catalog.csv").open("w", newline="", encoding="utf-8") as f:
     w = csv.DictWriter(f, COLS); w.writeheader(); w.writerows(rows)
-print("行", len(rows), "取得済", sum(1 for r in rows if r["sha256"]), "使える", sum(1 for r in rows if r["usable"] == "yes"))
+print("行", len(rows), "取得済", sum(1 for r in rows if r["sha256"]), "使える", sum(1 for r in rows if r["usable"] == "yes"), "広げた", sum(1 for r in rows if r["usable"] == "wide"))

@@ -1,0 +1,35 @@
+{
+ "books": 18,
+ "pages": 3450,
+ "text_chunks": 3768,
+ "ts_pages_by_layout": {
+  "cause_remedy": 4,
+  "stepped": 28,
+  "flow": 84,
+  "columns": 6
+ },
+ "table_rows_kept": 338,
+ "table_rows_dropped": 0,
+ "stepped_step_markers": 252,
+ "stepped_rows_with_step_and_action": 246,
+ "flow_pages": 84,
+ "flow_pages_repaired": 0,
+ "flow_pages_without_branches": 0,
+ "flow_branches_kept": 823,
+ "flow_branches_dropped": 0,
+ "flow_calls_final": 84,
+ "flow_calls_all_incl_trials": 87,
+ "flow_models_served": [
+  "claude-sonnet-5-5"
+ ],
+ "flow_per_page": {
+  "input_tokens_median": 2606.0,
+  "output_tokens_median": 673.0,
+  "usd_median": 0.01197,
+  "usd_mean": 0.0138,
+  "usd_max": 0.03619,
+  "usd_total": 1.1596
+ },
+ "flow_usd_all_incl_trials": 1.2033,
+ "flow_latency_s_median": 5.7
+}

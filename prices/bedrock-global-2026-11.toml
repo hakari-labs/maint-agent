@@ -1,0 +1,44 @@
+# Amazon Bedrock の global の口の料金。単位は 100 万トークンあたりの USD。
+# - Claude 4.6 / 4.5: AWS の料金 API (AmazonBedrockFoundationModels・ap-southeast-2 の *_Global の行) で 2026-11-27 に引いた値。
+#   キャッシュ書き込みは 5 分キャッシュの値。
+# - Claude 5.5: global の口は一次の API と同額 (設計書 §5.2・AWS の価格表で 2026-11-27 に確認)。
+#   このアカウントではまだ呼べない (AccessDenied)。流れ図の取り込みは claude -p で、この単価で「Bedrock なら幾ら」を出す。
+as_of = "2026-11-27"
+source = "AWS Price List API (AmazonBedrockFoundationModels, ap-southeast-2, Global) / Anthropic first-party = Bedrock global for 5.5"
+
+[models."claude-sonnet-4-6"]
+input = 3.00
+output = 15.00
+cache_read = 0.30
+cache_write = 3.75
+
+[models."claude-haiku-4-5"]
+input = 1.00
+output = 5.00
+cache_read = 0.10
+cache_write = 1.25
+
+[models."claude-opus-5-5"]
+input = 4.00
+output = 20.00
+cache_read = 0.20
+cache_write = 5.00
+
+[models."claude-sonnet-5-5"]
+input = 2.00
+output = 10.00
+cache_read = 0.10
+cache_write = 2.50
+
+[models."claude-haiku-5-5"]
+input = 0.10
+output = 0.50
+cache_read = 0.01
+cache_write = 0.125
+
+[models."claude-haiku-5-5".long]
+above_prompt_tokens = 100_000
+input = 0.50
+output = 2.50
+cache_read = 0.05
+cache_write = 0.625

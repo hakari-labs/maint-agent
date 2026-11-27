@@ -12,40 +12,7 @@ norm = lambda s: re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
 HDR = {"m": re.compile(r"^MALFUNCTION\b", re.I), "t": re.compile(r"^TEST\s+OR\s+INSPECTION", re.I), "a": re.compile(r"^CORRECTIVE\s+ACTION", re.I)}
 def load(slug):
     return {json.loads(l)["page"]: json.loads(l) for l in (ROOT / "data" / "extract" / f"{slug}.jsonl").read_text().splitlines() if l.strip()}
-def anchored(rec):
-    """字下げの階層で 故障 / 試験 (Step N.) / 処置 に割る。同じ高さの行は左から結合 (番号 "3." と見出しが別の行になる冊がある)。
-    処置 = 直前の Step の字下げより 20pt 以上深い行。同じ塊の折り返しは縦の間隔 (15pt 未満) で判断する。"""
-    L = rec["lines"]
-    hdr = next((l for l in L if HDR["a"].match(l["t"])), None)
-    if not hdr: return []
-    body = [l for l in L if l["y"] > hdr["y"] + 4 and l["y"] < 740 and not re.match(r"^(\d+-\d+(\s|$)|Change\b|TM\b|TO\b|NAVFAC)", l["t"])]
-    merged = []
-    for l in sorted(body, key=lambda l: (l["y"], l["x0"])):
-        if merged and abs(l["y"] - merged[-1]["y"]) < 3.5:
-            m = merged[-1]; m["t"] += " " + l["t"] if l["x0"] > m["x0"] else ""; 
-            if l["x0"] < m["x0"]: m["t"] = l["t"] + " " + m["t"]; m["x0"] = l["x0"]
-        else: merged.append(dict(l))
-    units, sx, last_y = [], None, None
-    for l in merged:
-        t, x = l["t"].strip(), l["x0"]
-        gap = (l["y"] - last_y) if last_y is not None else 99
-        if re.match(r"^Step\s+\d+", t): kind, sx = "test", x
-        elif sx is not None and x >= sx + 20: kind = "act"
-        elif sx is not None and x >= sx - 10 and units and units[-1]["k"] == "test" and gap < 15: kind = "testcont"
-        else: kind = "mal"
-        if kind == "testcont": units[-1]["t"] += " " + t
-        elif kind == "act" and units and units[-1]["k"] == "act" and gap < 15: units[-1]["t"] += " " + t
-        elif kind == "mal" and units and units[-1]["k"] == "mal" and gap < 15: units[-1]["t"] += " " + t
-        else: units.append(dict(k=kind, t=t))
-        last_y = l["y"]
-    out, m, tt, pending = [], "", "", False
-    for u in units:
-        if u["k"] == "mal": m, tt, pending = u["t"], "", False
-        elif u["k"] == "test": tt, pending = u["t"], True; out.append([m, tt, ""])
-        else:
-            if out and out[-1][2] == "": out[-1][2] = u["t"]
-            else: out.append(["", "", u["t"]])
-    return [out]
+from hozen.tables import anchored  # 字下げ解析の本体は hozen (取り込みと同じ物を測る)
 def tables_of(rec, method):
     if method == "anchored": return anchored(rec)
     return [[[("" if c is None else str(c)) for c in row] for row in t] for t in rec["tables"][method] if t and t[0] != "ERR"]

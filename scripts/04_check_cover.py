@@ -7,20 +7,7 @@ import sys, re, json, pathlib, hashlib, pymupdf as fitz
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 PDF, OUT = ROOT / "data" / "pdf", ROOT / "data" / "check"
 OUT.mkdir(parents=True, exist_ok=True)
-DIST_A = re.compile(r"DISTRIBUTION\s+STATEMENT\s+A\b|public\s+release\W{0,4}\s*distribution\s+is\s+unlimi", re.I)
-NOT_SUBJECT = re.compile(r"not\W{0,4}sub-?\s*ject\W{0,3}to\s+copyright", re.I)  # 政府の「著作権の対象外」の宣言は第三者の表示ではない
-DIST_ANY = re.compile(r"DISTRIBUTION\s+STATEMENT\s+([A-F])", re.I)
-THIRD = re.compile(r"©|\(c\)\s*(?:19|20)\d{2}|copyright|all\s+rights\s+reserved|reproduced\s+by\s+permission|used\s+with\s+permission|courtesy\s+of", re.I)
-# 故障探求の頁: (a) 表の見出し行 (b) 「TABLE x-y ... TROUBLESHOOTING」の表題行。目次の点線の行は除く。
-TS_CAP = re.compile(r"^\s*TABLE\s+[\w\-\.]+\s*[\.:\-]?\s*[^\n.]{0,70}?TROUBLE\s*SHOOTING[^\n.]{0,30}$", re.I | re.M)
-TS_COLS = re.compile(r"(malfunction|symptom)\W{0,12}(test\s+or\s+inspection|probable\s+cause|corrective)|test\s+or\s+inspection\W{0,12}corrective\s+action|problem\W{0,12}solution|symptom\W{0,20}problem", re.I | re.S)
-TS_TITLE = re.compile(r"^\s*(?:Section\s+[IVX]+\.\s*)?(?:[A-Z0-9/\-\s\.\(\)&,]{0,40}T\s?R\s?O\s?U\s?B\s?L\s?E\s?S\s?H\s?O\s?O\s?T\s?I\s?N\s?G[A-Z0-9/\-\s\.\(\)&,]{0,40}|TROUBLESHOOTING[A-Za-z0-9/\-\s\.\(\)&,]{0,40})\s*$", re.M)  # 見出し行だけの頁 (手順形式の故障探求)
-YESNO = re.compile(r"^\s*(?:Yes|No|OK|Not OK)\s*$", re.I | re.M)
-def ts_kind(t):
-    if "......" in t[:600] and "TABLE" not in t[:600].upper(): return None
-    cap, cols = bool(TS_CAP.search(t)), bool(TS_COLS.search(t))
-    if not (cap or cols): return None
-    return "flow" if len(YESNO.findall(t)) >= 4 and not cols else "table"
+from hozen.detect import DIST_A, DIST_ANY, NOT_SUBJECT, THIRD, TS_TITLE, ts_kind  # 正規表現は hozen と共有する
 TM_NO = re.compile(r"TM\s?(\d{1,2}-\d{2,4}(?:-\d{1,4}){0,3}(?:-?[A-Z0-9&]{1,6})?)")
 def tm_number(texts):
     for t in texts[:3]:
