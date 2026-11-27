@@ -1,0 +1,111 @@
+{
+ "what": "採点役の校正のラベル 150 件を、人の代わりに別の 2 つのモデルの合議で付けた (silver)。人のラベルではない",
+ "labeler": "panel:opus-5-5+sonnet-5-5(+adjudicator)",
+ "rubric": "supported@f505050c3394",
+ "labels_file": "data/review/labels_panel_supported.jsonl",
+ "n": 150,
+ "labelers": {
+  "A": "claude-opus-5-5",
+  "B": "claude-sonnet-5-5",
+  "adjudicator": "claude-opus-5-5"
+ },
+ "fallback": "係 B は Codex CLI (gpt-6-astra) の予定だったが、2026-11-27 に Codex が利用の上限 (2026-12-02 まで) で使えなかったため、Claude Sonnet 5.5 を別の頼み文で使った。採点役も Sonnet 5.5 なので、係 B と採点役の独立は弱い",
+ "labeler_agreement": {
+  "n": 150,
+  "agreement": 0.8867,
+  "kappa": 0.7473,
+  "kappa_ci": [
+   0.6326,
+   0.8531
+  ],
+  "confusion_rows_B_cols_A": {
+   "pass": {
+    "pass": 42,
+    "fail": 4
+   },
+   "fail": {
+    "pass": 13,
+    "fail": 91
+   }
+  }
+ },
+ "adjudicated": 17,
+ "adjudicated_sided_with": {
+  "B": 11,
+  "A": 6
+ },
+ "panel_label": {
+  "fail": 98,
+  "pass": 52
+ },
+ "judge_verdict": {
+  "fail": 102,
+  "pass": 48
+ },
+ "judge_vs_panel": {
+  "how": "gateledger calibrate rubrics/supported.md data/review/labels_panel_supported.jsonl --model claude-sonnet-5-5 --dir data/runs",
+  "n": 150,
+  "agreement": 0.9333,
+  "kappa": 0.8501,
+  "kappa_ci": [
+   0.7548,
+   0.9318
+  ],
+  "confusion_rows_panel_cols_judge": {
+   "pass": {
+    "pass": 45,
+    "fail": 7
+   },
+   "fail": {
+    "pass": 3,
+    "fail": 95
+   }
+  },
+  "source": "model_panel",
+  "block_power": "なし (合議のラベルだけの校正は既定で止める権限を与えない)"
+ },
+ "judge_vs_each_labeler": {
+  "note": "係 B は採点役と同じ Sonnet 5.5 なので、採点役との一致が高く出やすい。A だけとの κ も並べる",
+  "A_opus": {
+   "agreement": 0.8733,
+   "kappa": 0.7198,
+   "kappa_ci": [
+    0.5979,
+    0.8352
+   ],
+   "confusion_rows_label_cols_judge": {
+    "pass": {
+     "pass": 42,
+     "fail": 13
+    },
+    "fail": {
+     "pass": 6,
+     "fail": 89
+    }
+   }
+  },
+  "B_sonnet": {
+   "agreement": 0.92,
+   "kappa": 0.8141,
+   "kappa_ci": [
+    0.708,
+    0.9059
+   ],
+   "confusion_rows_label_cols_judge": {
+    "pass": {
+     "pass": 41,
+     "fail": 5
+    },
+    "fail": {
+     "pass": 7,
+     "fail": 97
+    }
+   }
+  }
+ },
+ "cli_calls": {
+  "claude": 117,
+  "codex": 1,
+  "codex_note": "上限の確かめの 1 回 (使えずに終わった)"
+ }
+}

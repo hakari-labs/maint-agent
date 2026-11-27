@@ -3,7 +3,8 @@
 - 正解は取り込みの結果から機械的に作る: A = 故障探求の表の症状・流れ図の題、B = 表や流れ図の段が指す節 (paragraph) の頁。
   C (答えの無い問い) は LLM が下書きし、索引で引いて「答えが無い」ことを別の LLM が確かめる。
 - 問い文は LLM (Sonnet 5.5) が下書きし、別のモデル (Opus 5.5) が点検する。人はまだ見ていないので
-  review_status は llm_checked で、human_checked とは書かない。
+  review_status は llm_checked で、human_checked とは書かない。テスト用の問いは、後から人の確認の代わりに
+  ラベル係 (別の 2 つのモデルの合議・hozen.review.panel) が確かめ、panel_checked にする (これも人の確認ではない)。
 - 開発用とテスト用は、作る前に冊 (C は小分類) を層にして無作為に分ける (種は SEED)。
 
 正解の持ち方: gold = 頁の組の列。組の中はどれか 1 つ当たればよい (同じ症状が別の頁にもある時)、
@@ -470,9 +471,12 @@ def write_questions(rows: list[dict], path: Path = QUESTIONS) -> None:
     path.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows))
 
 
-def load_questions(split: str | None = None, path: Path = QUESTIONS) -> list[dict]:
+def load_questions(split: str | None = None, path: Path = QUESTIONS, *, drop_panel_ng: bool = False) -> list[dict]:
+    """問いを読む。drop_panel_ng=True なら、ラベル係の合議が「正解の資料と合っていない」とした問いを除く
+    (hozen.review.panel・人の確認ではない。除いた数字を並べて出すための口で、問いの中身は変えない)。"""
     rows = read_jsonl(path)
-    return [r for r in rows if split is None or r["split"] == split]
+    return [r for r in rows if (split is None or r["split"] == split)
+            and not (drop_panel_ng and (r.get("panel_check") or {}).get("final") == "ng")]
 
 
 # ---- C: 答えの無い問い ----

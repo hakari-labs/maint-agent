@@ -1,0 +1,100 @@
+{
+ "what": "テスト用の問いと正解の資料が合っているかを、人の代わりに別の 2 つのモデルの合議で確かめた (silver)。人は見ていない",
+ "labeler": "panel:opus-5-5+sonnet-5-5(+adjudicator)",
+ "labelers": {
+  "A": "claude-opus-5-5",
+  "B": "claude-sonnet-5-5",
+  "adjudicator": "claude-opus-5-5"
+ },
+ "fallback": "係 B は Codex CLI (gpt-6-astra) の予定だったが、2026-11-27 に Codex が利用の上限 (2026-12-02 まで) で使えなかったため、Claude Sonnet 5.5 を別の頼み文で使った。採点役も Sonnet 5.5 なので、係 B と採点役の独立は弱い",
+ "n": 202,
+ "by_type": {
+  "A": 84,
+  "B": 42,
+  "C": 53,
+  "D": 23
+ },
+ "labeler_agreement": {
+  "n": 202,
+  "agreement": 0.9802,
+  "kappa": 0.8078,
+  "kappa_ci": [
+   0.5718,
+   0.9574
+  ],
+  "confusion_rows_B_cols_A": {
+   "pass": {
+    "pass": 189,
+    "fail": 3
+   },
+   "fail": {
+    "pass": 1,
+    "fail": 9
+   }
+  }
+ },
+ "adjudicated": 4,
+ "ng": 10,
+ "ng_by_type": {
+  "B": 6,
+  "C": 4
+ },
+ "n_without_ng": 192,
+ "ng_list": [
+  {
+   "id": "B007",
+   "type": "B",
+   "reason": "節 7-17 は正しいものの、p133 には取り外しの手順が (13) までしかありません。問いが聞いている点検の方法と、どんな時にベアリングを替えるかという判断の基準は、この頁からは答えられません。"
+  },
+  {
+   "id": "B025",
+   "type": "B",
+   "reason": "p49は正しい節3.8.3ですが、載っているのは「a. Removal」の手順(1)〜(11)だけです。問いが求める点検の方法と、交換が必要になる所見は本文に無く、手順の頁では問いの後半に答えられません。"
+  },
+  {
+   "id": "B063",
+   "type": "B",
+   "reason": "症状の頁 p213 は合っていますが、手順の頁 p386 の本文は 4.13.4 DEAD CRANK Switch の試験・交換です。4.13.5 Battery Current Transducer は頁末に見出しがあるだけで、試験手順が載っていないため、手順の頁が正しい節になっていません。"
+  },
+  {
+   "id": "B073",
+   "type": "B",
+   "reason": "症状の項 p215 は「Replace automatic voltage regulator (see para. 4.8.23)」と節を正しく指しています。ただし手順の頁 p296 は 4.8.23 のうち「a. Inspection」「b. Testing」しか載っておらず、問いが聞いている交換 (Replacement) の手順は示された本文から答えられません。"
+  },
+  {
+   "id": "B077",
+   "type": "B",
+   "reason": "p198 の「Test diode CR1 (see para.4.8.29)」と p307 の 4.8.29 Diode CR1-CR10 の節は正しく対応しています。しかし示された p307 の本文は b. Testing の (4)「Tag and remove diode from circuit」で切れており、測定方法・良否判定・CR1 の交換手順が無いため、資料だけでは問いに答えきれません。"
+  },
+  {
+   "id": "B089",
+   "type": "B",
+   "reason": "項はオイル漏れ点検の Not OK からブリーザ点検 (para. 4.9.6) へ進み、問いと合っています。しかし手順の頁 p333 の本文は 4.9.5 の air cleaner hoses の取外し・整備・取付で、4.9.6 は末尾の見出しと「a. Inspection.」だけです。ブリーザの点検・整備の手順は読み取れません。"
+  },
+  {
+   "id": "C042",
+   "type": "C",
+   "reason": "索引上位 [army_tm5_682:38:75] の Table 3-8 Minimum Safe Approach Distances には「50kV以下は10ft、50kVを超える10kVごとに4インチを加える」という規則があります。これを使えば1,100kVの接近距離を算出できるため、答えが無いとは言えません。"
+  },
+  {
+   "id": "C085",
+   "type": "C",
+   "reason": "索引の上位 [gov_lps36903:63:35] に、燃料タンクの漏れ試験と「Repair leaks in fuel tank by soldering」という修理の手順があります。また [gov_lps37164:419:279] にも skid base の燃料タンクの漏れを点検し、あれば交換する手順があり、答えが無いとは言えません。"
+  },
+  {
+   "id": "C102",
+   "type": "C",
+   "reason": "gov_lps37165:76:43 の PMCS 表に、点検項目が具体的に載っています。フレーム部品の曲がり・へこみ、クイックリリースピンとランヤードの欠品・破損、ヒンジ部の動きを点検するとあり、gov_lps37165:89:49 にもピンの機能やパーリンの turn-and-lock 機構の点検があるため、問いに答えられます。"
+  },
+  {
+   "id": "C117",
+   "type": "C",
+   "reason": "トラブルシューティング表の中身は出ていません。ただし gov_lps45213:67:31 の WP 0019 00 に、ガラス繊維部のどんな大きさの亀裂や 6 インチ未満の穴も Repair Kit P/N 104276-1/-2 で直し、それより大きい穴は Major Damage Repair によるとあり、索引の上位に答えがあります。"
+  }
+ ],
+ "note": "合っていないとされた問いも消していない。除いた数字は hozen.evalset.load_questions(drop_panel_ng=True) で出す",
+ "cli_calls": {
+  "claude": 72,
+  "codex": 0
+ }
+}
