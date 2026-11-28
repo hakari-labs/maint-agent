@@ -1,11 +1,11 @@
 # maint-agent
 
+設備の症状を日本語か英語で聞くと、英語の整備マニュアルから、原因の候補を出典の頁と引用文つきで返すエージェント。[gateledger](https://github.com/hakari-labs/gateledger) の実例として作り、幻覚を起き方で 4 つに分けて、テスト用の 192 問で 1 回だけ測った。
+題材は、米陸軍が公開している発電機・ディーゼルエンジンの技術マニュアル 18 冊 (3,450 頁)。工場の設備マニュアルは公開されていないので、その代わりにした。
+
 [![デモの頁の操作: 問い A018 を押すと、回答 (原因の候補・出典の頁・引用文) と、その実行の記録 (段ごとの費用と時間・ゲートの合否) が並んで出る](docs/demo.gif)](https://hakari-labs.github.io/maint-agent/)
 
 [デモの頁](https://hakari-labs.github.io/maint-agent/) (テスト用 192 問の記録から 30 問を再生する静的な頁・LLM は呼ばない) / [評価レポート](eval/test_report.md) / 土台のライブラリ [gateledger](https://github.com/hakari-labs/gateledger)
-
-設備の症状を日本語か英語で聞くと、英語の整備マニュアルから、原因の候補を出典の頁と引用文つきで返すエージェント。[gateledger](https://github.com/hakari-labs/gateledger) の実例として作り、幻覚を起き方で 4 つに分けて、テスト用の 192 問で 1 回だけ測った。
-題材は、米陸軍が公開している発電機・ディーゼルエンジンの技術マニュアル 18 冊 (3,450 頁)。工場の設備マニュアルは公開されていないので、その代わりにした。
 
 | 測った物 (テスト用 192 問・95% 区間) | 結果 | 目標 |
 |---|---|---|
@@ -27,13 +27,14 @@ In English: a QA agent over 18 public U.S. Army maintenance manuals that returns
 ## 質問の流れとゲート
 
 ```bash
+# 先に、下の「取り込みと検索」の順で入れて索引を作る
 .venv/bin/hozen ask "MEP-805B のエンジンがクランキングするのに始動しない"            # 調査つき (既定)
 .venv/bin/hozen ask "engine cranks but will not start" --form rag --json          # 1 回きりの RAG・JSON で
 .venv/bin/ruff check . && .venv/bin/ruff format --check . && .venv/bin/mypy        # 検査 (対象は pyproject.toml・CI も同じ)
 ```
 
 流れ: Q1 正規化 (Haiku 5.5・問いの設備を 18 冊の TM に当てる) → Q2 検索 (Titan v2・dense・上位 8 塊・名指しの冊に加点)
-→ G1 → Q3 調査 (`--form agent` だけ・Opus 5.5・道具 4 つで最大 6 回) → Q4 回答 (Opus 5.5・§2 の JSON) → G2・G3・G4 → 仕上げ。
+→ G1 → Q3 調査 (`--form agent` だけ・Opus 5.5・道具 4 つで最大 6 回) → Q4 回答 (Opus 5.5・JSON で返す) → G2・G3・G4 → 仕上げ。
 
 | ゲート | 中身 | 落ちた時 |
 |---|---|---|
@@ -42,7 +43,7 @@ In English: a QA agent over 18 public U.S. Army maintenance manuals that returns
 | G3 主張は引用に支えられているか (採点役) | 原因の候補 1 つ (cause・why・next_check と、引用とその前後約 600 字) を 1 主張とし、主張ごとに Sonnet 5.5 が `rubrics/supported.md` で判定 (gateledger の Judge・枠 6 つ) | record (人のラベルで校正していない採点役には、止める権限が無い) |
 | G4 警告文の引き継ぎ (機械的) | 引用の位置で効いている WARNING / CAUTION (引用より前・同じ段落) が回答に無い | record。仕上げで元の文のまま足す |
 
-- コードから: `from hozen.ask import ask; ask("...", "agent")` (結果は §2 の形に `run_id`・`cost_usd`・`dropped`・`trace` を足した物)。
+- コードから: `from hozen.ask import ask; ask("...", "agent")` (結果は、回答の JSON に `run_id`・`cost_usd`・`dropped`・`trace` を足した物)。
 - 金額は Bedrock の単価で計算した値 (問い文の埋め込みも記録に入る)。LLM は `claude -p` なので実際の支払いは 0 円。
 - 作業記録の道具は MaintIE の人の注釈 (https://github.com/nlp-tlp/maintie の `gold_release.json` を `data/maintie/` へ・MIT)。別の現場の記録なので、原因の根拠には使わず件数の参考に留める。
 
