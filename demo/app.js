@@ -1,8 +1,8 @@
 // 設備保全の文書エージェントのデモ。demo.json (scripts/22_build_demo.py が書く) を読んで描くだけで、
 // 外への通信は、この JSON と書体の読み込みのほかに無い。
 
-// 公開する時に <owner> を GitHub の持ち主の名前に替える。替えるまでは、リンクの代わりにファイルの場所を字で出す。
-const REPO = "https://github.com/<owner>/maint-agent";
+// 評価レポートなどへのリンクは、この公開リポジトリの main の枝を指す。
+const REPO = "https://github.com/hakari-labs/maint-agent";
 const REPORT_PATH = "eval/test_report.md";
 
 const TYPES = {
@@ -63,8 +63,7 @@ function icon(kind, label) {
 }
 
 function repoLink(path, text) {
-  if (REPO.includes("<owner>")) return el("span", { class: "path" }, text, " ", el("span", { class: "mono" }, path));
-  return el("a", { href: `${REPO}/${path}` }, text);
+  return el("a", { href: `${REPO}/blob/main/${path}` }, text);
 }
 
 // ---- 192 問の結果 ----
@@ -149,7 +148,7 @@ function renderNumbers(data) {
     repoLink(REPORT_PATH, "評価レポート"), " に書いた。",
   );
   document.getElementById("link-report").append(repoLink(REPORT_PATH, "評価レポート"));
-  if (!REPO.includes("<owner>")) document.getElementById("link-repo").append(el("a", { href: REPO }, "リポジトリ"));
+  document.getElementById("link-repo").append(el("a", { href: REPO }, "リポジトリ"));
 }
 
 // ---- 1 問の読み方 ----

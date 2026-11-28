@@ -1,5 +1,9 @@
 # maint-agent (作業中)
 
+[![デモの頁の操作: 問い A018 を押すと、回答 (原因の候補・出典の頁・引用文) と、その実行の記録 (段ごとの費用と時間・ゲートの合否) が並んで出る](docs/demo.gif)](https://hakari-labs.github.io/maint-agent/)
+
+[デモの頁](https://hakari-labs.github.io/maint-agent/) (テスト用 192 問の記録から 30 問を再生する静的な頁・LLM は呼ばない) / [評価レポート](eval/test_report.md) / 土台のライブラリ [gateledger](https://github.com/hakari-labs/gateledger)
+
 設備保全の文書を読む質問応答の題材 (設計書 §4)。このリポジトリには **マニュアルの本文を置かない**。置くのは一覧と、取得・確認・抽出のスクリプトだけ。デモの頁 (`demo/`) には引用文と警告文 (Distribution Statement A の公開文書の原文) だけを載せ、頁の画像と前後の本文は置かない。
 
 - `manuals/catalog.csv` — 候補の一覧 (TM 番号・題名・URL・SHA-256・Distribution Statement A・第三者の表示・文字の層・故障探求の頁数・使えるか・理由)
@@ -21,6 +25,7 @@
 - `scripts/18_g4_rule_diff.py` — G4 の旧い規則と新しい規則の差を、保存済みの 10 問で数える (`eval/g4_rule_diff.json`・LLM なし)
 - `scripts/19_test_eval.py` — テスト用の評価を構成ごとに 1 回だけ回す (凍結 `eval/test_config.toml` → `eval/test_runs/` → `eval/test_report.md`)。手順は `eval/HUMAN_STEPS.md`
 - `scripts/20_import_review.py` — 人が問いを確かめた結果 (`human_review.json`) を `eval/questions.jsonl` に取り込む
+- `scripts/22_build_demo.py` / `24_record_demo_gif.py` — デモの頁の記録 (`demo/demo.json`) と、上の GIF (`docs/demo.gif`)。説明は `demo/README.md`
 
 実行は `.venv/bin/python -I scripts/<name>.py` (PDF を置いたディレクトリの中からは実行しない)。`data/` は git に入れない。
 

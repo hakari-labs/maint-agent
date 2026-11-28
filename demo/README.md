@@ -68,6 +68,8 @@ python3 demo/fonts/subset.py <IBM Plex の TTF を置いた場所>
 
 ## 公開する時
 
-- `app.js` の頭の `REPO` の `<owner>` を、GitHub の持ち主の名前に替える (替えるまでは、評価レポートへのリンクの代わりにファイルの場所を字で出す)。
-- GitHub Pages は枝の `/` か `/docs` しか直接は出せないので、`demo/` を出すには Actions (`actions/upload-pages-artifact` の `path: demo`) を使う。
+- 公開先は `https://hakari-labs.github.io/maint-agent/`。`app.js` の頭の `REPO` がリンク先のリポジトリ (`https://github.com/hakari-labs/maint-agent`)。
+- GitHub Pages は枝の `/` か `/docs` しか直接は出せないので、`demo/` は Actions で出す (`.github/workflows/pages.yml`・`actions/upload-pages-artifact` の `path: demo`)。
+  リポジトリの Settings → Pages → Source を「GitHub Actions」にしてから、main へ push するか Actions の画面から手で回す。
+- README の GIF (`docs/demo.gif`) は `scripts/24_record_demo_gif.py` で録り直せる (手元で配信して Playwright で操作を録り、ffmpeg で GIF にする)。
 - 月額は 0 円 (静的なファイルだけ)。
