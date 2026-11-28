@@ -56,14 +56,18 @@ def main() -> None:
     for w in WEIGHTS:
         r8 = [recall_at(ranks[w][i], K) for i in ids]
         mrr = [reciprocal_rank(ranks[w][i]) for i in ids]
-        table[str(w)] = {"R@8": [round(x, 3) for x in bootstrap_ci(r8)], "MRR": [round(x, 3) for x in bootstrap_ci(mrr)]}
+        table[str(w)] = {
+            "R@8": [round(x, 3) for x in bootstrap_ci(r8)],
+            "MRR": [round(x, 3) for x in bootstrap_ci(mrr)],
+        }
     compare = {}
     for metric, f in (("R@8", lambda r: recall_at(r, K)), ("MRR", reciprocal_rank)):
         base = [f(ranks[0.0][i]) for i in ids]
         tests = {str(w): paired_test([f(ranks[w][i]) for i in ids], base) for w in WEIGHTS[1:]}
         for (name, t), h in zip(tests.items(), holm([t["p"] for t in tests.values()]), strict=True):
             compare[f"{metric} w={name} - dense"] = {k: round(v, 3) for k, v in t.items() if k != "n"} | {
-                "p_holm": round(h["p_holm"], 3)}
+                "p_holm": round(h["p_holm"], 3)
+            }
 
     # G1: 答えのある問いの類似度の最大値を小さい順に並べ、打ち切ってよい数 (2% 以下) の次の値の直前に置く
     sims = sorted(top_sim[i] for i in ids)
@@ -71,13 +75,24 @@ def main() -> None:
     threshold = round(sims[allowed] - 0.0005, 3)
     caught = [q["id"] for q in unanswerable if top_sim[q["id"]] < threshold]
     out = {
-        "split": "dev", "n_answerable": len(ids), "n_unanswerable": len(unanswerable), "embedder": EMBEDDER, "k": K,
-        "fusion": table, "compare": compare,
-        "g1": {"threshold": threshold, "max_false_stop": MAX_FALSE_STOP, "false_stops_allowed": allowed,
-               "answerable_min_top_sim": round(sims[0], 4), "unanswerable_caught": caught,
-               "unanswerable_top_sim": {q["id"]: round(top_sim[q["id"]], 4) for q in unanswerable},
-               "answerable_top_sim": {i: round(top_sim[i], 4) for i in ids}},
-        "embed_tokens": emb.tokens, "embed_cost_usd": emb.cost_usd,
+        "split": "dev",
+        "n_answerable": len(ids),
+        "n_unanswerable": len(unanswerable),
+        "embedder": EMBEDDER,
+        "k": K,
+        "fusion": table,
+        "compare": compare,
+        "g1": {
+            "threshold": threshold,
+            "max_false_stop": MAX_FALSE_STOP,
+            "false_stops_allowed": allowed,
+            "answerable_min_top_sim": round(sims[0], 4),
+            "unanswerable_caught": caught,
+            "unanswerable_top_sim": {q["id"]: round(top_sim[q["id"]], 4) for q in unanswerable},
+            "answerable_top_sim": {i: round(top_sim[i], 4) for i in ids},
+        },
+        "embed_tokens": emb.tokens,
+        "embed_cost_usd": emb.cost_usd,
     }
     (ROOT / "eval" / "fusion_dev.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
     print(json.dumps({k: out[k] for k in ("fusion", "compare")}, indent=1))

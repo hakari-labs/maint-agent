@@ -24,14 +24,26 @@ class HashEmbedder:
 
 
 def chunk(i, slug, text):
-    return dict(id=f"{slug}:{i}", slug=slug, tm=slug.upper(), title="t", kind="text", section="s",
-                page_start=i, page_end=i, text=text, warning=False)
+    return dict(
+        id=f"{slug}:{i}",
+        slug=slug,
+        tm=slug.upper(),
+        title="t",
+        kind="text",
+        section="s",
+        page_start=i,
+        page_end=i,
+        text=text,
+        warning=False,
+    )
 
 
-CHUNKS = [chunk(1, "gov_lps37164", "fuel filter clogged replace fuel filter"),
-          chunk(2, "gov_lps36903", "fuel filter clogged replace fuel filter element"),
-          chunk(3, "gov_lps36903", "starter solenoid test and replace"),
-          chunk(4, "army_tm5_685", "voltage regulator contacts dirty clean contacts")]
+CHUNKS = [
+    chunk(1, "gov_lps37164", "fuel filter clogged replace fuel filter"),
+    chunk(2, "gov_lps36903", "fuel filter clogged replace fuel filter element"),
+    chunk(3, "gov_lps36903", "starter solenoid test and replace"),
+    chunk(4, "army_tm5_685", "voltage regulator contacts dirty clean contacts"),
+]
 
 
 def digest(path):

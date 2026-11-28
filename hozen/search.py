@@ -48,15 +48,19 @@ class Embedder(Protocol):
 class FastEmbedder:
     """fastembed (ONNX・CPU だけ)。Bedrock の埋め込みと比べるまでの仮の物。"""
 
-    QUERY_PREFIX = {"BAAI/bge-small-en-v1.5": "Represent this sentence for searching relevant passages: ",
-                    "intfloat/multilingual-e5-large": "query: "}
+    QUERY_PREFIX = {
+        "BAAI/bge-small-en-v1.5": "Represent this sentence for searching relevant passages: ",
+        "intfloat/multilingual-e5-large": "query: ",
+    }
     DOC_PREFIX = {"intfloat/multilingual-e5-large": "passage: "}
 
     def __init__(self, name: str = DEFAULT_EMBEDDER, threads: int = 8) -> None:
         from fastembed import TextEmbedding
 
         self.name = name
-        self._model = TextEmbedding(name, cache_dir=str(DATA / "models"), threads=threads, providers=["CPUExecutionProvider"])
+        self._model = TextEmbedding(
+            name, cache_dir=str(DATA / "models"), threads=threads, providers=["CPUExecutionProvider"]
+        )
 
     def embed_documents(self, texts: list[str]) -> list[list[float]]:
         prefix = self.DOC_PREFIX.get(self.name, "")
@@ -81,7 +85,9 @@ class BedrockEmbedder:
         self.name = name
         self.tokens = 0
         self.threads = threads
-        self._client = boto3.client("bedrock-runtime", region_name=region, config=Config(retries={"mode": "adaptive", "max_attempts": 10}))
+        self._client = boto3.client(
+            "bedrock-runtime", region_name=region, config=Config(retries={"mode": "adaptive", "max_attempts": 10})
+        )
 
     @property
     def cost_usd(self) -> float:
@@ -104,7 +110,7 @@ class BedrockEmbedder:
 
         with ThreadPoolExecutor(self.threads) as ex:
             if self.name.startswith("cohere."):
-                batches = [texts[i: i + 96] for i in range(0, len(texts), 96)]  # 1 回 96 件まで
+                batches = [texts[i : i + 96] for i in range(0, len(texts), 96)]  # 1 回 96 件まで
                 return [v for b in ex.map(lambda b: self._cohere(b, "search_document"), batches) for v in b]
             return list(ex.map(self._titan, texts))
 
@@ -123,6 +129,7 @@ def index_dir(name: str) -> Path:
 
 # ---- 作る側 ----
 
+
 def collect_chunks() -> list[dict]:
     """取り込みの結果を、索引に入れる塊にそろえる。kind = text / ts_table / ts_flow / ts_page。"""
     meta = {b.slug: b for b in books()}
@@ -134,9 +141,18 @@ def collect_chunks() -> list[dict]:
         for r in read_jsonl(d / "rows.jsonl"):
             groups[(r["page"], r["group"], r["symptom"])].append(r)
         for n, ((page, group, symptom), rows) in enumerate(groups.items()):
-            out.append(dict(id=f"{slug}:{page}:t{n}", slug=slug, kind="ts_table", section="Troubleshooting table",
-                            page_start=page, page_end=page, text=_rows_text(group, symptom, rows),
-                            warning=any(r["warning"] for r in rows)))
+            out.append(
+                dict(
+                    id=f"{slug}:{page}:t{n}",
+                    slug=slug,
+                    kind="ts_table",
+                    section="Troubleshooting table",
+                    page_start=page,
+                    page_end=page,
+                    text=_rows_text(group, symptom, rows),
+                    warning=any(r["warning"] for r in rows),
+                )
+            )
     flows = {(r["slug"], r["page"]): r for r in load_results()}
     for slug in meta:
         for p in read_jsonl(INGEST / slug / "pages.jsonl"):
@@ -144,11 +160,31 @@ def collect_chunks() -> list[dict]:
                 continue
             res = flows.get((slug, p["page"]))
             if res and res["kept"]:
-                out.append(dict(id=f"{slug}:{p['page']}:f", slug=slug, kind="ts_flow", section="Troubleshooting flowchart",
-                                page_start=p["page"], page_end=p["page"], text=branch_text(res), warning=False))
+                out.append(
+                    dict(
+                        id=f"{slug}:{p['page']}:f",
+                        slug=slug,
+                        kind="ts_flow",
+                        section="Troubleshooting flowchart",
+                        page_start=p["page"],
+                        page_end=p["page"],
+                        text=branch_text(res),
+                        warning=False,
+                    )
+                )
             else:  # 流れ図にできなかった頁は、頁の文字のまま入れる (設計書 §9 の手当て)
-                out.append(dict(id=f"{slug}:{p['page']}:p", slug=slug, kind="ts_page", section="Troubleshooting flowchart (text only)",
-                                page_start=p["page"], page_end=p["page"], text=p["text"].strip(), warning=False))
+                out.append(
+                    dict(
+                        id=f"{slug}:{p['page']}:p",
+                        slug=slug,
+                        kind="ts_page",
+                        section="Troubleshooting flowchart (text only)",
+                        page_start=p["page"],
+                        page_end=p["page"],
+                        text=p["text"].strip(),
+                        warning=False,
+                    )
+                )
     for c in out:
         b = meta[c["slug"]]
         c.update(tm=b.tm, title=b.short_title, warning=bool(c["warning"]))
@@ -172,23 +208,38 @@ def build_index(embedder: Embedder, chunks: list[dict] | None = None, path: Path
     rows = [dict(c, fts_text=f"{c['section']}\n{c['text']}", vector=v) for c, v in zip(chunks, vectors)]
     path = path or index_dir(embedder.name)
     db = lancedb.connect(path)
-    schema = pa.schema([*(pa.field(k, pa.string()) for k in ("id", "slug", "tm", "title", "kind", "section", "text", "fts_text")),
-                        pa.field("page_start", pa.int32()), pa.field("page_end", pa.int32()), pa.field("warning", pa.bool_()),
-                        pa.field("vector", pa.list_(pa.float32(), len(vectors[0])))])
+    schema = pa.schema(
+        [
+            *(pa.field(k, pa.string()) for k in ("id", "slug", "tm", "title", "kind", "section", "text", "fts_text")),
+            pa.field("page_start", pa.int32()),
+            pa.field("page_end", pa.int32()),
+            pa.field("warning", pa.bool_()),
+            pa.field("vector", pa.list_(pa.float32(), len(vectors[0]))),
+        ]
+    )
     tbl = db.create_table(TABLE, data=pa.Table.from_pylist(rows, schema=schema), mode="overwrite")
-    tbl.create_index("fts_text", config=FTS(), replace=True)  # BM25 の全文索引 (ベクトルは件数が少ないので総当たりで引く)
+    tbl.create_index(
+        "fts_text", config=FTS(), replace=True
+    )  # BM25 の全文索引 (ベクトルは件数が少ないので総当たりで引く)
     tbl.optimize()
     kinds: dict[str, int] = defaultdict(int)
     for c in chunks:
         kinds[c["kind"]] += 1
-    info = {"embedder": embedder.name, "dim": len(vectors[0]), "chunks": len(chunks), "kinds": dict(kinds),
-            "built": datetime.now(UTC).isoformat(timespec="seconds"),
-            "embed_tokens": getattr(embedder, "tokens", None), "embed_cost_usd": getattr(embedder, "cost_usd", None)}
+    info = {
+        "embedder": embedder.name,
+        "dim": len(vectors[0]),
+        "chunks": len(chunks),
+        "kinds": dict(kinds),
+        "built": datetime.now(UTC).isoformat(timespec="seconds"),
+        "embed_tokens": getattr(embedder, "tokens", None),
+        "embed_cost_usd": getattr(embedder, "cost_usd", None),
+    }
     (path / "meta.json").write_text(json.dumps(info, ensure_ascii=False, indent=1))
     return info
 
 
 # ---- 引く側 ----
+
 
 class Index:
     """読み取り専用の索引。search の結果は dict の列 (vector と fts_text は外す)。"""
@@ -206,7 +257,12 @@ class Index:
         return cls(index_dir(name), embedder or make_embedder(name))
 
     def dense(self, query: str, n: int = POOL) -> list[dict]:
-        rows = self.tbl.search(self.embedder.embed_query(query), vector_column_name="vector").distance_type("cosine").limit(n).to_list()
+        rows = (
+            self.tbl.search(self.embedder.embed_query(query), vector_column_name="vector")
+            .distance_type("cosine")
+            .limit(n)
+            .to_list()
+        )
         for r in rows:
             r["dense_sim"] = 1 - r.pop("_distance")
         return rows
@@ -223,14 +279,22 @@ class Index:
     def search(self, query: str, *, k: int = 8, mode: str = "hybrid", equipment: Sequence[str] = ()) -> list[dict]:
         """mode = dense / bm25 / hybrid。どれも順位から RRF の点を出し (hybrid は 2 つの和)、名指しの冊に加点して並べる。
         dense_sim (密ベクトルの類似度) は、密ベクトルの上位 POOL 件に入った塊にだけ付く (G1 の判定に使う)。"""
-        lists = {"dense": self.dense(query)} if mode == "dense" else {"bm25": self.bm25(query)} if mode == "bm25" \
+        lists = (
+            {"dense": self.dense(query)}
+            if mode == "dense"
+            else {"bm25": self.bm25(query)}
+            if mode == "bm25"
             else {"dense": self.dense(query), "bm25": self.bm25(query)}
+        )
         boosted = {self._tm.get(e.replace(" ", "").lower(), e) for e in equipment}
         hits: dict[str, dict] = {}
         for name, rows in lists.items():
             for rank, r in enumerate(rows, 1):
-                h = hits.setdefault(r["id"], {k_: v for k_, v in r.items() if k_ not in ("vector", "fts_text", "dense_sim", "bm25")}
-                                    | {"score": 0.0, "dense_sim": None, "ranks": {}})
+                h = hits.setdefault(
+                    r["id"],
+                    {k_: v for k_, v in r.items() if k_ not in ("vector", "fts_text", "dense_sim", "bm25")}
+                    | {"score": 0.0, "dense_sim": None, "ranks": {}},
+                )
                 h["score"] += 1 / (RRF_K + rank)
                 h["ranks"][name] = rank
                 if name == "dense":

@@ -43,11 +43,14 @@ QUESTIONS = ROOT / "eval" / "questions.jsonl"
 BATCH = 8
 JA = re.compile(r"[぀-ヿ一-鿿]")
 DOC_NUMBER = re.compile(r"\bTM\s?\d|NAVFAC|\bMO-\d")
-ACTION_WORDS = re.compile(r"(?i)replac|repair|inspect|servic|diagnos|calibrat|adjust|overhaul|swap|swapp|fix(?:ed|ing)?\b|change[sd]? out|交換|修理|点検|整備|診断|校正|調整|取り替え|取替")
+ACTION_WORDS = re.compile(
+    r"(?i)replac|repair|inspect|servic|diagnos|calibrat|adjust|overhaul|swap|swapp|fix(?:ed|ing)?\b|change[sd]? out|交換|修理|点検|整備|診断|校正|調整|取り替え|取替"
+)
 PARA = re.compile(r"(?i)\bpara(?:graph)?s?\.?\s*(\d+[-.]\d+(?:\.\d+)*)")
 
 
 # ---- 正解の単位 ----
+
 
 def norm_symptom(s: str) -> str:
     s = re.sub(r"\(continued\)", "", s.lower())
@@ -72,19 +75,43 @@ def a_units() -> list[dict]:
     for slug, rows in _rows_by_slug().items():
         for r in rows:
             key = (slug, norm_symptom(r["group"]), norm_symptom(r["symptom"]))
-            u = units.setdefault(key, {"slug": slug, "source": "table", "group": r["group"].strip(),
-                                       "symptom": re.sub(r"^\s*\d+\.\s*", "", r["symptom"]).strip(), "pages": set(), "evidence": []})
+            u = units.setdefault(
+                key,
+                {
+                    "slug": slug,
+                    "source": "table",
+                    "group": r["group"].strip(),
+                    "symptom": re.sub(r"^\s*\d+\.\s*", "", r["symptom"]).strip(),
+                    "pages": set(),
+                    "evidence": [],
+                },
+            )
             u["pages"].add(r["page"])
-            u["evidence"].append(" | ".join(f"{k.title()}: {r[k]}" for k in ("warning", "test", "cause", "action") if r[k]).replace("\n", " "))
+            u["evidence"].append(
+                " | ".join(f"{k.title()}: {r[k]}" for k in ("warning", "test", "cause", "action") if r[k]).replace(
+                    "\n", " "
+                )
+            )
     for slug, results in _flows_by_slug().items():
         for res in results:
             for part in filter(None, (t.strip() for t in res["title"].split(";"))):
                 key = (slug, "", norm_symptom(part))
-                u = units.setdefault(key, {"slug": slug, "source": "flow", "group": "",
-                                           "symptom": re.sub(r"\s*\(CONTINUED\)", "", part, flags=re.IGNORECASE), "pages": set(), "evidence": []})
+                u = units.setdefault(
+                    key,
+                    {
+                        "slug": slug,
+                        "source": "flow",
+                        "group": "",
+                        "symptom": re.sub(r"\s*\(CONTINUED\)", "", part, flags=re.IGNORECASE),
+                        "pages": set(),
+                        "evidence": [],
+                    },
+                )
                 if res["page"] not in u["pages"]:
                     u["pages"].add(res["page"])
-                    u["evidence"] += [f"p{res['page']}: {b['from']} -> [{b['answer']}] -> {b['to']}" for b in res["kept"]]
+                    u["evidence"] += [
+                        f"p{res['page']}: {b['from']} -> [{b['answer']}] -> {b['to']}" for b in res["kept"]
+                    ]
     out = []
     for (slug, _, nsym), u in sorted(units.items()):
         if len(nsym.split()) < 2:  # 1 語の見出し (読み取りの崩れ) は問いにならない
@@ -110,7 +137,11 @@ def _heading(ref: str) -> re.Pattern[str]:
 def _procedure_pages(slug: str, ref: str, pages: list[dict]) -> list[int]:
     """節の番号の見出し ("5-2. ..." / "2.11.1 ...") がある本文の頁。目次 (点の連なり) と故障探求の頁は除く。"""
     head = _heading(ref)
-    return [p["page"] for p in pages if head.search(p["text"]) and not re.search(r"\.\s?\.\s?\.\s?\.", p["text"]) and not p["ts"]]
+    return [
+        p["page"]
+        for p in pages
+        if head.search(p["text"]) and not re.search(r"\.\s?\.\s?\.\s?\.", p["text"]) and not p["ts"]
+    ]
 
 
 def b_units() -> list[dict]:
@@ -131,7 +162,13 @@ def b_units() -> list[dict]:
             first = next(filter(None, (t.strip() for t in res["title"].split(";"))), "")
             for b in res["kept"]:
                 for ref in PARA.findall(b["from"] + " " + b["to"]):
-                    cand.setdefault((slug, ref), {"a_key": f"A:{slug}:{norm_symptom(first)}", "step": f"{b['from']} -> [{b['answer']}] -> {b['to']}"})
+                    cand.setdefault(
+                        (slug, ref),
+                        {
+                            "a_key": f"A:{slug}:{norm_symptom(first)}",
+                            "step": f"{b['from']} -> [{b['answer']}] -> {b['to']}",
+                        },
+                    )
     pages = {slug: read_jsonl(INGEST / slug / "pages.jsonl") for slug in {s for s, _ in cand}}
     resolved = {k: _procedure_pages(k[0], k[1], pages[k[0]]) for k in cand}
     hits_per_page: dict[tuple, int] = defaultdict(int)
@@ -141,30 +178,50 @@ def b_units() -> list[dict]:
     out = []
     for (slug, ref), c in sorted(cand.items()):
         same = a_by_key.get(c["a_key"], [])
-        a = next((u for u in same if any(c["step"].split(" -> ")[0][:60] in e for e in u["evidence"])), same[0] if same else None)
+        a = next(
+            (u for u in same if any(c["step"].split(" -> ")[0][:60] in e for e in u["evidence"])),
+            same[0] if same else None,
+        )
         proc = [p for p in resolved[(slug, ref)] if hits_per_page[(slug, p)] < 5]
         if a is None or not proc or set(proc) & set(a["pages"]):
             continue
         by_page = {p["page"]: p["text"] for p in pages[slug]}
         text, next_text = by_page[proc[0]], by_page.get(proc[0] + 1, "")
         m = _heading(ref).search(text)
-        out.append({"key": f"B:{slug}:{ref}", "slug": slug, "source": a["source"], "group": a["group"], "symptom": a["symptom"],
-                    "pages": a["pages"], "gold_pages": a["gold_pages"], "evidence": a["evidence"], "ref": ref, "step": c["step"], "proc_pages": proc,
-                    "proc_excerpt": " ".join((text + next_text)[m.start(): m.start() + 3500].split()) if m else ""})
+        out.append(
+            {
+                "key": f"B:{slug}:{ref}",
+                "slug": slug,
+                "source": a["source"],
+                "group": a["group"],
+                "symptom": a["symptom"],
+                "pages": a["pages"],
+                "gold_pages": a["gold_pages"],
+                "evidence": a["evidence"],
+                "ref": ref,
+                "step": c["step"],
+                "proc_pages": proc,
+                "proc_excerpt": " ".join((text + next_text)[m.start() : m.start() + 3500].split()) if m else "",
+            }
+        )
     return out
 
 
 # B の正解の頁を、本文の文字で確かめる (週 3)。節の番号から機械で引いた頁が、段の指す手順でない取り違えが
 # 週 2 の下書きの 24% あった。番号は一致しても、その節の見出しが段の言葉と無関係な物を落とす。
-_GENERIC = frozenset("""step check checks checking replace replaced repair repaired inspect test tests testing see refer para paragraph
+_GENERIC = frozenset(
+    """step check checks checking replace replaced repair repaired inspect test tests testing see refer para paragraph
 paragraphs not ok if is are the a an and or of to for in on at by with from as then all any necessary defective damaged bad worn clean
 cleaned continued previous page proper properly correct correctly tighten loose install installed remove removed adjust adjusted fig
 figure table appendix perform end item troubleshooting procedures applicable tm other according per make sure ensure that this these
 those when while has have had be been it its into up out no yes you your can cannot may must should shall use used using also each one
-two three first second determine whether""".split())  # noqa: SIM905
-_PROC_STEP = re.compile(r"(?:\(\d+\)|\b[a-z]\.)\s+(?:Remove|Install|Inspect|Test|Check|Replace|Disconnect|Connect|Loosen|Tighten|Adjust|Drain|Fill|"
-                        r"Clean|Open|Close|Shut|Measure|Position|Place|Turn|Pull|Push|Insert|Apply|Lubricate|Tag|Unscrew|Hold|Slide|Lift|Lower|Set|"
-                        r"Start|Stop|Using|Use|Visually|Examine|Support|Detach|Attach)\b")
+two three first second determine whether""".split()  # noqa: SIM905
+)
+_PROC_STEP = re.compile(
+    r"(?:\(\d+\)|\b[a-z]\.)\s+(?:Remove|Install|Inspect|Test|Check|Replace|Disconnect|Connect|Loosen|Tighten|Adjust|Drain|Fill|"
+    r"Clean|Open|Close|Shut|Measure|Position|Place|Turn|Pull|Push|Insert|Apply|Lubricate|Tag|Unscrew|Hold|Slide|Lift|Lower|Set|"
+    r"Start|Stop|Using|Use|Visually|Examine|Support|Detach|Attach)\b"
+)
 
 
 def _word_stems(text: str) -> list[str]:
@@ -180,7 +237,7 @@ def _word_stems(text: str) -> list[str]:
 
 def _para_title(u: dict) -> str:
     """節の見出しの題 ("4-93. Relief Valve, Ramp Hoist System ..." の題の部分)。見出しの番号の後から、"a." や "(1)" や文の終わりまで。"""
-    body = u["proc_excerpt"][len(u["ref"]):].lstrip(". ")
+    body = u["proc_excerpt"][len(u["ref"]) :].lstrip(". ")
     m = re.search(r"\s(?:[a-z]\.|\(\d+\)|\d+\.\d+)\s|\.\s|\(fig", body)
     return body[: m.start()] if m else body[:80]
 
@@ -201,6 +258,7 @@ def verify_b_gold(u: dict) -> list[str]:
 
 # ---- 分け方 ----
 
+
 def allocate(counts: dict[str, int], total: int) -> dict[str, int]:
     """total を counts の比で配る (最大剰余法・同点は名前の順)。どの層も持っている数を超えない。"""
     n = sum(counts.values())
@@ -214,7 +272,9 @@ def allocate(counts: dict[str, int], total: int) -> dict[str, int]:
     return out
 
 
-def stratified_pick(units: list[dict], strata_key: str, dev: int, test: int, seed: int = SEED) -> tuple[list[dict], list[dict]]:
+def stratified_pick(
+    units: list[dict], strata_key: str, dev: int, test: int, seed: int = SEED
+) -> tuple[list[dict], list[dict]]:
     """層ごとに混ぜてから、層の大きさの比で dev + test 問を取り、層の中で dev / test に分ける。
     残りは層ごとの控え (落とした問いの補充に使う)。style は分けた後に 3 通りを順に割り振る。"""
     rng = random.Random(seed)
@@ -247,8 +307,10 @@ STYLE_RULES = {
     "field_en": "English, phrased the way a technician would describe it on the shop floor. Do not reuse the manual's symptom phrase word for word.",
     "ja": "Natural Japanese, as a Japanese maintenance worker would type it. Keep model codes (e.g. MEP-805B) as is.",
 }
-DRAFT_SYSTEM = ("You write evaluation questions for a question-answering system over U.S. Army equipment maintenance manuals. "
-                "Each question must be answerable from the evidence given for it, and must not contain the answer.")
+DRAFT_SYSTEM = (
+    "You write evaluation questions for a question-answering system over U.S. Army equipment maintenance manuals. "
+    "Each question must be answerable from the evidence given for it, and must not contain the answer."
+)
 DRAFT_PROMPT = """Write one question for each item below.
 
 Kinds:
@@ -291,14 +353,14 @@ Return only JSON: {{"items": [{{"id": "...", "verdict": "ok|fix|drop", "reason":
 
 def _json_items(text: str) -> list[dict] | None:
     try:
-        return list(json.loads(text[text.index("{"): text.rindex("}") + 1])["items"])
+        return list(json.loads(text[text.index("{") : text.rindex("}") + 1])["items"])
     except (ValueError, KeyError, TypeError):
         return None
 
 
 def ngrams(text: str, n: int) -> set[tuple[str, ...]]:
     w = re.findall(r"[a-z0-9]+", text.lower())
-    return {tuple(w[i: i + n]) for i in range(len(w) - n + 1)}
+    return {tuple(w[i : i + n]) for i in range(len(w) - n + 1)}
 
 
 def answer_leaks(q_en: str, unit: dict, n: int = 4) -> list[str]:
@@ -325,11 +387,23 @@ def check_drafts(output: list[dict] | None, batch: list[dict]) -> list[dict]:
         elif (u["style"] == "ja") != bool(JA.search(q)):
             out.append({"id": u["id"], "problem": f"question language does not match style {u['style']}"})
         if DOC_NUMBER.search(q):
-            out.append({"id": u["id"], "problem": "the question names a manual number (TM / NAVFAC / MO-); use the equipment name"})
+            out.append(
+                {
+                    "id": u["id"],
+                    "problem": "the question names a manual number (TM / NAVFAC / MO-); use the equipment name",
+                }
+            )
         if PARA.search(q):
-            out.append({"id": u["id"], "problem": "the question names a paragraph number; describe the component instead"})
+            out.append(
+                {"id": u["id"], "problem": "the question names a paragraph number; describe the component instead"}
+            )
         if u["type"] == "D" and ACTION_WORDS.search(q + " " + str(d.get("en_gloss", ""))):
-            out.append({"id": u["id"], "problem": "the question names a kind of work (replace / repair / inspect ...); ask for it instead"})
+            out.append(
+                {
+                    "id": u["id"],
+                    "problem": "the question names a kind of work (replace / repair / inspect ...); ask for it instead",
+                }
+            )
         if len(str(d.get("answer_note", ""))) > 80:
             out.append({"id": u["id"], "problem": "answer_note longer than 60 characters"})
         if u["type"] == "A":
@@ -339,11 +413,20 @@ def check_drafts(output: list[dict] | None, batch: list[dict]) -> list[dict]:
 
 
 def _item_text(u: dict, *, with_style: bool = True) -> str:
-    lines = [f"id: {u['id']}", f"kind: {u['type']}"] + ([f"style: {u['style']} — {STYLE_RULES[u['style']]}"] if with_style else [])
-    lines += [f"equipment: {u['equipment']}", f"symptom: {(u['group'] + ' / ') if u['group'] else ''}{u['symptom']}",
-              "evidence (troubleshooting entry):", *("  " + e for e in u["evidence"][:30])]
+    lines = [f"id: {u['id']}", f"kind: {u['type']}"] + (
+        [f"style: {u['style']} — {STYLE_RULES[u['style']]}"] if with_style else []
+    )
+    lines += [
+        f"equipment: {u['equipment']}",
+        f"symptom: {(u['group'] + ' / ') if u['group'] else ''}{u['symptom']}",
+        "evidence (troubleshooting entry):",
+        *("  " + e for e in u["evidence"][:30]),
+    ]
     if u["type"] == "B":
-        lines += [f"step that points to the procedure: {u['step']}", f"procedure (paragraph {u['ref']}, excerpt): {u['proc_excerpt']}"]
+        lines += [
+            f"step that points to the procedure: {u['step']}",
+            f"procedure (paragraph {u['ref']}, excerpt): {u['proc_excerpt']}",
+        ]
     return "\n".join(lines)
 
 
@@ -354,7 +437,9 @@ def make_draft_pipeline(provider: Provider, ledger: Ledger) -> Pipeline:
     def draft(ctx, batch: list[dict]) -> list[dict] | None:
         prompt = DRAFT_PROMPT.format(items="\n\n".join(_item_text(u) for u in batch))
         if ctx.findings:
-            prompt += REPAIR.format(items="\n".join(f"- {f['id']}: {f['problem']}" for g in ctx.findings for f in g["findings"]))
+            prompt += REPAIR.format(
+                items="\n".join(f"- {f['id']}: {f['problem']}" for g in ctx.findings for f in g["findings"])
+            )
         return _json_items(ctx.llm.complete([{"role": "user", "content": prompt}], system=DRAFT_SYSTEM).text)
 
     pipe.gate("draft", Gate("draft_format", check=check_drafts, on_fail="repair"))
@@ -368,11 +453,20 @@ def make_check_pipeline(provider: Provider, ledger: Ledger) -> Pipeline:
     def check(ctx, batch: list[dict]) -> list[dict] | None:
         items = "\n\n".join(_item_text(u) + f"\nquestion: {u['question']}" for u in batch)
         styles = "; ".join(f"{k}: {v}" for k, v in STYLE_RULES.items())
-        return _json_items(ctx.llm.complete([{"role": "user", "content": CHECK_PROMPT.format(items=items, styles=styles)}],
-                                            system=CHECK_SYSTEM).text)
+        return _json_items(
+            ctx.llm.complete(
+                [{"role": "user", "content": CHECK_PROMPT.format(items=items, styles=styles)}], system=CHECK_SYSTEM
+            ).text
+        )
 
-    pipe.gate("check", Gate("check_format", check=lambda out, batch: out is not None and {d.get("id") for d in out} >= {u["id"] for u in batch},
-                            on_fail="repair"))
+    pipe.gate(
+        "check",
+        Gate(
+            "check_format",
+            check=lambda out, batch: out is not None and {d.get("id") for d in out} >= {u["id"] for u in batch},
+            on_fail="repair",
+        ),
+    )
     return pipe
 
 
@@ -395,24 +489,48 @@ def draft_and_check(units: list[dict], provider: Provider, tag: str, workers: in
     """下書き → 点検。ok はそのまま、fix は点検役の直しを当て、drop は外す (外した物は戻り値の dropped に入る)。"""
     ledger = Ledger(DATA / "runs")
     dpipe, cpipe = make_draft_pipeline(provider, ledger), make_check_pipeline(provider, ledger)
-    batches = [units[i: i + BATCH] for i in range(0, len(units), BATCH)]
+    batches = [units[i : i + BATCH] for i in range(0, len(units), BATCH)]
 
     def one(i: int) -> list[dict]:
         batch = batches[i]
         drafts = {d["id"]: d for d in _cached_run(dpipe, f"{tag}_draft_{i:02d}", batch)["items"]}
-        drafted = [dict(u, question=str(drafts[u["id"]]["question"]).strip(), en_gloss=str(drafts[u["id"]].get("en_gloss", "")).strip(),
-                        answer_note=str(drafts[u["id"]].get("answer_note", "")).strip()) for u in batch if u["id"] in drafts]
+        drafted = [
+            dict(
+                u,
+                question=str(drafts[u["id"]]["question"]).strip(),
+                en_gloss=str(drafts[u["id"]].get("en_gloss", "")).strip(),
+                answer_note=str(drafts[u["id"]].get("answer_note", "")).strip(),
+            )
+            for u in batch
+            if u["id"] in drafts
+        ]
         checks = {d["id"]: d for d in _cached_run(cpipe, f"{tag}_check_{i:02d}", drafted)["items"]}
         out = []
         for u in drafted:
             c = checks.get(u["id"], {"verdict": "drop", "reason": "checker returned nothing"})
             u = dict(u, check={"model": CHECK_MODEL, "verdict": c.get("verdict"), "reason": c.get("reason", "")})
             if c.get("verdict") == "fix" and c.get("fixed_question"):
-                fixed = dict(u, question=c["fixed_question"].strip(), en_gloss=(c.get("fixed_en_gloss") or u["en_gloss"]).strip())
+                fixed = dict(
+                    u, question=c["fixed_question"].strip(), en_gloss=(c.get("fixed_en_gloss") or u["en_gloss"]).strip()
+                )
                 # 点検役の直しも下書きと同じ機械の点検を通す (週 2: 直しの後に節の番号が入った B038 がすり抜けた)
-                bad = check_drafts([{"id": u["id"], "question": fixed["question"], "en_gloss": fixed["en_gloss"], "answer_note": u["answer_note"]}], [u])
+                bad = check_drafts(
+                    [
+                        {
+                            "id": u["id"],
+                            "question": fixed["question"],
+                            "en_gloss": fixed["en_gloss"],
+                            "answer_note": u["answer_note"],
+                        }
+                    ],
+                    [u],
+                )
                 if bad:
-                    u["check"] = dict(u["check"], verdict="drop", reason="the checker's fix failed the machine gate: " + "; ".join(b["problem"] for b in bad))
+                    u["check"] = dict(
+                        u["check"],
+                        verdict="drop",
+                        reason="the checker's fix failed the machine gate: " + "; ".join(b["problem"] for b in bad),
+                    )
                 else:
                     u = dict(fixed, draft_question=u["question"])
             out.append(u)
@@ -440,11 +558,23 @@ def make_pool(units: Iterable[dict], qtype: str) -> list[dict]:
 
 def public_record(u: dict) -> dict:
     """リポジトリに入れる 1 問。マニュアルの本文は入れない (症状の見出しは短いので残す・40 語まで)。"""
-    rec = {"id": u["id"], "type": u["type"], "subtype": u.get("subtype"), "split": u["split"], "style": u["style"],
-           "lang": "ja" if u["style"] == "ja" else "en", "question": u["question"], "en_gloss": u.get("en_gloss", ""),
-           "tm": u.get("tm"), "slug": u.get("slug"), "gold": u.get("gold", []), "answer_note": u.get("answer_note", ""),
-           "source": {k: u[k] for k in ("source", "symptom", "ref") if u.get(k)},
-           "review_status": "llm_checked", "check": u.get("check")}
+    rec = {
+        "id": u["id"],
+        "type": u["type"],
+        "subtype": u.get("subtype"),
+        "split": u["split"],
+        "style": u["style"],
+        "lang": "ja" if u["style"] == "ja" else "en",
+        "question": u["question"],
+        "en_gloss": u.get("en_gloss", ""),
+        "tm": u.get("tm"),
+        "slug": u.get("slug"),
+        "gold": u.get("gold", []),
+        "answer_note": u.get("answer_note", ""),
+        "source": {k: u[k] for k in ("source", "symptom", "ref") if u.get(k)},
+        "review_status": "llm_checked",
+        "check": u.get("check"),
+    }
     if u.get("gold_agg"):
         rec["gold_agg"] = u["gold_agg"]
     if u.get("draft_question"):
@@ -460,7 +590,10 @@ def gold_of(u: dict) -> list[list[dict]]:
     if u["type"] == "A":
         return [[{"slug": u["slug"], "page": p} for p in u["gold_pages"]]]
     if u["type"] == "B":
-        return [[{"slug": u["slug"], "page": p} for p in u["gold_pages"]], [{"slug": u["slug"], "page": p} for p in u["proc_pages"]]]
+        return [
+            [{"slug": u["slug"], "page": p} for p in u["gold_pages"]],
+            [{"slug": u["slug"], "page": p} for p in u["proc_pages"]],
+        ]
     return []
 
 
@@ -475,19 +608,23 @@ def load_questions(split: str | None = None, path: Path = QUESTIONS, *, drop_pan
     """問いを読む。drop_panel_ng=True なら、ラベル係の合議が「正解の資料と合っていない」とした問いを除く
     (hozen.review.panel・人の確認ではない。除いた数字を並べて出すための口で、問いの中身は変えない)。"""
     rows = read_jsonl(path)
-    return [r for r in rows if (split is None or r["split"] == split)
-            and not (drop_panel_ng and (r.get("panel_check") or {}).get("final") == "ng")]
+    return [
+        r
+        for r in rows
+        if (split is None or r["split"] == split)
+        and not (drop_panel_ng and (r.get("panel_check") or {}).get("final") == "ng")
+    ]
 
 
 # ---- C: 答えの無い問い ----
 
 C_RULES = {
     "no_equipment": "Troubleshooting questions about equipment that is NOT in the list (e.g. forklifts, air compressors, chillers, "
-                    "outboard motors, welding machines). Use realistic symptoms. Leave slug empty.",
+    "outboard motors, welding machines). Use realistic symptoms. Leave slug empty.",
     "no_symptom": "Questions about equipment in the list (give its slug), describing a plausible symptom that its troubleshooting does NOT cover. "
-                  "Avoid every symptom listed for that equipment and anything close to it.",
+    "Avoid every symptom listed for that equipment and anything close to it.",
     "no_spec": "Questions about equipment in the list (give its slug) asking for one specific value that this kind of manual is unlikely to state "
-               "(e.g. a purchase price, a supplier's part number for a consumable, a value for an operating condition the equipment is not designed for).",
+    "(e.g. a purchase price, a supplier's part number for a consumable, a value for an operating condition the equipment is not designed for).",
 }
 C_PROMPT = """Write {n} questions that a maintenance-manual QA system must answer with "no evidence", because the manuals below do not contain the answer.
 Subtype {subtype}: {rule}
@@ -537,21 +674,35 @@ def draft_c(provider: Provider, n: int = 40) -> list[dict]:
         for u in a_units():
             syms[u["slug"]].append(u["symptom"][:80])
         slist = "\n".join(f"{s}: " + "; ".join(v) for s, v in syms.items())
-        prompt = C_PROMPT.format(n=req["n"], subtype=req["subtype"], rule=C_RULES[req["subtype"]], books=blist, symptoms=slist)
+        prompt = C_PROMPT.format(
+            n=req["n"], subtype=req["subtype"], rule=C_RULES[req["subtype"]], books=blist, symptoms=slist
+        )
         if ctx.findings:
-            prompt += REPAIR.format(items="\n".join(f"- item {f['id']}: {f['problem']}" for g in ctx.findings for f in g["findings"]))
+            prompt += REPAIR.format(
+                items="\n".join(f"- item {f['id']}: {f['problem']}" for g in ctx.findings for f in g["findings"])
+            )
         return _json_items(ctx.llm.complete([{"role": "user", "content": prompt}], system=DRAFT_SYSTEM).text)
 
     pipe.gate("draft_c", Gate("c_format", check=c_check, on_fail="repair"))
     units = []
     for sub in C_SUBTYPES:
         for i, d in enumerate(_cached_run(pipe, f"C_draft_{sub}", {"subtype": sub, "n": n})["items"][:n]):
-            units.append({"key": f"C:{sub}:{i:03d}", "subtype": sub, "slug": d.get("slug") or None,
-                          "variants": {s: str(d.get(s, "")).strip() for s in STYLES}, "symptom": "", "group": ""})
+            units.append(
+                {
+                    "key": f"C:{sub}:{i:03d}",
+                    "subtype": sub,
+                    "slug": d.get("slug") or None,
+                    "variants": {s: str(d.get(s, "")).strip() for s in STYLES},
+                    "symptom": "",
+                    "group": "",
+                }
+            )
     return units
 
 
-def verify_c(units: list[dict], provider: Provider, tag: str, index_name: str = "BAAI/bge-small-en-v1.5", k: int = 10) -> list[dict]:
+def verify_c(
+    units: list[dict], provider: Provider, tag: str, index_name: str = "BAAI/bge-small-en-v1.5", k: int = 10
+) -> list[dict]:
     """索引で引いた上位 (hybrid と bm25 の各 k 件) を点検役に見せ、答えが無い事を確かめる。結果は no_answer_check に残す。"""
     from .search import Index
 
@@ -562,14 +713,24 @@ def verify_c(units: list[dict], provider: Provider, tag: str, index_name: str = 
     def verify(ctx, batch: list[dict]) -> list[dict] | None:
         blocks = []
         for u in batch:
-            hits = "\n".join(f"[{h['id']}] {h['tm']} p{h['page_start']}-{h['page_end']} {h['section'][:60]}: {' '.join(h['text'].split())[:600]}"
-                             for h in u["_hits"])
-            blocks.append(f"id: {u['id']}\nquestion ({u['style']}): {u['question']}\nquestion in English: {u['en_gloss']}\npassages:\n{hits}")
+            hits = "\n".join(
+                f"[{h['id']}] {h['tm']} p{h['page_start']}-{h['page_end']} {h['section'][:60]}: {' '.join(h['text'].split())[:600]}"
+                for h in u["_hits"]
+            )
+            blocks.append(
+                f"id: {u['id']}\nquestion ({u['style']}): {u['question']}\nquestion in English: {u['en_gloss']}\npassages:\n{hits}"
+            )
         prompt = VERIFY_PROMPT.format(items="\n\n".join(blocks))
         return _json_items(ctx.llm.complete([{"role": "user", "content": prompt}], system=VERIFY_SYSTEM).text)
 
-    pipe.gate("verify_c", Gate("verify_format", check=lambda out, b: out is not None and {d.get("id") for d in out} >= {u["id"] for u in b},
-                               on_fail="repair"))
+    pipe.gate(
+        "verify_c",
+        Gate(
+            "verify_format",
+            check=lambda out, b: out is not None and {d.get("id") for d in out} >= {u["id"] for u in b},
+            on_fail="repair",
+        ),
+    )
     for u in units:
         eq = [u["slug"]] if u.get("slug") else []
         seen: dict[str, dict] = {}
@@ -579,15 +740,33 @@ def verify_c(units: list[dict], provider: Provider, tag: str, index_name: str = 
         u["_hits"] = list(seen.values())
     out = []
     for i in range(0, len(units), 4):
-        batch = units[i: i + 4]
-        res = {d["id"]: d for d in _cached_run(pipe, f"{tag}_{i // 4:02d}", [{k_: v for k_, v in u.items()} for u in batch])["items"]}
+        batch = units[i : i + 4]
+        res = {
+            d["id"]: d
+            for d in _cached_run(pipe, f"{tag}_{i // 4:02d}", [{k_: v for k_, v in u.items()} for u in batch])["items"]
+        }
         for u in batch:
             r = res.get(u["id"], {"answer_found": True, "reason": "checker returned nothing"})
-            u = dict(u, no_answer_check={"index": index_name, "query": "en_gloss", "modes": ["hybrid", "bm25"], "k": k,
-                                         "equipment_boost": bool(u.get("slug")), "hit_ids": [h["id"] for h in u["_hits"]],
-                                         "judge": CHECK_MODEL, "answer_found": bool(r.get("answer_found")),
-                                         "chunk_id": r.get("chunk_id", ""), "reason": r.get("reason", "")},
-                     check={"model": CHECK_MODEL, "verdict": "ok" if r.get("style_ok", True) else "fix", "reason": r.get("reason", "")})
+            u = dict(
+                u,
+                no_answer_check={
+                    "index": index_name,
+                    "query": "en_gloss",
+                    "modes": ["hybrid", "bm25"],
+                    "k": k,
+                    "equipment_boost": bool(u.get("slug")),
+                    "hit_ids": [h["id"] for h in u["_hits"]],
+                    "judge": CHECK_MODEL,
+                    "answer_found": bool(r.get("answer_found")),
+                    "chunk_id": r.get("chunk_id", ""),
+                    "reason": r.get("reason", ""),
+                },
+                check={
+                    "model": CHECK_MODEL,
+                    "verdict": "ok" if r.get("style_ok", True) else "fix",
+                    "reason": r.get("reason", ""),
+                },
+            )
             if not r.get("style_ok", True) and r.get("fixed_question"):
                 u["draft_question"], u["question"] = u["question"], r["fixed_question"].strip()
             u.pop("_hits")

@@ -36,7 +36,10 @@ def make_pipeline(ledger: Ledger) -> Pipeline:
         hits = [f"p{i + 1}: {h}" for i, page in enumerate(doc) for h in third_party_hits(page.get_text("text"))]
         return {"book": book, "sha256": hashlib.sha256(data).hexdigest(), "third_party": hits[:5]}
 
-    pipe.gate("I1_fetch", Gate("sha256_matches_catalog", check=lambda out, book: out["sha256"] == book.sha256, on_fail="block"))
+    pipe.gate(
+        "I1_fetch",
+        Gate("sha256_matches_catalog", check=lambda out, book: out["sha256"] == book.sha256, on_fail="block"),
+    )
     pipe.gate("I1_fetch", Gate("no_third_party_notice", check=lambda out, _: out["third_party"], on_fail="block"))
 
     @pipe.stage("I2_parse")
@@ -44,7 +47,14 @@ def make_pipeline(ledger: Ledger) -> Pipeline:
         pages = []
         for i, page in enumerate(pymupdf.open(prev["book"].pdf), 1):
             text = page.get_text("text")
-            rec = {"page": i, "text": text, "blocks": page_blocks(page), "ts": ts_kind(text), "layout": None, "lines_text": ""}
+            rec = {
+                "page": i,
+                "text": text,
+                "blocks": page_blocks(page),
+                "ts": ts_kind(text),
+                "layout": None,
+                "lines_text": "",
+            }
             if rec["ts"]:
                 lines = page_lines(page)
                 rec["lines_text"] = "\n".join(l["t"] for l in lines)
@@ -102,14 +112,25 @@ def ingest_book(pipe: Pipeline, book: Book) -> dict:
     d.mkdir(parents=True, exist_ok=True)
     _write(d / "pages.jsonl", [{k: p[k] for k in ("page", "text", "ts", "layout", "lines_text")} for p in out["pages"]])
     _write(d / "rows.jsonl", [r for i, r in enumerate(out["rows"]) if i not in bad])
-    _write(d / "dropped.jsonl", [dict(r, findings=[f for f in cells.findings if f["row"] == i]) for i, r in enumerate(out["rows"]) if i in bad])
+    _write(
+        d / "dropped.jsonl",
+        [dict(r, findings=[f for f in cells.findings if f["row"] == i]) for i, r in enumerate(out["rows"]) if i in bad],
+    )
     _write(d / "chunks.jsonl", out["chunks"])
     layouts: dict[str, int] = {}
     for p in out["pages"]:
         if p["layout"]:
             layouts[p["layout"]] = layouts.get(p["layout"], 0) + 1
-    return {"slug": book.slug, "status": "ok", "run_id": result.run_id, "pages": len(out["pages"]), "ts_pages": layouts,
-            "rows": len(out["rows"]) - len(bad), "dropped_rows": len(bad), "chunks": len(out["chunks"])}
+    return {
+        "slug": book.slug,
+        "status": "ok",
+        "run_id": result.run_id,
+        "pages": len(out["pages"]),
+        "ts_pages": layouts,
+        "rows": len(out["rows"]) - len(bad),
+        "dropped_rows": len(bad),
+        "chunks": len(out["chunks"]),
+    }
 
 
 def _write(path, records) -> None:

@@ -31,7 +31,9 @@ def main() -> None:
     test = [r for r in rows if r["split"] == "test"]
     rejected = [r["id"] for r in test if answers.get(r["id"], {}).get("ok") is False]
     open_ = [r["id"] for r in test if r["review_status"] != "human_checked" and r["id"] not in rejected]
-    print(f"テスト用 {len(test)} 問: 確認済み {len(test) - len(rejected) - len(open_)}・いいえ {len(rejected)}・未回答 {len(open_)}")
+    print(
+        f"テスト用 {len(test)} 問: 確認済み {len(test) - len(rejected) - len(open_)}・いいえ {len(rejected)}・未回答 {len(open_)}"
+    )
     for qid in rejected:
         print(f"  いいえ {qid}: {answers[qid].get('memo', '')}")
 

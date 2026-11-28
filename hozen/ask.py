@@ -95,15 +95,25 @@ Your previous answer failed these checks. Answer again and fix them (drop a caus
 def parse_json(text: str) -> dict[str, Any]:
     """応答の中の最初の { から最後の } までを JSON として読む。読めなければ parse_error に応答の頭を入れて返す。"""
     try:
-        value = json.loads(text[text.index("{"): text.rindex("}") + 1])
+        value = json.loads(text[text.index("{") : text.rindex("}") + 1])
     except ValueError:
         return {"parse_error": text[:300]}
     return value if isinstance(value, dict) else {"parse_error": text[:300]}
 
 
-def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledger, judge: Judge | None = None,
-                  q1_model: str = Q1_MODEL, answer_model: str = ANSWER_MODEL, top_k: int = TOP_K,
-                  g3_on_fail: OnFail = "record", research_model: str | None = None) -> Pipeline:
+def make_pipeline(
+    form: Form,
+    *,
+    index: Index,
+    provider: Provider,
+    ledger: Ledger,
+    judge: Judge | None = None,
+    q1_model: str = Q1_MODEL,
+    answer_model: str = ANSWER_MODEL,
+    top_k: int = TOP_K,
+    g3_on_fail: OnFail = "record",
+    research_model: str | None = None,
+) -> Pipeline:
     """1 問を処理する Pipeline。judge (G3 の採点役) を渡さなければ、G3 を理由つきで waive する。
 
     judge は基準とモデルだけを使い、見せる物 (view) は主張の枠ごとにここで決める (claim_item)。
@@ -121,9 +131,12 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
         prompt = Q1_PROMPT.format(catalog="\n".join(f"{tm}: {t}" for tm, t in catalog.items()), question=question)
         reply = parse_json(ctx.llm.complete([{"role": "user", "content": prompt}], system=Q1_SYSTEM).text)
         equipment = [str(e) for e in reply.get("equipment") or [] if e in catalog]
-        return {"question": question, "named_equipment": reply.get("named_equipment") or None,
-                "equipment": equipment, "asks_work_orders": reply.get("asks_work_orders") is True} | (
-            {"q1_error": reply["parse_error"]} if "parse_error" in reply else {})
+        return {
+            "question": question,
+            "named_equipment": reply.get("named_equipment") or None,
+            "equipment": equipment,
+            "asks_work_orders": reply.get("asks_work_orders") is True,
+        } | ({"q1_error": reply["parse_error"]} if "parse_error" in reply else {})
 
     pipe.gate("Q1_normalize", Gate("Q1_json", check=lambda out, _: "q1_error" not in out, on_fail="repair"))
 
@@ -132,14 +145,19 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
         with recorded_embedding(ctx, index.embedder):
             pool = index.search(q1["question"], k=POOL, mode="dense", equipment=q1["equipment"])
         top_sim = max((h["dense_sim"] for h in pool), default=0.0)  # 加点で並びが変わっても、似ている度合いは元の値
-        return q1 | {"chunks": [_slim(h) for h in pool[:top_k]], "top_sim": top_sim,
-                     "retrieved": [{k: h[k] for k in ("slug", "page_start", "page_end")} for h in pool[:top_k]],
-                     "no_grounds": grounds_findings(top_sim, q1["named_equipment"], q1["equipment"],
-                                                   q1.get("asks_work_orders", False))}
+        return q1 | {
+            "chunks": [_slim(h) for h in pool[:top_k]],
+            "top_sim": top_sim,
+            "retrieved": [{k: h[k] for k in ("slug", "page_start", "page_end")} for h in pool[:top_k]],
+            "no_grounds": grounds_findings(
+                top_sim, q1["named_equipment"], q1["equipment"], q1.get("asks_work_orders", False)
+            ),
+        }
 
     pipe.gate("Q2_search", Gate("G1_grounds", check=lambda out, _: out["no_grounds"], on_fail="record"))
 
     if tools is not None:
+
         @pipe.stage("Q3_research", model=research_model or answer_model)
         def research(ctx: StageContext, prev: dict[str, Any]) -> dict[str, Any]:
             if prev["no_grounds"]:
@@ -150,12 +168,17 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
     @pipe.stage("Q4_answer", model=answer_model)
     def answer(ctx: StageContext, prev: dict[str, Any]) -> dict[str, Any]:
         if prev["no_grounds"]:
-            return prev | {"answer": {"no_evidence": True, "causes": [], "missing_info": prev["no_grounds"]},
-                           "quotes_before_g2": 0}
+            return prev | {
+                "answer": {"no_evidence": True, "causes": [], "missing_info": prev["no_grounds"]},
+                "quotes_before_g2": 0,
+            }
         prompt = ANSWER_PROMPT.format(
-            question=prev["question"], excerpts=_excerpts(prev["chunks"]),
+            question=prev["question"],
+            excerpts=_excerpts(prev["chunks"]),
             work_orders=WORK_ORDERS.format(results=json.dumps(prev["work_orders"], ensure_ascii=False))
-            if prev.get("work_orders") else "")
+            if prev.get("work_orders")
+            else "",
+        )
         if ctx.findings:
             prompt += REPAIR.format(findings=json.dumps(ctx.findings, ensure_ascii=False))
         reply = parse_json(ctx.llm.complete([{"role": "user", "content": prompt}], system=ANSWER_SYSTEM).text)
@@ -163,8 +186,10 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
             quotes_first[ctx.run_id] = sum(len(c.get("evidence") or []) for c in reply.get("causes") or [])
         return prev | {"answer": reply, "quotes_before_g2": quotes_first[ctx.run_id]}
 
-    pipe.gate("Q4_answer", Gate("G2_quotes", check=lambda out, _: quote_findings(out["answer"], out["chunks"]),
-                                on_fail="repair"))
+    pipe.gate(
+        "Q4_answer",
+        Gate("G2_quotes", check=lambda out, _: quote_findings(out["answer"], out["chunks"]), on_fail="repair"),
+    )
     if judge is None:
         pipe.gate("Q4_answer", Gate("G3_supported", check=_judge_not_connected, on_fail="record"))
         pipe.waive("Q4_answer", "G3_supported", JUDGE_WAIVER)
@@ -172,8 +197,10 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
         for i in range(MAX_CAUSES):
             claim_judge = Judge(judge.rubric, model=judge.model, view=_claim_view(i))
             pipe.gate("Q4_answer", Gate(f"G3_supported_{i + 1}", check=claim_judge, on_fail=g3_on_fail))
-    pipe.gate("Q4_answer", Gate("G4_warnings", check=lambda out, _: missing_warnings(out["answer"], out["chunks"]),
-                                on_fail="record"))
+    pipe.gate(
+        "Q4_answer",
+        Gate("G4_warnings", check=lambda out, _: missing_warnings(out["answer"], out["chunks"]), on_fail="record"),
+    )
 
     @pipe.stage("deliver")
     def deliver(ctx: StageContext, prev: dict[str, Any]) -> dict[str, Any]:
@@ -188,16 +215,34 @@ def finish(prev: dict[str, Any], form: Form) -> dict[str, Any]:
     kept, dropped = _deliverable(ans, chunks)
     kept = add_warnings(kept, missing_warnings({"causes": kept}, chunks))
     tm = {c["id"]: c["tm"] for c in chunks}
-    causes = [{"rank": n, "cause": c.get("cause", ""), "why": c.get("why", ""), "next_check": c.get("next_check", ""),
-               "warnings": c["warnings"],
-               "evidence": [{"source_id": e["source_id"], "tm": tm[e["source_id"]], "page": e["page"],
-                             "quote": e["quote"]} for e in c["evidence"]],
-               "past_cases": c.get("past_cases")} for n, c in enumerate(kept, 1)]
+    causes = [
+        {
+            "rank": n,
+            "cause": c.get("cause", ""),
+            "why": c.get("why", ""),
+            "next_check": c.get("next_check", ""),
+            "warnings": c["warnings"],
+            "evidence": [
+                {"source_id": e["source_id"], "tm": tm[e["source_id"]], "page": e["page"], "quote": e["quote"]}
+                for e in c["evidence"]
+            ],
+            "past_cases": c.get("past_cases"),
+        }
+        for n, c in enumerate(kept, 1)
+    ]
     missing = ans.get("missing_info") or ([ans["parse_error"]] if "parse_error" in ans else [])
-    return {"status": "answered" if causes else "no_evidence", "form": form, "question": prev["question"],
-            "equipment": prev["equipment"], "causes": causes, "missing_info": missing,
-            "dropped": [{"cause": c.get("cause", ""), "evidence": c.get("evidence")} for c in dropped],
-            "trace": prev.get("trace", []), "retrieved": prev["retrieved"], "quotes_before_g2": prev["quotes_before_g2"]}
+    return {
+        "status": "answered" if causes else "no_evidence",
+        "form": form,
+        "question": prev["question"],
+        "equipment": prev["equipment"],
+        "causes": causes,
+        "missing_info": missing,
+        "dropped": [{"cause": c.get("cause", ""), "evidence": c.get("evidence")} for c in dropped],
+        "trace": prev.get("trace", []),
+        "retrieved": prev["retrieved"],
+        "quotes_before_g2": prev["quotes_before_g2"],
+    }
 
 
 def claim_item(question: str, cause: dict[str, Any], chunks: dict[str, Chunk]) -> dict[str, Any]:
@@ -207,10 +252,19 @@ def claim_item(question: str, cause: dict[str, Any], chunks: dict[str, Chunk]) -
     引用は 3 語からの短い切れ端なので、引用だけでは主張がほぼ必ず言えない (開発用 100 件が全部不合格だった)。
     だから引用の前後の文 (passage) も見せ、「引いた箇所で言えるか」を判定する。
     """
-    return {"question": question, "claim": {k: cause.get(k, "") for k in ("cause", "why", "next_check")},
-            "evidence": [{"tm": chunks[str(e["source_id"])]["tm"], "page": e["page"], "quote": e["quote"],
-                          "passage": passage(chunks[str(e["source_id"])]["text"], str(e["quote"]))}
-                         for e in cause["evidence"]]}
+    return {
+        "question": question,
+        "claim": {k: cause.get(k, "") for k in ("cause", "why", "next_check")},
+        "evidence": [
+            {
+                "tm": chunks[str(e["source_id"])]["tm"],
+                "page": e["page"],
+                "quote": e["quote"],
+                "passage": passage(chunks[str(e["source_id"])]["text"], str(e["quote"])),
+            }
+            for e in cause["evidence"]
+        ],
+    }
 
 
 PASSAGE_CHARS = 600  # 引用の前と後ろに付ける字数の目安 (行の切れ目まで広げる)
@@ -234,22 +288,33 @@ def passage(text: str, quote: str) -> str:
     end = starts[last + 1] if last + 1 < len(starts) else len(joined)
     while hi + 1 < len(lines) and (starts[hi + 2] if hi + 2 < len(starts) else len(joined)) - end <= PASSAGE_CHARS:
         hi += 1
-    return "\n".join(lines[lo: hi + 1]).strip()
+    return "\n".join(lines[lo : hi + 1]).strip()
 
 
 def default_judge() -> Judge:
     return Judge(RUBRIC, model=JUDGE_MODEL)
 
 
-def ask(question: str, form: Form = "agent", *, index: Index | None = None, provider: Provider | None = None,
-        ledger: Ledger | None = None, judge: Judge | None = None) -> dict[str, Any]:
+def ask(
+    question: str,
+    form: Form = "agent",
+    *,
+    index: Index | None = None,
+    provider: Provider | None = None,
+    ledger: Ledger | None = None,
+    judge: Judge | None = None,
+) -> dict[str, Any]:
     """1 問に答える (CLI の `hozen ask` の中身)。結果に run_id と金額 (Bedrock の単価で計算した値) を足して返す。
 
     G3 の採点役は既定で繋ぐ (rubrics/supported.md・Sonnet 5.5)。
     """
-    pipe = make_pipeline(form, index=index or Index.open(EMBEDDER),
-                         provider=provider or ClaudeCLIProvider(raw_dir=DATA / "ask_raw"),
-                         ledger=ledger or Ledger(DATA / "runs"), judge=judge or default_judge())
+    pipe = make_pipeline(
+        form,
+        index=index or Index.open(EMBEDDER),
+        provider=provider or ClaudeCLIProvider(raw_dir=DATA / "ask_raw"),
+        ledger=ledger or Ledger(DATA / "runs"),
+        judge=judge or default_judge(),
+    )
     result = pipe.run(question)
     output: dict[str, Any] = result.output
     return output | {"run_id": result.run_id, "cost_usd": round(result.cost, 5)}
@@ -260,8 +325,9 @@ def _slim(hit: Chunk) -> Chunk:
 
 
 def _excerpts(chunks: list[Chunk]) -> str:
-    return "\n\n".join(f"[{c['id']}] {c['tm']} p{c['page_start']}-{c['page_end']} {c['section']}\n{c['text']}"
-                       for c in chunks)
+    return "\n\n".join(
+        f"[{c['id']}] {c['tm']} p{c['page_start']}-{c['page_end']} {c['section']}\n{c['text']}" for c in chunks
+    )
 
 
 def _deliverable(ans: dict[str, Any], chunks: list[Chunk]) -> tuple[list[dict[str, Any]], list[dict[str, Any]]]:

@@ -41,8 +41,11 @@ def q4_answers() -> dict[tuple[int, int], dict]:
 def main() -> None:
     chunks = {c["id"]: c for c in collect_chunks()}
     raws = q4_answers()
-    result: dict = {"rule_old": "塊の中の警告文すべて", "rule_new": "引用の位置で効いている警告文 (hozen.gates.warnings_for)",
-                    "forms": {}}
+    result: dict = {
+        "rule_old": "塊の中の警告文すべて",
+        "rule_new": "引用の位置で効いている警告文 (hozen.gates.warnings_for)",
+        "forms": {},
+    }
     for form in ("rag", "agent"):
         runs = json.loads((ROOT / "eval" / f"answer_dev10_{form}.json").read_text())["runs"]
         rows, only_old = [], []
@@ -69,15 +72,33 @@ def main() -> None:
                         seen.add(key)
                         n_old += 1
                         if key not in new_keys:
-                            only_old.append({"id": run["id"], "cause": c.get("cause", ""), "source_id": e["source_id"],
-                                             "quote": e.get("quote", ""), "warning": w})
-            rows.append({"id": run["id"], "causes": len(causes),
-                         "warnings_in_answer": sum(len(c.get("warnings") or []) for c in causes),
-                         "add_old": n_old, "add_new": len(new)})
+                            only_old.append(
+                                {
+                                    "id": run["id"],
+                                    "cause": c.get("cause", ""),
+                                    "source_id": e["source_id"],
+                                    "quote": e.get("quote", ""),
+                                    "warning": w,
+                                }
+                            )
+            rows.append(
+                {
+                    "id": run["id"],
+                    "causes": len(causes),
+                    "warnings_in_answer": sum(len(c.get("warnings") or []) for c in causes),
+                    "add_old": n_old,
+                    "add_new": len(new),
+                }
+            )
         result["forms"][form] = {
-            "questions": len(rows), "add_old": sum(r["add_old"] for r in rows), "add_new": sum(r["add_new"] for r in rows),
-            "only_old": len(only_old), "only_old_by_question": Counter(x["id"] for x in only_old),
-            "rows": rows, "only_old_items": only_old}
+            "questions": len(rows),
+            "add_old": sum(r["add_old"] for r in rows),
+            "add_new": sum(r["add_new"] for r in rows),
+            "only_old": len(only_old),
+            "only_old_by_question": Counter(x["id"] for x in only_old),
+            "rows": rows,
+            "only_old_items": only_old,
+        }
         print(form, {k: v for k, v in result["forms"][form].items() if k not in ("rows", "only_old_items")}, flush=True)
     (ROOT / "eval" / "g4_rule_diff.json").write_text(json.dumps(result, ensure_ascii=False, indent=1))
 

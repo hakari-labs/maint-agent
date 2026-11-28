@@ -81,8 +81,11 @@ class Tools:
     def run(self, tool: str, args: dict[str, Any], state: Research) -> dict[str, Any]:
         """道具を 1 回呼び、記録に残す形 (呼び出しと結果の要約) を返す。知らない道具・引数は結果に誤りとして返す。"""
         handlers: dict[str, Callable[[dict[str, Any], Research], dict[str, Any]]] = {
-            "search_manuals": self._search_manuals, "open_section": self._open_section,
-            "search_work_orders": self._search_work_orders, "count_similar_work_orders": self._count_similar}
+            "search_manuals": self._search_manuals,
+            "open_section": self._open_section,
+            "search_work_orders": self._search_work_orders,
+            "count_similar_work_orders": self._count_similar,
+        }
         handler = handlers.get(tool)
         if handler is None:
             return {"tool": tool, "args": args, "error": f"知らない道具です。使えるのは {sorted(handlers)}"}
@@ -99,7 +102,7 @@ class Tools:
         chunk = self.by_id[str(args["id"])]
         section = self.by_section[(chunk["slug"], chunk["section"])]
         i = next(n for n, c in enumerate(section) if c["id"] == chunk["id"])
-        return {"ids": state.add(section[max(0, i - 1): i + 3])}
+        return {"ids": state.add(section[max(0, i - 1) : i + 3])}
 
     def _search_work_orders(self, args: dict[str, Any], state: Research) -> dict[str, Any]:
         result = {"query": str(args["query"]), "texts": workorders.search(str(args["query"]))}
@@ -112,24 +115,35 @@ class Tools:
         return {"work_orders": result["work_orders"]}
 
 
-def investigate(ctx: StageContext, tools: Tools, question: str, equipment: list[str], start: list[Chunk],
-                parse: Callable[[str], dict[str, Any]]) -> Research:
+def investigate(
+    ctx: StageContext,
+    tools: Tools,
+    question: str,
+    equipment: list[str],
+    start: list[Chunk],
+    parse: Callable[[str], dict[str, Any]],
+) -> Research:
     """検索 (Q2) の結果から始めて、道具を選ぶ往復を回す。終わりにモデルが選んだ塊だけを pool に残す。"""
     state = Research()
     state.add(start)
     left, last = MAX_TOOL_CALLS, "(none yet: the excerpts above are the first search results)"
     keep: list[str] | None = None
     for turn in range(1, MAX_ROUNDS + 1):
-        prompt = ROUND_PROMPT.format(question=question, equipment=", ".join(equipment) or "(none)", left=left,
-                                     excerpts=_excerpts(state.pool.values()),
-                                     work_orders=json.dumps(state.work_orders, ensure_ascii=False), last=last)
+        prompt = ROUND_PROMPT.format(
+            question=question,
+            equipment=", ".join(equipment) or "(none)",
+            left=left,
+            excerpts=_excerpts(state.pool.values()),
+            work_orders=json.dumps(state.work_orders, ensure_ascii=False),
+            last=last,
+        )
         reply = parse(ctx.llm.complete([{"role": "user", "content": prompt}], system=SYSTEM).text)
         if reply.get("done") or "parse_error" in reply or not reply.get("calls") or left == 0:
             keep = [str(i) for i in reply.get("keep") or []]
             state.trace.append({"turn": turn, "done": True, "keep": keep} | _error_of(reply))
             break
         results = []
-        for call in reply["calls"][:min(MAX_CALLS_PER_ROUND, left)]:
+        for call in reply["calls"][: min(MAX_CALLS_PER_ROUND, left)]:
             with recorded_embedding(ctx, tools.index.embedder):  # search_manuals は問い文を埋め込む
                 results.append(tools.run(str(call.get("tool")), call.get("args") or {}, state))
         left -= len(results)
@@ -141,8 +155,10 @@ def investigate(ctx: StageContext, tools: Tools, question: str, equipment: list[
 
 
 def _excerpts(chunks: Any) -> str:
-    return "\n\n".join(f"[{c['id']}] {c['tm']} p{c['page_start']}-{c['page_end']} {c['section']}\n{c['text'][:SNIPPET]}"
-                       for c in chunks)
+    return "\n\n".join(
+        f"[{c['id']}] {c['tm']} p{c['page_start']}-{c['page_end']} {c['section']}\n{c['text'][:SNIPPET]}"
+        for c in chunks
+    )
 
 
 def _error_of(reply: dict[str, Any]) -> dict[str, Any]:

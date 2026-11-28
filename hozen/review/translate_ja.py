@@ -45,9 +45,13 @@ PROMPT = """次の JSON の文字列をすべて日本語に訳し、同じ形�
 def source_of(item: dict[str, Any]) -> dict[str, Any]:
     sh = item["shown"]
     c = sh.get("claim") or {}
-    return {"question": sh.get("question") or "", "cause": c.get("cause") or "", "why": c.get("why") or "",
-            "next_check": c.get("next_check") or "",
-            "evidence": [{"quote": e.get("quote") or "", "passage": e.get("passage") or ""} for e in sh["evidence"]]}
+    return {
+        "question": sh.get("question") or "",
+        "cause": c.get("cause") or "",
+        "why": c.get("why") or "",
+        "next_check": c.get("next_check") or "",
+        "evidence": [{"quote": e.get("quote") or "", "passage": e.get("passage") or ""} for e in sh["evidence"]],
+    }
 
 
 def parse(text: str, src: dict[str, Any]) -> dict[str, Any]:
@@ -57,8 +61,13 @@ def parse(text: str, src: dict[str, Any]) -> dict[str, Any]:
     if not all(isinstance(out.get(k), str) for k in keys):
         raise ValueError("文字列の欄が足りません")
     ev = out.get("evidence")
-    if not (isinstance(ev, list) and len(ev) == len(src["evidence"]) and all(
-            isinstance(e, dict) and isinstance(e.get("quote"), str) and isinstance(e.get("passage"), str) for e in ev)):
+    if not (
+        isinstance(ev, list)
+        and len(ev) == len(src["evidence"])
+        and all(
+            isinstance(e, dict) and isinstance(e.get("quote"), str) and isinstance(e.get("passage"), str) for e in ev
+        )
+    ):
         raise ValueError("evidence の形が違います")
     for k in keys:  # 空の欄が空のまま・中身のある欄が空にならない
         if bool(src[k]) != bool(out[k].strip()):

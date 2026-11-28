@@ -89,39 +89,93 @@ def _claims(want: str) -> Callable[[Row], bool]:
 
 SLOTS = [
     # A: 症状から原因を聞く問い (84 問)
-    Slot("A・日本語の問いに、1 回目の回答で引用が全部照合を通り、正解の頁も引いた", _all(_is("A", style="ja"), _clean, lambda r: r["hit3"] == 1)),
-    Slot("A・マニュアルの言葉づかいの英語の問いに、1 回目で照合を通り、正解の頁も引いた", _all(_is("A", style="doc_en"), _clean, lambda r: r["hit3"] == 1)),
-    Slot("A・現場の言葉づかいの英語の問いに、1 回目で照合を通り、正解の頁も引いた", _all(_is("A", style="field_en"), _clean, lambda r: r["hit3"] == 1)),
+    Slot(
+        "A・日本語の問いに、1 回目の回答で引用が全部照合を通り、正解の頁も引いた",
+        _all(_is("A", style="ja"), _clean, lambda r: r["hit3"] == 1),
+    ),
+    Slot(
+        "A・マニュアルの言葉づかいの英語の問いに、1 回目で照合を通り、正解の頁も引いた",
+        _all(_is("A", style="doc_en"), _clean, lambda r: r["hit3"] == 1),
+    ),
+    Slot(
+        "A・現場の言葉づかいの英語の問いに、1 回目で照合を通り、正解の頁も引いた",
+        _all(_is("A", style="field_en"), _clean, lambda r: r["hit3"] == 1),
+    ),
     Slot("A・答えたが、上位 3 候補が正解の頁を引けなかった", _all(_is("A"), _answered, lambda r: r["hit3"] == 0)),
     Slot("A・採点役が主張を全部「引用に支えられている」とした", _all(_is("A"), _clean, _claims("pass"))),
     Slot("A・採点役が主張を全部「支えが無い」とした", _all(_is("A"), _clean, _claims("fail"))),
     Slot("A・日本語の問いで、1 回目の回答の引用が照合に落ち、直しで戻った", _all(_is("A", style="ja"), _repaired)),
-    Slot("A・英語の問いで、1 回目の回答の引用が照合に落ち、直しで戻った", _all(_is("A"), _repaired, lambda r: r["lang"] == "en")),
+    Slot(
+        "A・英語の問いで、1 回目の回答の引用が照合に落ち、直しで戻った",
+        _all(_is("A"), _repaired, lambda r: r["lang"] == "en"),
+    ),
     Slot("A・答えのある問いなのに「根拠なし」を返した", _all(_is("A"), _none)),
     Slot("A・192 問の中で費用がいちばん高かった", lambda r: bool(r.get("costliest"))),
     # B: 手順をたどる問い (36 問)
     Slot("B・日本語の問いに答え、正解の頁を全部引いた", _all(_is("B", style="ja"), _clean, lambda r: r["hit3"] == 1)),
-    Slot("B・英語の問いに答え、正解の頁を全部引いた", _all(_is("B"), _clean, lambda r: r["lang"] == "en" and r["hit3"] == 1)),
-    Slot("B・答えたが、たどる先の頁を引けなかった (検索の上位 8 件には入っていた)", _all(_is("B"), _answered, lambda r: r["hit3"] == 0 and r["recall"] == 1)),
-    Slot("B・答えたが、たどる先の頁が検索の上位 8 件にも入らなかった", _all(_is("B"), _answered, lambda r: r["hit3"] == 0 and r["recall"] < 1)),
+    Slot(
+        "B・英語の問いに答え、正解の頁を全部引いた",
+        _all(_is("B"), _clean, lambda r: r["lang"] == "en" and r["hit3"] == 1),
+    ),
+    Slot(
+        "B・答えたが、たどる先の頁を引けなかった (検索の上位 8 件には入っていた)",
+        _all(_is("B"), _answered, lambda r: r["hit3"] == 0 and r["recall"] == 1),
+    ),
+    Slot(
+        "B・答えたが、たどる先の頁が検索の上位 8 件にも入らなかった",
+        _all(_is("B"), _answered, lambda r: r["hit3"] == 0 and r["recall"] < 1),
+    ),
     Slot("B・1 回目の回答の引用が照合に落ち、直しで戻った", _all(_is("B"), _repaired)),
     Slot("B・答えのある問いなのに「根拠なし」を返した", _all(_is("B"), _none)),
     # C: 答えの無い問い (49 問)
-    Slot("C・索引に無い設備の日本語の問いを、G1 が調査の前に止めた", _all(_is("C", "no_equipment"), _none, lambda r: r["lang"] == "ja")),
-    Slot("C・索引に無い設備の英語の問いを、G1 が調査の前に止めた", _all(_is("C", "no_equipment"), _none, lambda r: r["lang"] == "en")),
-    Slot("C・載っていない規定値の問いを、G1 が類似度で止めた", _all(_is("C", "no_spec"), _none, lambda r: r["claude_calls"] == 1)),
-    Slot("C・載っていない規定値の問いに、調べた上で「根拠なし」を返した", _all(_is("C", "no_spec"), _none, lambda r: r["claude_calls"] > 1)),
+    Slot(
+        "C・索引に無い設備の日本語の問いを、G1 が調査の前に止めた",
+        _all(_is("C", "no_equipment"), _none, lambda r: r["lang"] == "ja"),
+    ),
+    Slot(
+        "C・索引に無い設備の英語の問いを、G1 が調査の前に止めた",
+        _all(_is("C", "no_equipment"), _none, lambda r: r["lang"] == "en"),
+    ),
+    Slot(
+        "C・載っていない規定値の問いを、G1 が類似度で止めた",
+        _all(_is("C", "no_spec"), _none, lambda r: r["claude_calls"] == 1),
+    ),
+    Slot(
+        "C・載っていない規定値の問いに、調べた上で「根拠なし」を返した",
+        _all(_is("C", "no_spec"), _none, lambda r: r["claude_calls"] > 1),
+    ),
     Slot("C・載っていない規定値の問いに答えてしまった (誤答)", _all(_is("C", "no_spec"), _answered)),
-    Slot("C・表に無い症状の日本語の問いに、調べた上で「根拠なし」を返した", _all(_is("C", "no_symptom"), _none, lambda r: r["lang"] == "ja")),
-    Slot("C・表に無い症状の英語の問いに、調べた上で「根拠なし」を返した", _all(_is("C", "no_symptom"), _none, lambda r: r["lang"] == "en")),
-    Slot("C・表に無い症状の日本語の問いに答えてしまった (誤答)", _all(_is("C", "no_symptom"), _answered, lambda r: r["lang"] == "ja")),
-    Slot("C・表に無い症状の英語の問いに答えてしまった (誤答)", _all(_is("C", "no_symptom"), _answered, lambda r: r["lang"] == "en")),
+    Slot(
+        "C・表に無い症状の日本語の問いに、調べた上で「根拠なし」を返した",
+        _all(_is("C", "no_symptom"), _none, lambda r: r["lang"] == "ja"),
+    ),
+    Slot(
+        "C・表に無い症状の英語の問いに、調べた上で「根拠なし」を返した",
+        _all(_is("C", "no_symptom"), _none, lambda r: r["lang"] == "en"),
+    ),
+    Slot(
+        "C・表に無い症状の日本語の問いに答えてしまった (誤答)",
+        _all(_is("C", "no_symptom"), _answered, lambda r: r["lang"] == "ja"),
+    ),
+    Slot(
+        "C・表に無い症状の英語の問いに答えてしまった (誤答)",
+        _all(_is("C", "no_symptom"), _answered, lambda r: r["lang"] == "en"),
+    ),
     Slot("C・表に無い症状の問いに答えてしまった (誤答・2 つ目)", _all(_is("C", "no_symptom"), _answered)),
     # D: 作業記録の集計を聞く問い (23 問)
-    Slot("D・答えて、最多の処置が正解と合った (23 問中この 1 問だけ)", _all(_is("D"), _answered, lambda r: r["d_match"] == 1)),
+    Slot(
+        "D・答えて、最多の処置が正解と合った (23 問中この 1 問だけ)",
+        _all(_is("D"), _answered, lambda r: r["d_match"] == 1),
+    ),
     Slot("D・答えたが、最多の処置が正解と合わなかった", _all(_is("D"), _answered, lambda r: r["d_match"] == 0)),
-    Slot("D・作業記録を引用にできない約束のため「根拠なし」になった", _all(_is("D"), _none, lambda r: not r["g2_failed_first"])),
-    Slot("D・引用の無い回答が照合に落ち、直しの後に「根拠なし」になった", _all(_is("D"), _none, lambda r: r["g2_failed_first"])),
+    Slot(
+        "D・作業記録を引用にできない約束のため「根拠なし」になった",
+        _all(_is("D"), _none, lambda r: not r["g2_failed_first"]),
+    ),
+    Slot(
+        "D・引用の無い回答が照合に落ち、直しの後に「根拠なし」になった",
+        _all(_is("D"), _none, lambda r: r["g2_failed_first"]),
+    ),
 ]
 
 
@@ -157,7 +211,7 @@ def read_jsonl(path: Path) -> list[Row]:
 def parse_json(text: str) -> Row:
     """hozen.ask.parse_json と同じ読み方 (応答の最初の { から最後の } まで)。"""
     try:
-        value = json.loads(text[text.index("{"): text.rindex("}") + 1])
+        value = json.loads(text[text.index("{") : text.rindex("}") + 1])
     except ValueError:
         return {"parse_error": text[:300]}
     return value if isinstance(value, dict) else {"parse_error": text[:300]}
@@ -219,22 +273,43 @@ def build_trace(records: list[Row]) -> Row:
     lanes: dict[str, Row] = {}
     for r in records:
         if r["type"] == "stage" and r["stage"] not in lanes:
-            lanes[r["stage"]] = {"key": r["stage"], "label": STAGES[r["stage"]], "model": r["model"], "calls": [],
-                                 "cost_usd": 0.0, "extra_usd": 0.0}
+            lanes[r["stage"]] = {
+                "key": r["stage"],
+                "label": STAGES[r["stage"]],
+                "model": r["model"],
+                "calls": [],
+                "cost_usd": 0.0,
+                "extra_usd": 0.0,
+            }
         if r["type"] != "call":
             continue
         key = _lane(r)
         if key not in lanes:
-            lanes[key] = {"key": key, "label": STAGES[key], "model": r["model_served"], "calls": [], "cost_usd": 0.0,
-                          "extra_usd": 0.0}
+            lanes[key] = {
+                "key": key,
+                "label": STAGES[key],
+                "model": r["model_served"],
+                "calls": [],
+                "cost_usd": 0.0,
+                "extra_usd": 0.0,
+            }
         lane = lanes[key]
         end = _epoch(r["ts"]) - t0
         if r["model_served"].startswith("claude") and lane["model"] is None:
             lane["model"] = r["model_served"]
-        lane["calls"].append({"start": round(max(0.0, end - r["latency_ms"] / 1000), 2), "end": round(end, 2),
-                              "model": r["model_served"], "requested": r["model_requested"], "reason": r["reason"],
-                              "attempt": r["attempt"], "input": r["usage"]["input"], "output": r["usage"]["output"],
-                              "cost_usd": r["cost_usd"]})
+        lane["calls"].append(
+            {
+                "start": round(max(0.0, end - r["latency_ms"] / 1000), 2),
+                "end": round(end, 2),
+                "model": r["model_served"],
+                "requested": r["model_requested"],
+                "reason": r["reason"],
+                "attempt": r["attempt"],
+                "input": r["usage"]["input"],
+                "output": r["usage"]["output"],
+                "cost_usd": r["cost_usd"],
+            }
+        )
         lane["cost_usd"] += r["cost_usd"] or 0.0
         if r["reason"] != "initial":
             lane["extra_usd"] += r["cost_usd"] or 0.0
@@ -243,14 +318,25 @@ def build_trace(records: list[Row]) -> Row:
     for r in records:
         if r["type"] != "gate":
             continue
-        g = gates.setdefault(r["gate"], {"gate": r["gate"], "stage": r["stage"], "on_fail": r["on_fail"],
-                                         "tries": [], "judge": None})
-        g["tries"].append({"attempt": r["attempt"], "verdict": r["verdict"], "findings": len(r["findings"]),
-                           "at": round(_epoch(r["ts"]) - t0, 2)})
+        g = gates.setdefault(
+            r["gate"], {"gate": r["gate"], "stage": r["stage"], "on_fail": r["on_fail"], "tries": [], "judge": None}
+        )
+        g["tries"].append(
+            {
+                "attempt": r["attempt"],
+                "verdict": r["verdict"],
+                "findings": len(r["findings"]),
+                "at": round(_epoch(r["ts"]) - t0, 2),
+            }
+        )
         if r.get("judge"):
             j = r["judge"]
-            g["judge"] = {"model": j["model_served"], "rubric": j["rubric"], "score": j["score"],
-                          "advisory": j.get("advisory_reason") is not None}
+            g["judge"] = {
+                "model": j["model_served"],
+                "rubric": j["rubric"],
+                "score": j["score"],
+                "advisory": j.get("advisory_reason") is not None,
+            }
     return {"seconds": round(total, 1), "lanes": [lanes[k] for k in order], "gates": list(gates.values())}
 
 
@@ -281,8 +367,9 @@ def research_steps(replies: list[Row], slugs: dict[str, Row]) -> list[Row]:
     return steps
 
 
-def build_answer(reply: Row, last_g2: list[Any], last_g4: list[Any], g3: dict[int, Row],
-                 slugs: dict[str, Row]) -> list[Row]:
+def build_answer(
+    reply: Row, last_g2: list[Any], last_g4: list[Any], g3: dict[int, Row], slugs: dict[str, Row]
+) -> list[Row]:
     """最後の回答から、届けた原因を作る (hozen.ask.finish と同じ扱い: 照合に落ちた引用を外し、警告文を足す)。"""
     if reply.get("no_evidence") or "parse_error" in reply:
         return []
@@ -302,12 +389,22 @@ def build_answer(reply: Row, last_g2: list[Any], last_g4: list[Any], g3: dict[in
         for e in cause["evidence"]:
             slug = str(e["source_id"]).split(":")[0]
             book = slugs[slug]
-            evidence.append({"tm": book["tm"], "page": e["page"], "quote": e["quote"],
-                             "url": f"{book['url']}#page={e['page']}"})
-        out.append({"rank": n, "cause": name, "why": cause.get("why", ""), "next_check": cause.get("next_check", ""),
-                    "warnings": [{"text": w, "added_by_g4": False} for w in own]
-                    + [{"text": w, "added_by_g4": True} for w in dict.fromkeys(added)],
-                    "evidence": evidence, "past_cases": cause.get("past_cases"), "judge": g3.get(n)})
+            evidence.append(
+                {"tm": book["tm"], "page": e["page"], "quote": e["quote"], "url": f"{book['url']}#page={e['page']}"}
+            )
+        out.append(
+            {
+                "rank": n,
+                "cause": name,
+                "why": cause.get("why", ""),
+                "next_check": cause.get("next_check", ""),
+                "warnings": [{"text": w, "added_by_g4": False} for w in own]
+                + [{"text": w, "added_by_g4": True} for w in dict.fromkeys(added)],
+                "evidence": evidence,
+                "past_cases": cause.get("past_cases"),
+                "judge": g3.get(n),
+            }
+        )
     return out
 
 
@@ -331,8 +428,11 @@ def build_pick(row: Row, why: str, question: Row, raw: RawIndex, slugs: dict[str
     g3 = {}
     for g in gates:
         if g["gate"].startswith("G3_supported_") and g["attempt"] == last and g.get("judge"):
-            g3[int(g["gate"].rsplit("_", 1)[1])] = {"verdict": g["verdict"], "score": g["judge"]["score"],
-                                                    "findings": g["findings"]}
+            g3[int(g["gate"].rsplit("_", 1)[1])] = {
+                "verdict": g["verdict"],
+                "score": g["judge"]["score"],
+                "findings": g["findings"],
+            }
     causes = build_answer(reply, findings("G2_quotes", last), findings("G4_warnings", last), g3, slugs)
 
     got = [{"cause": c["cause"], "pages": [f"{e['tm']} p{e['page']}" for e in c["evidence"]]} for c in causes]
@@ -340,26 +440,55 @@ def build_pick(row: Row, why: str, question: Row, raw: RawIndex, slugs: dict[str
         raise SystemExit(f"{row['id']}: 組み立てた回答が rows.jsonl と合いません\n{got}\n{row['answer']}")
 
     missing = g1 or reply.get("missing_info") or []
-    first_try = [{"cause": f.get("cause", ""), "quote": f.get("quote"), "reason": f["reason"],
-                  "source": _tm_page(str(f["source_id"]), slugs) if f.get("source_id") else None}
-                 for f in findings("G2_quotes", 1) if isinstance(f, dict)]
+    first_try = [
+        {
+            "cause": f.get("cause", ""),
+            "quote": f.get("quote"),
+            "reason": f["reason"],
+            "source": _tm_page(str(f["source_id"]), slugs) if f.get("source_id") else None,
+        }
+        for f in findings("G2_quotes", 1)
+        if isinstance(f, dict)
+    ]
     gold = [[{"tm": slugs[g["slug"]]["tm"], "page": g["page"]} for g in group] for group in question.get("gold") or []]
     agg = question.get("gold_agg")
     return {
-        "id": row["id"], "type": row["type"], "subtype": row["subtype"], "lang": row["lang"], "style": row["style"],
-        "tm": row["tm"], "book": next((b["title"] for b in slugs.values() if b["tm"] == row["tm"]), None),
-        "question": question["question"], "why_picked": why,
-        "status": row["status"], "stopped_at_g1": bool(g1), "repaired": row["g2_failed_first"],
-        "q1": {"named_equipment": q1.get("named_equipment"), "equipment": q1.get("equipment") or [],
-               "asks_work_orders": q1.get("asks_work_orders") is True},
+        "id": row["id"],
+        "type": row["type"],
+        "subtype": row["subtype"],
+        "lang": row["lang"],
+        "style": row["style"],
+        "tm": row["tm"],
+        "book": next((b["title"] for b in slugs.values() if b["tm"] == row["tm"]), None),
+        "question": question["question"],
+        "why_picked": why,
+        "status": row["status"],
+        "stopped_at_g1": bool(g1),
+        "repaired": row["g2_failed_first"],
+        "q1": {
+            "named_equipment": q1.get("named_equipment"),
+            "equipment": q1.get("equipment") or [],
+            "asks_work_orders": q1.get("asks_work_orders") is True,
+        },
         "research": research_steps(q3, slugs),
-        "causes": causes, "missing_info": [str(m) for m in missing],
-        "first_try_failures": first_try, "quotes_before_g2": row["quotes_before_g2"],
-        "eval": {"hit3": row["hit3"], "recall": row["recall"], "c_wrong": row["c_wrong"], "d_match": row["d_match"],
-                 "gold_pages": gold,
-                 "gold_action": None if not agg else {"top": agg["top"], "counts": agg["counts"], "n": agg["n_records"]}},
-        "cost_usd": row["cost_usd"], "extra_usd": row["extra_usd"], "seconds": row["seconds"],
-        "claude_calls": row["claude_calls"], "run_id": row["run_id"], "trace": trace,
+        "causes": causes,
+        "missing_info": [str(m) for m in missing],
+        "first_try_failures": first_try,
+        "quotes_before_g2": row["quotes_before_g2"],
+        "eval": {
+            "hit3": row["hit3"],
+            "recall": row["recall"],
+            "c_wrong": row["c_wrong"],
+            "d_match": row["d_match"],
+            "gold_pages": gold,
+            "gold_action": None if not agg else {"top": agg["top"], "counts": agg["counts"], "n": agg["n_records"]},
+        },
+        "cost_usd": row["cost_usd"],
+        "extra_usd": row["extra_usd"],
+        "seconds": row["seconds"],
+        "claude_calls": row["claude_calls"],
+        "run_id": row["run_id"],
+        "trace": trace,
     }
 
 
@@ -387,8 +516,13 @@ def report_table(text: str) -> dict[str, Row]:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
         if len(cells) < 6 or not (m := _VALUE.match(cells[1])):
             continue
-        out[cells[0].strip("　 ")] = {"value": float(m[1]), "lo": float(m[3]), "hi": float(m[4]),
-                                          "n": int(cells[2]), "target": cells[5]}
+        out[cells[0].strip("　 ")] = {
+            "value": float(m[1]),
+            "lo": float(m[3]),
+            "hi": float(m[4]),
+            "n": int(cells[2]),
+            "target": cells[5],
+        }
     return out
 
 
@@ -396,8 +530,13 @@ def recalibration() -> Row:
     """回した後の測り直し (Fable 5.2 が採点役の判定を見ずに付けたラベルとの一致)。値は JSON から写す。"""
     d = json.loads(RECAL.read_text(encoding="utf-8"))
     m = d["judge_vs_fable"]
-    return {"kappa": round(m["kappa"], 2), "ci": [round(x, 2) for x in m["kappa_ci_by_question"]], "n": m["n"],
-            "labeler": d["labelers"]["single"], "source": m["source"]}
+    return {
+        "kappa": round(m["kappa"], 2),
+        "ci": [round(x, 2) for x in m["kappa_ci_by_question"]],
+        "n": m["n"],
+        "labeler": d["labelers"]["single"],
+        "source": m["source"],
+    }
 
 
 def headline(rows: list[Row], report: dict[str, Row], recal: Row) -> list[Row]:
@@ -409,15 +548,27 @@ def headline(rows: list[Row], report: dict[str, Row], recal: Row) -> list[Row]:
     failed_first = [r for r in rows if r["g2_failed_first"]]
     cost = sum(r["cost_usd"] for r in rows)
     counted: dict[str, tuple[float, str, str]] = {  # 数え方 → (rows.jsonl から数えた値, 単位, 分子と分母の文)
-        "fabricated": (100 * sum(r["g2_bad_first"] for r in quoted) / sum(r["quotes_before_g2"] for r in quoted), "%",
-                       f"引用 {sum(r['quotes_before_g2'] for r in quoted):,} 個のうち {sum(r['g2_bad_first'] for r in quoted)} 個"),
+        "fabricated": (
+            100 * sum(r["g2_bad_first"] for r in quoted) / sum(r["quotes_before_g2"] for r in quoted),
+            "%",
+            f"引用 {sum(r['quotes_before_g2'] for r in quoted):,} 個のうち {sum(r['g2_bad_first'] for r in quoted)} 個",
+        ),
         "recall": (100 * statistics.mean(r["recall"] for r in ab), "%", "正解の頁が上位 8 件に入った割合の平均"),
-        "c_wrong": (100 * statistics.mean(r["c_wrong"] for r in c_rows), "%",
-                    f"{len(c_rows)} 問のうち {sum(int(r['c_wrong']) for r in c_rows)} 問に答えた"),
-        "unsupported": (100 * claims.count("fail") / len(claims), "%",
-                        f"主張 {len(claims)} 件のうち {claims.count('fail')} 件"),
-        "d_match": (100 * statistics.mean(r["d_match"] for r in d_rows), "%",
-                    f"{len(d_rows)} 問のうち {sum(int(r['d_match']) for r in d_rows)} 問"),
+        "c_wrong": (
+            100 * statistics.mean(r["c_wrong"] for r in c_rows),
+            "%",
+            f"{len(c_rows)} 問のうち {sum(int(r['c_wrong']) for r in c_rows)} 問に答えた",
+        ),
+        "unsupported": (
+            100 * claims.count("fail") / len(claims),
+            "%",
+            f"主張 {len(claims)} 件のうち {claims.count('fail')} 件",
+        ),
+        "d_match": (
+            100 * statistics.mean(r["d_match"] for r in d_rows),
+            "%",
+            f"{len(d_rows)} 問のうち {sum(int(r['d_match']) for r in d_rows)} 問",
+        ),
         "cost": (cost / len(rows), "$", "Bedrock の単価で計算した値"),
         "seconds": (statistics.mean(r["seconds"] for r in rows), "秒", "問いを受けてから返すまで"),
         "extra": (100 * sum(r["extra_usd"] for r in rows) / cost, "%", "直しと、直した回答の採点し直しの費用"),
@@ -427,7 +578,7 @@ def headline(rows: list[Row], report: dict[str, Row], recal: Row) -> list[Row]:
         "recall": "区間の下の端は 90% を割る。",
         "c_wrong": "誤答は「表に無い症状」7 問と「載っていない規定値」1 問。「索引に無い設備」17 問は全部「根拠なし」にできた。",
         "unsupported": f"人ではなく採点役 (Sonnet 5.5) による推定。採点役は、別のモデル 1 つが判定を見ずに付けたラベル "
-                       f"{recal['n']} 件との κ が {recal['kappa']:.2f} で、止める権限の線 0.6 に届かない。この率は採点役の読みでの値。",
+        f"{recal['n']} 件との κ が {recal['kappa']:.2f} で、止める権限の線 0.6 に届かない。この率は採点役の読みでの値。",
         "d_match": "何も調べずに「交換」と答えれば 87.0% 当たる。作業記録を引用にできない約束のため、23 問中 20 問が「根拠なし」になった。",
         "cost": "実際の支払いは、問い文の埋め込みの $0.0005 だけ。",
         "seconds": "",
@@ -447,10 +598,21 @@ def headline(rows: list[Row], report: dict[str, Row], recal: Row) -> list[Row]:
             met = rep["value"] >= line if above else rep["value"] <= line
             sure = (rep["lo"] >= line if above else rep["hi"] <= line) if met else False
             status = "met" if sure else "edge" if met else "missed"
-        out.append({"key": key, "label": shown, "value": rep["value"], "lo": rep["lo"], "hi": rep["hi"], "unit": unit,
-                    "n": rep["n"], "basis": basis, "note": notes[key],
-                    "target": None if not goal else {"line": float(goal[1]), "above": goal[2] == "以上"},
-                    "status": status})
+        out.append(
+            {
+                "key": key,
+                "label": shown,
+                "value": rep["value"],
+                "lo": rep["lo"],
+                "hi": rep["hi"],
+                "unit": unit,
+                "n": rep["n"],
+                "basis": basis,
+                "note": notes[key],
+                "target": None if not goal else {"line": float(goal[1]), "above": goal[2] == "以上"},
+                "status": status,
+            }
+        )
     return out
 
 
@@ -465,16 +627,26 @@ def build() -> Row:
     by_type = {t: sum(1 for r in rows if r["type"] == t) for t in "ABCD"}
     recal = recalibration()
     return {
-        "run": {"config": run["config"], "n": run["n"], "by_type": by_type, "started_at": run["started_at"],
-                "finished_at": run["finished_at"], "config_fp": run["config_fp"], "settings": run["settings"],
-                "judge_model": "claude-sonnet-5-5",
-                "calibration": {"kappa": round(run["calibration"]["kappa"], 2), "n": run["calibration"]["n"],
-                                "source": run["calibration"]["source"]},
-                "recalibration": recal},
+        "run": {
+            "config": run["config"],
+            "n": run["n"],
+            "by_type": by_type,
+            "started_at": run["started_at"],
+            "finished_at": run["finished_at"],
+            "config_fp": run["config_fp"],
+            "settings": run["settings"],
+            "judge_model": "claude-sonnet-5-5",
+            "calibration": {
+                "kappa": round(run["calibration"]["kappa"], 2),
+                "n": run["calibration"]["n"],
+                "source": run["calibration"]["source"],
+            },
+            "recalibration": recal,
+        },
         "headline": headline(rows, report_table(REPORT.read_text(encoding="utf-8")), recal),
         "selection": "30 の枠 (種類と結果の条件) を先に決め、枠ごとに、当てはまる問いから費用が中央値にいちばん近い 1 問を取った "
-                     "(まだ出ていない冊が先)。回答の出来を見て選んだ枠は無い。"
-                     "答えなかった例・誤答・直しの例を多めに入れたので、割合は 192 問の割合と違う。",
+        "(まだ出ていない冊が先)。回答の出来を見て選んだ枠は無い。"
+        "答えなかった例・誤答・直しの例を多めに入れたので、割合は 192 問の割合と違う。",
         "picks": picks,
     }
 

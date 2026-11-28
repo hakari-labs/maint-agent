@@ -115,11 +115,20 @@ def claim_text(item: dict[str, Any], cid: str) -> str:
     """件を係に見せる形 (採点役の判定・指摘は入れない)。"""
     sh = item["shown"]
     c = sh.get("claim") or {}
-    lines = [f"### 件 {cid}", f"問い: {sh.get('question', '')}", "主張:",
-             f"  原因: {c.get('cause', '')}", f"  理由: {c.get('why', '')}", f"  次の確認: {c.get('next_check', '')}"]
+    lines = [
+        f"### 件 {cid}",
+        f"問い: {sh.get('question', '')}",
+        "主張:",
+        f"  原因: {c.get('cause', '')}",
+        f"  理由: {c.get('why', '')}",
+        f"  次の確認: {c.get('next_check', '')}",
+    ]
     for k, e in enumerate(sh["evidence"], 1):
-        lines += [f"引いた箇所 {k} ({e.get('tm', '')} p{e.get('page', '')})", f"  引用: {e.get('quote', '')}",
-                  f"  前後の文:\n{e.get('passage', '')}"]
+        lines += [
+            f"引いた箇所 {k} ({e.get('tm', '')} p{e.get('page', '')})",
+            f"  引用: {e.get('quote', '')}",
+            f"  前後の文:\n{e.get('passage', '')}",
+        ]
     return "\n".join(lines)
 
 
@@ -226,7 +235,9 @@ class EvalMaterial:
         else:
             g = q["gold_agg"]
             counts = " / ".join(f"{a} {n}" for a, n in g["counts"].items())
-            lines.append(f"集計の範囲: {g['cell']['kind']} = {g['cell']['value']} (含む部位: {', '.join(g['members'])})")
+            lines.append(
+                f"集計の範囲: {g['cell']['kind']} = {g['cell']['value']} (含む部位: {', '.join(g['members'])})"
+            )
             lines.append(f"集計 ({g['n_records']} 件の作業記録): {counts} → 最多: {' と '.join(g['top'])}")
             recs = [self.maintie[i]["text"] for i in g["record_ids"][:30]] if self.maintie else []
             lines.append("元の作業記録: " + (" | ".join(recs) if recs else "(写しが無い)"))
@@ -234,6 +245,7 @@ class EvalMaterial:
 
 
 # ---- 呼び出し・数え方・合議 ----
+
 
 class Counted:
     """claude -p の呼び出しを、回をまたいで data/review/panel_calls.json に数える。上限を超える前に止める。"""
@@ -268,8 +280,11 @@ def parse_answers(text: str, ids: list[str], allowed: tuple[str, str]) -> dict[s
     """係の応答 (JSON の列) を {id: {answer, reason}} にする。件が欠けたり答えが決まりの外なら止める。"""
     m = re.search(r"\[.*\]", text, re.DOTALL)
     rows = json.loads(m.group(0) if m else text)
-    out = {str(r["id"]): {"answer": str(r["answer"]).strip().lower(), "reason": str(r.get("reason", "")).strip()}
-           for r in rows if isinstance(r, dict) and "id" in r}
+    out = {
+        str(r["id"]): {"answer": str(r["answer"]).strip().lower(), "reason": str(r.get("reason", "")).strip()}
+        for r in rows
+        if isinstance(r, dict) and "id" in r
+    }
     if sorted(out) != sorted(ids) or any(out[i]["answer"] not in allowed for i in ids):
         raise ValueError(f"応答の件か答えが合いません: {sorted(out)} / {ids}")
     return out
@@ -284,12 +299,21 @@ def parse_one(text: str, allowed: tuple[str, str]) -> dict[str, str]:
     return {"answer": ans, "reason": str(row.get("reason", "")).strip()}
 
 
-def label_all(caller: Counted, ids: list[str], text_of: Callable[[str, str], str], prompt: str, model: str,
-              allowed: tuple[str, str], batch: int, seed: int, workers: int) -> dict[str, dict[str, str]]:
+def label_all(
+    caller: Counted,
+    ids: list[str],
+    text_of: Callable[[str, str], str],
+    prompt: str,
+    model: str,
+    allowed: tuple[str, str],
+    batch: int,
+    seed: int,
+    workers: int,
+) -> dict[str, dict[str, str]]:
     """1 人の係が全件に答える。並びは係ごとの種で混ぜ、batch 件ずつ 1 回の呼び出しにする (形が違えば 1 回だけやり直す)。"""
     order = ids[:]
     random.Random(seed).shuffle(order)
-    groups = [order[i:i + batch] for i in range(0, len(order), batch)]
+    groups = [order[i : i + batch] for i in range(0, len(order), batch)]
     out: dict[str, dict[str, str]] = {}
 
     def one(group: list[str]) -> dict[str, dict[str, str]]:
@@ -297,7 +321,10 @@ def label_all(caller: Counted, ids: list[str], text_of: Callable[[str, str], str
         body = prompt.replace("{items}", "\n\n".join(text_of(real, c) for c, real in local.items()))
         last: Exception | None = None
         for attempt in range(2):
-            text = caller.ask(model, body if attempt == 0 else body + "\n\n(前の応答は形が違いました。返す形の JSON だけを返してください)")
+            text = caller.ask(
+                model,
+                body if attempt == 0 else body + "\n\n(前の応答は形が違いました。返す形の JSON だけを返してください)",
+            )
             try:
                 got = parse_answers(text, list(local), allowed)
                 return {local[c]: v for c, v in got.items()}
@@ -311,9 +338,16 @@ def label_all(caller: Counted, ids: list[str], text_of: Callable[[str, str], str
     return out
 
 
-def adjudicate(caller: Counted, ids: list[str], text_of: Callable[[str, str], str], prompt: str,
-               a: dict[str, dict[str, str]], b: dict[str, dict[str, str]], allowed: tuple[str, str],
-               workers: int) -> dict[str, dict[str, str]]:
+def adjudicate(
+    caller: Counted,
+    ids: list[str],
+    text_of: Callable[[str, str], str],
+    prompt: str,
+    a: dict[str, dict[str, str]],
+    b: dict[str, dict[str, str]],
+    allowed: tuple[str, str],
+    workers: int,
+) -> dict[str, dict[str, str]]:
     """食い違った件だけを 1 件ずつ裁き役に回す。係の名前は伏せ、並びは件ごとに無作為。"""
 
     def one(real: str) -> tuple[str, dict[str, str]]:
@@ -334,15 +368,24 @@ def adjudicate(caller: Counted, ids: list[str], text_of: Callable[[str, str], st
 def agreement_stats(pairs: list[tuple[Label, Label]]) -> dict[str, Any]:
     """係どうしの一致率・Cohen の κ・95% 区間・混同行列 (gateledger の計算を借りる。行 = 係 B・列 = 係 A)。"""
     m = measure("panel", "labelers", pairs, "")
-    return {"n": m.n, "agreement": round(m.agreement, 4), "kappa": None if m.kappa is None else round(m.kappa, 4),
-            "kappa_ci": None if m.kappa_ci is None else [round(x, 4) for x in m.kappa_ci],
-            "confusion_rows_B_cols_A": m.confusion}
+    return {
+        "n": m.n,
+        "agreement": round(m.agreement, 4),
+        "kappa": None if m.kappa is None else round(m.kappa, 4),
+        "kappa_ci": None if m.kappa_ci is None else [round(x, 4) for x in m.kappa_ci],
+        "confusion_rows_B_cols_A": m.confusion,
+    }
 
 
 # ---- 入口 ----
 
+
 def run_claims(caller: Counted, workers: int) -> None:
-    items = [json.loads(line) for line in (REVIEW / "judge_items.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()]
+    items = [
+        json.loads(line)
+        for line in (REVIEW / "judge_items.jsonl").read_text(encoding="utf-8").splitlines()
+        if line.strip()
+    ]
     by_fp = {i["judged_fp"]: i for i in items}
     ids = list(by_fp)
     [rubric] = {i["rubric"] for i in items}
@@ -364,21 +407,41 @@ def run_claims(caller: Counted, workers: int) -> None:
             final = adj[fp]["answer"] if fp in adj else a[fp]["answer"]
             label = "pass" if final == "yes" else "fail"
             judge = by_fp[fp]["verdict"]
-            f.write(json.dumps({"judged_fp": fp, "label": label, "source": "model_panel", "labeler": LABELER,
-                                "judge": judge, "agree": label == judge, "adjudicated": fp in adj,
-                                "a": {"model": MODEL_A, **a[fp]}, "b": {"model": MODEL_B, **b[fp]},
-                                "adjudicator": {"model": MODEL_ADJ, **adj[fp]} if fp in adj else None,
-                                "question_id": by_fp[fp].get("question_id"), "at": at}, ensure_ascii=False) + "\n")
+            f.write(
+                json.dumps(
+                    {
+                        "judged_fp": fp,
+                        "label": label,
+                        "source": "model_panel",
+                        "labeler": LABELER,
+                        "judge": judge,
+                        "agree": label == judge,
+                        "adjudicated": fp in adj,
+                        "a": {"model": MODEL_A, **a[fp]},
+                        "b": {"model": MODEL_B, **b[fp]},
+                        "adjudicator": {"model": MODEL_ADJ, **adj[fp]} if fp in adj else None,
+                        "question_id": by_fp[fp].get("question_id"),
+                        "at": at,
+                    },
+                    ensure_ascii=False,
+                )
+                + "\n"
+            )
     to_label: dict[str, Label] = {"yes": "pass", "no": "fail"}
     summary = {
         "what": "採点役の校正のラベル 150 件を、人の代わりに別の 2 つのモデルの合議で付けた (silver)。人のラベルではない",
-        "labeler": LABELER, "rubric": rubric, "labels_file": str(out.relative_to(ROOT)), "n": len(ids),
-        "labelers": {"A": MODEL_A, "B": MODEL_B, "adjudicator": MODEL_ADJ}, "fallback": FALLBACK_NOTE,
+        "labeler": LABELER,
+        "rubric": rubric,
+        "labels_file": str(out.relative_to(ROOT)),
+        "n": len(ids),
+        "labelers": {"A": MODEL_A, "B": MODEL_B, "adjudicator": MODEL_ADJ},
+        "fallback": FALLBACK_NOTE,
         "labeler_agreement": agreement_stats([(to_label[a[fp]["answer"]], to_label[b[fp]["answer"]]) for fp in ids]),
         "adjudicated": len(split),
         "adjudicated_sided_with": dict(Counter("A" if adj[fp]["answer"] == a[fp]["answer"] else "B" for fp in split)),
-        "panel_label": dict(Counter("pass" if (adj[fp]["answer"] if fp in adj else a[fp]["answer"]) == "yes" else "fail"
-                                    for fp in ids)),
+        "panel_label": dict(
+            Counter("pass" if (adj[fp]["answer"] if fp in adj else a[fp]["answer"]) == "yes" else "fail" for fp in ids)
+        ),
         "judge_verdict": dict(Counter(by_fp[fp]["verdict"] for fp in ids)),
     }
     path = ROOT / "eval" / "judge_labels150_panel.json"
@@ -408,25 +471,38 @@ def run_evalset(caller: Counted, workers: int) -> None:
         if r["id"] in test:
             q = r["id"]
             r["review_status"] = "panel_checked"
-            r["panel_check"] = {"labeler": LABELER, "final": final[q], "adjudicated": q in adj,
-                                "a": {"model": MODEL_A, **a[q]}, "b": {"model": MODEL_B, **b[q]},
-                                "adjudicator": {"model": MODEL_ADJ, **adj[q]} if q in adj else None}
+            r["panel_check"] = {
+                "labeler": LABELER,
+                "final": final[q],
+                "adjudicated": q in adj,
+                "a": {"model": MODEL_A, **a[q]},
+                "b": {"model": MODEL_B, **b[q]},
+                "adjudicator": {"model": MODEL_ADJ, **adj[q]} if q in adj else None,
+            }
     QUESTIONS.write_text("".join(json.dumps(r, ensure_ascii=False) + "\n" for r in rows), encoding="utf-8")
     ng = [q for q in ids if final[q] == "ng"]
     to_label: dict[str, Label] = {"ok": "pass", "ng": "fail"}
     summary = {
         "what": "テスト用の問いと正解の資料が合っているかを、人の代わりに別の 2 つのモデルの合議で確かめた (silver)。人は見ていない",
-        "labeler": LABELER, "labelers": {"A": MODEL_A, "B": MODEL_B, "adjudicator": MODEL_ADJ}, "fallback": FALLBACK_NOTE,
-        "n": len(ids), "by_type": dict(Counter(test[q]["type"] for q in ids)),
+        "labeler": LABELER,
+        "labelers": {"A": MODEL_A, "B": MODEL_B, "adjudicator": MODEL_ADJ},
+        "fallback": FALLBACK_NOTE,
+        "n": len(ids),
+        "by_type": dict(Counter(test[q]["type"] for q in ids)),
         "labeler_agreement": agreement_stats([(to_label[a[q]["answer"]], to_label[b[q]["answer"]]) for q in ids]),
-        "adjudicated": len(split), "ng": len(ng), "ng_by_type": dict(Counter(test[q]["type"] for q in ng)),
+        "adjudicated": len(split),
+        "ng": len(ng),
+        "ng_by_type": dict(Counter(test[q]["type"] for q in ng)),
         "n_without_ng": len(ids) - len(ng),
-        "ng_list": [{"id": q, "type": test[q]["type"],
-                     "reason": (adj[q] if q in adj else a[q])["reason"]} for q in sorted(ng)],
+        "ng_list": [
+            {"id": q, "type": test[q]["type"], "reason": (adj[q] if q in adj else a[q])["reason"]} for q in sorted(ng)
+        ],
         "note": "合っていないとされた問いも消していない。除いた数字は hozen.evalset.load_questions(drop_panel_ng=True) で出す",
     }
     (ROOT / "eval" / "evalset_panel_check.json").write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n")
-    print(f"テスト用 {len(ids)} 問 · 合っていない {len(ng)} 問 · 裁き {len(split)} 問 · 係どうし {summary['labeler_agreement']}")
+    print(
+        f"テスト用 {len(ids)} 問 · 合っていない {len(ng)} 問 · 裁き {len(split)} 問 · 係どうし {summary['labeler_agreement']}"
+    )
 
 
 def main() -> None:

@@ -6,16 +6,39 @@
       試験や処置の文が、次の手順の印 (Step N / 番号) を含む塊に混ざっていれば「混ざった」。
 使い方: .venv/bin/python -I scripts/06_compare_tables.py
 """
+
 import json, re, pathlib, sys
+
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 norm = lambda s: re.sub(r"[^a-z0-9]+", " ", (s or "").lower()).strip()
-HDR = {"m": re.compile(r"^MALFUNCTION\b", re.I), "t": re.compile(r"^TEST\s+OR\s+INSPECTION", re.I), "a": re.compile(r"^CORRECTIVE\s+ACTION", re.I)}
+HDR = {
+    "m": re.compile(r"^MALFUNCTION\b", re.I),
+    "t": re.compile(r"^TEST\s+OR\s+INSPECTION", re.I),
+    "a": re.compile(r"^CORRECTIVE\s+ACTION", re.I),
+}
+
+
 def load(slug):
-    return {json.loads(l)["page"]: json.loads(l) for l in (ROOT / "data" / "extract" / f"{slug}.jsonl").read_text().splitlines() if l.strip()}
+    return {
+        json.loads(l)["page"]: json.loads(l)
+        for l in (ROOT / "data" / "extract" / f"{slug}.jsonl").read_text().splitlines()
+        if l.strip()
+    }
+
+
 from hozen.tables import anchored  # 字下げ解析の本体は hozen (取り込みと同じ物を測る)
+
+
 def tables_of(rec, method):
-    if method == "anchored": return anchored(rec)
-    return [[[("" if c is None else str(c)) for c in row] for row in t] for t in rec["tables"][method] if t and t[0] != "ERR"]
+    if method == "anchored":
+        return anchored(rec)
+    return [
+        [[("" if c is None else str(c)) for c in row] for row in t]
+        for t in rec["tables"][method]
+        if t and t[0] != "ERR"
+    ]
+
+
 def score(rec, gold, method):
     tabs = tables_of(rec, method)
     got = mixed = 0
@@ -24,46 +47,72 @@ def score(rec, gold, method):
         ok = False
         for t in tabs:
             tpos = [(r, c) for r, row in enumerate(t) for c, cell in enumerate(row) if kt in norm(cell)]
-            for (rt, ct) in tpos:
+            for rt, ct in tpos:
                 apos = [(r, c) for r, row in enumerate(t) for c, cell in enumerate(row) if r >= rt and ka in norm(cell)]
+
                 # 処置の行までの間に、同じ列で次の手順 (Step N) の試験が始まっていないこと (別の手順の処置を拾わない)
                 def between_clean(ra):
                     return not any(len(t[r]) > ct and norm(t[r][ct]).startswith("step ") for r in range(rt + 1, ra + 1))
-                if any(c > ct and between_clean(r) for r, c in apos): ok = True
+
+                if any(c > ct and between_clean(r) for r, c in apos):
+                    ok = True
                 # 混ざり: 試験の文のセルに次の手順の印、または処置の文のセルに試験の文が入る
                 cell_t = norm(t[rt][ct])
-                if cell_t.count("step ") >= 2: mixed += 1
-            if ok: break
+                if cell_t.count("step ") >= 2:
+                    mixed += 1
+            if ok:
+                break
         got += ok
     return got, mixed
+
+
 def main():
     gold = json.load(open(ROOT / "eval" / "gold_stepped.json"))["pages"]
     methods = ["pymupdf_lines", "pymupdf_text", "plumber_lines", "plumber_text", "anchored"]
     cache, res = {}, {m: {} for m in methods}
     for key, g in gold.items():
-        slug, p = key.split(":"); cache.setdefault(slug, load(slug)); rec = cache[slug][int(p)]
+        slug, p = key.split(":")
+        cache.setdefault(slug, load(slug))
+        rec = cache[slug][int(p)]
         for m in methods:
             res[m][key] = score(rec, g, m) + (len(g),)
     out = {}
     for m in methods:
-        tot_g = sum(v[2] for v in res[m].values()); tot = sum(v[0] for v in res[m].values()); mx = sum(v[1] for v in res[m].values())
-        out[m] = dict(recovered=tot, gold=tot_g, rate=round(tot / tot_g, 3), mixed_cells=mx, per_page={k: f"{v[0]}/{v[2]}" for k, v in res[m].items()})
+        tot_g = sum(v[2] for v in res[m].values())
+        tot = sum(v[0] for v in res[m].values())
+        mx = sum(v[1] for v in res[m].values())
+        out[m] = dict(
+            recovered=tot,
+            gold=tot_g,
+            rate=round(tot / tot_g, 3),
+            mixed_cells=mx,
+            per_page={k: f"{v[0]}/{v[2]}" for k, v in res[m].items()},
+        )
     (ROOT / "eval" / "result_stepped.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    for m, v in out.items(): print(m, f"{v['recovered']}/{v['gold']}", v["rate"], "混ざり", v["mixed_cells"], v["per_page"])
+    for m, v in out.items():
+        print(m, f"{v['recovered']}/{v['gold']}", v["rate"], "混ざり", v["mixed_cells"], v["per_page"])
+
 
 def generalization():
     """正解を作らなかった頁も含め、故障探求の表の全頁で、Step の印の数と anchored が取った (試験 + 処置あり) の行数を比べる。"""
     import importlib.util
-    spec = importlib.util.spec_from_file_location("chk", ROOT / "scripts" / "04_check_cover.py"); chk = importlib.util.module_from_spec(spec); spec.loader.exec_module(chk)
+
+    spec = importlib.util.spec_from_file_location("chk", ROOT / "scripts" / "04_check_cover.py")
+    chk = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(chk)
     res = {}
     for slug in ("gov_lps36903", "gov_lps36952"):
-        recs = load(slug); steps = got = pages = 0
+        recs = load(slug)
+        steps = got = pages = 0
         for p, rec in recs.items():
-            if rec["ts_kind"] != "table": continue
+            if rec["ts_kind"] != "table":
+                continue
             pages += 1
-            n = len(re.findall(r"(?m)^Step\s+\d+", rec["text"])); tabs = anchored(rec)
+            n = len(re.findall(r"(?m)^Step\s+\d+", rec["text"]))
+            tabs = anchored(rec)
             rows = [r for t in tabs for r in t if r[1].lower().startswith("step") and r[2].strip()]
-            steps += n; got += len(rows)
+            steps += n
+            got += len(rows)
         res[slug] = dict(ts_table_pages=pages, step_markers=steps, rows_with_test_and_action=got)
     (ROOT / "eval" / "result_generalization.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
     print(res)
@@ -74,46 +123,72 @@ def header_cols(rec):
     処置 (Solution) の折り返しの行は、直前の原因の行に付ける。Symptom は空なら直前の値を引き継ぐ。"""
     L = rec["lines"]
     h = {k: next((l for l in L if l["t"].strip().lower() == k), None) for k in ("symptom", "problem", "solution")}
-    if not all(h.values()): return []
+    if not all(h.values()):
+        return []
     x1, x2 = h["problem"]["x0"] - 6, h["solution"]["x0"] - 6
     y0 = h["solution"]["y"] + 8
     rows, sym, last_p = [], "", None
-    for l in sorted((l for l in L if l["y"] > y0 and l["y"] < 700 and not l["t"].startswith(("Continued", "TX,"))), key=lambda l: (l["y"], l["x0"])):
+    for l in sorted(
+        (l for l in L if l["y"] > y0 and l["y"] < 700 and not l["t"].startswith(("Continued", "TX,"))),
+        key=lambda l: (l["y"], l["x0"]),
+    ):
         col = 0 if l["x0"] < x1 else (1 if l["x0"] < x2 else 2)
-        if col == 0: sym = l["t"]; continue
+        if col == 0:
+            sym = l["t"]
+            continue
         if col == 1:
-            if rows and last_p is not None and l["y"] - last_p < 18: rows[-1][1] += " " + l["t"]   # 原因の文の折り返し (行間 12pt 前後)
-            else: rows.append([sym, l["t"], ""])
+            if rows and last_p is not None and l["y"] - last_p < 18:
+                rows[-1][1] += " " + l["t"]  # 原因の文の折り返し (行間 12pt 前後)
+            else:
+                rows.append([sym, l["t"], ""])
             last_p = l["y"]
-        elif rows: rows[-1][2] = (rows[-1][2] + " " + l["t"]).strip()
+        elif rows:
+            rows[-1][2] = (rows[-1][2] + " " + l["t"]).strip()
     return [rows]
+
 
 def score_rowwise(rec, gold, method):
     tabs = header_cols(rec) if method == "header_cols" else tables_of(rec, method)
     used, got = set(), 0
     for g_test, g_act in gold:
-        kt, ka = norm(g_test), norm(g_act); hit = False
+        kt, ka = norm(g_test), norm(g_act)
+        hit = False
         for ti, t in enumerate(tabs):
             for ri, row in enumerate(t):
-                if (ti, ri) in used: continue
+                if (ti, ri) in used:
+                    continue
                 cells = [norm(c) for c in row]
                 ct = [i for i, c in enumerate(cells) if c.startswith(kt) or c == kt]
                 ca = [i for i, c in enumerate(cells) if ka in c]
-                if any(a > b for b in ct for a in ca): used.add((ti, ri)); hit = True; break
-            if hit: break
+                if any(a > b for b in ct for a in ca):
+                    used.add((ti, ri))
+                    hit = True
+                    break
+            if hit:
+                break
         got += hit
     return got
+
 
 def symptom_table():
     gold = json.load(open(ROOT / "eval" / "gold_symptom_table.json"))["pages"]
     out = {}
     for key, g in gold.items():
-        slug, p = key.split(":"); rec = load(slug)[int(p)]
+        slug, p = key.split(":")
+        rec = load(slug)[int(p)]
         for m in ["pymupdf_lines", "pymupdf_text", "plumber_lines", "plumber_text", "header_cols"]:
             tabs = header_cols(rec) if m == "header_cols" else tables_of(rec, m)
-            out[m] = dict(recovered=score_rowwise(rec, g, m), gold=len(g), tables=[(len(t), max((len(r) for r in t), default=0)) for t in tabs])
+            out[m] = dict(
+                recovered=score_rowwise(rec, g, m),
+                gold=len(g),
+                tables=[(len(t), max((len(r) for r in t), default=0)) for t in tabs],
+            )
     (ROOT / "eval" / "result_symptom_table.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
-    for m, v in out.items(): print("symptom_table", m, f"{v['recovered']}/{v['gold']}", v["tables"])
+    for m, v in out.items():
+        print("symptom_table", m, f"{v['recovered']}/{v['gold']}", v["tables"])
+
 
 if __name__ == "__main__":
-    main(); generalization(); symptom_table()
+    main()
+    generalization()
+    symptom_table()

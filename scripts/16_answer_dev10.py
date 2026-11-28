@@ -23,8 +23,11 @@ from hozen.search import Index
 def summarize(q: dict[str, Any], out: dict[str, Any], run_id: str) -> dict[str, Any]:
     recs = [json.loads(line) for line in (DATA / "runs" / f"{run_id}.jsonl").read_text().splitlines()]
     calls = [r for r in recs if r["type"] == "call"]
-    gates = [{k: r[k] for k in ("gate", "attempt", "verdict")} | {"findings": len(r["findings"])}
-             for r in recs if r["type"] == "gate"]
+    gates = [
+        {k: r[k] for k in ("gate", "attempt", "verdict")} | {"findings": len(r["findings"])}
+        for r in recs
+        if r["type"] == "gate"
+    ]
     cited = [(e["source_id"].split(":")[0], e["page"]) for c in out["causes"] for e in c["evidence"]]
     groups_hit = [any((g["slug"], g["page"]) in cited for g in group) for group in q["gold"]]
     stage_cost: dict[str, float] = {}
@@ -32,17 +35,35 @@ def summarize(q: dict[str, Any], out: dict[str, Any], run_id: str) -> dict[str, 
         stage_cost[c["stage"]] = stage_cost.get(c["stage"], 0.0) + c["cost_usd"]
     ts = [datetime.fromisoformat(r["ts"]) for r in recs if r["type"] in ("run_start", "run_end")]
     return {
-        "id": q["id"], "type": q["type"], "lang": q["lang"], "style": q["style"], "question": q["question"],
-        "gold": q["gold"], "run_id": run_id, "status": out["status"], "equipment": out["equipment"],
-        "causes": [{"rank": c["rank"], "cause": c["cause"], "pages": [f"{e['tm']} p{e['page']}" for e in c["evidence"]],
-                    "warnings": len(c["warnings"])} for c in out["causes"]],
-        "dropped": [d["cause"] for d in out["dropped"]], "missing_info": out["missing_info"],
-        "gold_groups_hit": groups_hit, "gates": gates,
+        "id": q["id"],
+        "type": q["type"],
+        "lang": q["lang"],
+        "style": q["style"],
+        "question": q["question"],
+        "gold": q["gold"],
+        "run_id": run_id,
+        "status": out["status"],
+        "equipment": out["equipment"],
+        "causes": [
+            {
+                "rank": c["rank"],
+                "cause": c["cause"],
+                "pages": [f"{e['tm']} p{e['page']}" for e in c["evidence"]],
+                "warnings": len(c["warnings"]),
+            }
+            for c in out["causes"]
+        ],
+        "dropped": [d["cause"] for d in out["dropped"]],
+        "missing_info": out["missing_info"],
+        "gold_groups_hit": groups_hit,
+        "gates": gates,
         "llm_calls": sum(1 for c in calls if c["model_served"].startswith("claude")),
         "tool_calls": sum(1 for t in out["trace"] if "tool" in t),
-        "cost_usd": sum(c["cost_usd"] for c in calls), "stage_cost": stage_cost,
+        "cost_usd": sum(c["cost_usd"] for c in calls),
+        "stage_cost": stage_cost,
         "embed_usd": sum(c["cost_usd"] for c in calls if not c["model_served"].startswith("claude")),
-        "llm_seconds": sum(c["latency_ms"] for c in calls) / 1000, "wall_seconds": (ts[-1] - ts[0]).total_seconds(),
+        "llm_seconds": sum(c["latency_ms"] for c in calls) / 1000,
+        "wall_seconds": (ts[-1] - ts[0]).total_seconds(),
     }
 
 
@@ -60,8 +81,15 @@ def main() -> None:
         res = pipe.run(dev[qid]["question"])
         row = summarize(dev[qid], res.output, res.run_id)
         rows.append(row)
-        print(qid, row["status"], f"${row['cost_usd']:.4f}", f"{row['wall_seconds']:.0f}s", row["gold_groups_hit"],
-              row["llm_calls"], flush=True)
+        print(
+            qid,
+            row["status"],
+            f"${row['cost_usd']:.4f}",
+            f"{row['wall_seconds']:.0f}s",
+            row["gold_groups_hit"],
+            row["llm_calls"],
+            flush=True,
+        )
         out = {"form": args.form, "n": len(rows), "claude_calls": provider.used, "embedder": EMBEDDER, "runs": rows}
         (ROOT / "eval" / f"answer_dev10_{args.form}.json").write_text(json.dumps(out, ensure_ascii=False, indent=1))
 

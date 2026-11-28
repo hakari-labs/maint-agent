@@ -71,8 +71,9 @@ def quote_findings(answer: dict[str, Any], chunks: Iterable[Chunk]) -> list[dict
         for ev in evidence:
             reason = _evidence_problem(ev, by_id)
             if reason:
-                findings.append({"cause": name, "source_id": ev.get("source_id"), "quote": ev.get("quote"),
-                                 "reason": reason})
+                findings.append(
+                    {"cause": name, "source_id": ev.get("source_id"), "quote": ev.get("quote"), "reason": reason}
+                )
     return findings
 
 
@@ -147,7 +148,7 @@ def _warning_at(lines: list[str], i: int) -> tuple[bool, str | None]:
         wrapped_ref = i > 0 and bool(_REF_END.search(lines[i - 1].strip()))  # "refer to paragraph" + 改行 + "3.12.4."
         return bool(_PARA_HEAD.match(head)) and not wrapped_ref, None
     body: list[str] = []
-    for nxt in lines[i + 1:]:
+    for nxt in lines[i + 1 :]:
         if _BLOCK_END.match(nxt.strip()) or len(body) >= _WARN_WORDS:
             break
         body += nxt.split()

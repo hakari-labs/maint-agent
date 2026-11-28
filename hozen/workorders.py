@@ -43,7 +43,7 @@ def _work_order(row: dict[str, Any]) -> WorkOrder:
     for e in row["entities"]:
         top = e["type"].split("/")[0]
         if top in spans:
-            spans[top].append(" ".join(tokens[e["start"]:e["end"]]).lower())
+            spans[top].append(" ".join(tokens[e["start"] : e["end"]]).lower())
     text = row["text"].removeprefix("<id> ")
     return WorkOrder(text, tuple(spans["PhysicalObject"]), tuple(spans["State"]), tuple(spans["Activity"]))
 
@@ -58,9 +58,14 @@ def search(query: str, k: int = 8) -> list[str]:
 def count_similar(part: str, symptom: str = "") -> dict[str, Any]:
     """部品の注釈に part を含み、(symptom があれば) 状態の注釈に symptom を含む作業記録の件数と、多い処置 3 つ。"""
     part, symptom = part.lower().strip(), symptom.lower().strip()
-    hits = [w for w in load() if any(part in o for o in w.objects)
-            and (not symptom or any(symptom in s for s in w.states))]
+    hits = [
+        w for w in load() if any(part in o for o in w.objects) and (not symptom or any(symptom in s for s in w.states))
+    ]
     actions = Counter(a for w in hits for a in set(w.activities))
-    return {"part": part, "symptom": symptom, "work_orders": len(hits),
-            "most_common_actions": [{"action": a, "count": n} for a, n in actions.most_common(3)],
-            "examples": [w.text for w in hits[:3]]}
+    return {
+        "part": part,
+        "symptom": symptom,
+        "work_orders": len(hits),
+        "most_common_actions": [{"action": a, "count": n} for a, n in actions.most_common(3)],
+        "examples": [w.text for w in hits[:3]],
+    }

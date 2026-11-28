@@ -6,8 +6,12 @@ from gateledger.records import CallRecord, GateRecord
 
 from hozen import flow
 
-PAGE = {"slug": "tm", "page": 3, "text": "ENGINE FAILS\nCheck fuel.\nYes\nNo\nAdd fuel.\nNotify maintenance.",
-        "lines_text": ""}
+PAGE = {
+    "slug": "tm",
+    "page": 3,
+    "text": "ENGINE FAILS\nCheck fuel.\nYes\nNo\nAdd fuel.\nNotify maintenance.",
+    "lines_text": "",
+}
 
 
 def reply(branches, title="ENGINE FAILS"):
@@ -37,8 +41,10 @@ def test_頁に無いノードは1回だけ直させ直れば全部残す(tmp_pa
 
 
 def test_直しても残る枝は捨てて記録する(tmp_path):
-    branches = [{"from": "Check fuel.", "answer": "Yes", "to": "Notify maintenance."},
-                {"from": "Check fuel.", "answer": "No", "to": "Replace injector."}]
+    branches = [
+        {"from": "Check fuel.", "answer": "Yes", "to": "Notify maintenance."},
+        {"from": "Check fuel.", "answer": "No", "to": "Replace injector."},
+    ]
     res, records, _ = run(tmp_path, reply(branches), reply(branches))
     assert res["kept"] == branches[:1]
     assert res["dropped"][0]["to"] == "Replace injector."

@@ -12,6 +12,7 @@ LLM の呼び出しは全部 gateledger の記録 (data/runs/) に残る。応�
 (2026-11-27 に claude を外して確かめた)。questions.jsonl の 1 問を直す時は、この 10 を回さず、その行だけを直す。
 使い方: CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/10_build_evalset.py
 """
+
 import json
 import re
 import runpy
@@ -40,8 +41,10 @@ from hozen.ingest import read_jsonl
 from hozen.llm import ClaudeCLIProvider
 
 provider = ClaudeCLIProvider(raw_dir=DATA / "evalset_raw")
-_STOP_WORDS = ("a an the of to and or is are was be it on in at for with by from this that what which how do does did can could "
-               "should i my we our you your if when why there any some not no but as so up out its into")
+_STOP_WORDS = (
+    "a an the of to and or is are was be it on in at for with by from this that what which how do does did can could "
+    "should i my we our you your if when why there any some not no but as so up out its into"
+)
 STOP = set(_STOP_WORDS.split())
 
 
@@ -52,10 +55,20 @@ def fill(picked, reserve, process, strata_key, qtype, rounds=4):
         if not todo:
             break
         done = process(todo, f"{qtype}_r{r}")
-        bad = [u for u in done if (u["no_answer_check"]["answer_found"] if qtype == "C" else u["check"]["verdict"] == "drop")]
+        bad = [
+            u
+            for u in done
+            if (u["no_answer_check"]["answer_found"] if qtype == "C" else u["check"]["verdict"] == "drop")
+        ]
         kept += [u for u in done if u not in bad]
-        dropped += [{"id": u["id"], "split": u["split"], "reason": (u["no_answer_check"] if qtype == "C" else u["check"])["reason"][:200]}
-                    for u in bad]
+        dropped += [
+            {
+                "id": u["id"],
+                "split": u["split"],
+                "reason": (u["no_answer_check"] if qtype == "C" else u["check"])["reason"][:200],
+            }
+            for u in bad
+        ]
         todo = []
         for u in bad:
             # 同じ層の控えが尽きたら、ほかの層の控えで補う (問いの数を設計書のとおりにそろえる)
@@ -83,7 +96,10 @@ def leak(u, unit):
     gold_text = " ".join(page_text(g["slug"], g["page"]) for grp in u["gold"] for g in grp).lower()
     vocab = set(re.findall(r"[a-z0-9]+", gold_text))
     longest = max((n for n in range(1, 30) if ngrams(u["en_gloss"], n) & ngrams(gold_text, n)), default=0)
-    out = {"content_overlap": round(sum(w in vocab for w in words) / max(1, len(words)), 3), "longest_common_run": longest}
+    out = {
+        "content_overlap": round(sum(w in vocab for w in words) / max(1, len(words)), 3),
+        "longest_common_run": longest,
+    }
     if u["type"] == "A":
         out["answer_4grams"] = len(answer_leaks(u["en_gloss"], unit))
     return out
@@ -95,16 +111,21 @@ for qtype, units, key in (("A", a_units(), "book"), ("B", b_units(), "book"), ("
     picked, reserve = stratified_pick(pool, key, *QUOTA[qtype])
     build["pools"][qtype] = {"units": len(pool), "by_stratum": Counter(u[key] for u in pool)}
     if qtype == "C":
+
         def process(todo, tag):
             for u in todo:
                 u.update(question=u["variants"][u["style"]], en_gloss=u["variants"]["doc_en"])
             return verify_c(todo, provider, tag)
     else:
+
         def process(todo, tag):
             return draft_and_check(todo, provider, tag)
+
     kept, dropped = fill(picked, reserve, process, key, qtype)
     build["dropped"][qtype] = dropped
-    build["unfilled"][qtype] = {s: QUOTA[qtype][i] - sum(u["split"] == s for u in kept) for i, s in enumerate(("dev", "test"))}
+    build["unfilled"][qtype] = {
+        s: QUOTA[qtype][i] - sum(u["split"] == s for u in kept) for i, s in enumerate(("dev", "test"))
+    }
     for u in kept:
         u["gold"] = gold_of(u)
         rec = public_record(u)

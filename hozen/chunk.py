@@ -10,7 +10,7 @@ import re
 from collections import Counter
 
 MAX_WORDS = 300  # 塊の目安。手順の歩が続く時だけ 2 倍まで延ばす
-MIN_WORDS = 80   # これより短い段落は次の段落とまとめる
+MIN_WORDS = 80  # これより短い段落は次の段落とまとめる
 CHAPTER = re.compile(r"^(CHAPTER|Chapter|APPENDIX|Appendix)\s+[0-9A-Z]{1,3}\b")
 SECTION = re.compile(r"^(Section|SECTION)\s+[IVX]+\b")
 PARA = re.compile(r"^(\d{1,2}-\d{1,3}\.|\d{1,2}(\.\d{1,3}){1,3}\.?)\s+[A-Z(]")  # 3-2. General / 4.8.25 I/O MODULE
@@ -32,7 +32,7 @@ def page_blocks(page) -> list[str]:
         left = [t for b, t in lines if b[2] < mid + 15]  # 左の段は中央を少し越えて書かれる冊がある
         right = [t for b, t in lines if b[0] > mid - 15]
         prose = all(len(side) >= 2 and sum(map(len, side)) / len(side) >= 30 for side in (left, right))
-        for group in ([left, right] if prose and len(left) + len(right) == len(lines) else [[t for _, t in lines]]):
+        for group in [left, right] if prose and len(left) + len(right) == len(lines) else [[t for _, t in lines]]:
             t = re.sub(r"[ \t]+", " ", "\n".join(group))
             t = re.sub(r" *\n *", "\n", t).strip()
             if t:
@@ -56,9 +56,18 @@ def chunks(slug: str, pages: list[dict], skip: set[int]) -> list[dict]:
     def flush() -> None:
         nonlocal cur
         if cur is not None and cur["words"] >= 8:  # 頁の頭の残り (版の番号だけの塊など) は捨てる
-            out.append(dict(id=f"{slug}:{cur['page_start']}:{len(out)}", slug=slug, kind="text", section=cur["section"],
-                            page_start=cur["page_start"], page_end=cur["page_end"], text="\n".join(cur["blocks"]),
-                            warning=cur["warning"]))
+            out.append(
+                dict(
+                    id=f"{slug}:{cur['page_start']}:{len(out)}",
+                    slug=slug,
+                    kind="text",
+                    section=cur["section"],
+                    page_start=cur["page_start"],
+                    page_end=cur["page_end"],
+                    text="\n".join(cur["blocks"]),
+                    warning=cur["warning"],
+                )
+            )
             cur = None
 
     for p in pages:

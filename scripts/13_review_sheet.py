@@ -5,6 +5,7 @@
 出力は data/review/review_sheet.html (data/ は git に入れない。PDF へのリンクは ../pdf/ を指す)。
 使い方: .venv/bin/python -I scripts/13_review_sheet.py
 """
+
 import json
 
 from hozen import DATA
@@ -38,26 +39,72 @@ items = []
 for q in sorted(load_questions(), key=lambda r: (r["split"] != "test", r["type"], r["id"])):
     u = units.get(q["id"], {})
     if q["type"] == "A":
-        ex = [{"label": "故障探求の項", "pages": [g["page"] for g in q["gold"][0]], "text": clip(u["symptom"] + " — " + " / ".join(u["evidence"]))}]
+        ex = [
+            {
+                "label": "故障探求の項",
+                "pages": [g["page"] for g in q["gold"][0]],
+                "text": clip(u["symptom"] + " — " + " / ".join(u["evidence"])),
+            }
+        ]
         ask = "問いは、この項 (症状と原因) で答えられるか。問いに答えが書かれていないか。"
     elif q["type"] == "B":
-        ex = [{"label": "故障探求の項", "pages": [g["page"] for g in q["gold"][0]], "text": clip(u["symptom"] + " — " + u["step"], 30)},
-              {"label": f"手順 (節 {u['ref']})", "pages": [g["page"] for g in q["gold"][1]], "text": clip(u["proc_excerpt"], 30)}]
+        ex = [
+            {
+                "label": "故障探求の項",
+                "pages": [g["page"] for g in q["gold"][0]],
+                "text": clip(u["symptom"] + " — " + u["step"], 30),
+            },
+            {
+                "label": f"手順 (節 {u['ref']})",
+                "pages": [g["page"] for g in q["gold"][1]],
+                "text": clip(u["proc_excerpt"], 30),
+            },
+        ]
         ask = "問いは、この項と手順の両方で答えられるか。手順の頁は正しい節か。"
     elif q["type"] == "D":
         g = q["gold_agg"]
         counts = " / ".join(f"{a} {n}" for a, n in g["counts"].items())
-        samples = " | ".join(maintie[i]["text"] for i in g["record_ids"][:: max(1, len(g["record_ids"]) // 6)][:6]) if maintie else "(MaintIE の写しが無い)"
-        ex = [{"label": f"集計 ({g['cell']['kind']}: {g['cell']['value']} · {g['n_records']} 件)", "pages": [], "text": counts + " → 最多: " + " と ".join(g["top"])},
-              {"label": "元の作業記録 (抜き)", "pages": [], "text": samples}]
+        samples = (
+            " | ".join(maintie[i]["text"] for i in g["record_ids"][:: max(1, len(g["record_ids"]) // 6)][:6])
+            if maintie
+            else "(MaintIE の写しが無い)"
+        )
+        ex = [
+            {
+                "label": f"集計 ({g['cell']['kind']}: {g['cell']['value']} · {g['n_records']} 件)",
+                "pages": [],
+                "text": counts + " → 最多: " + " と ".join(g["top"]),
+            },
+            {"label": "元の作業記録 (抜き)", "pages": [], "text": samples},
+        ]
         ask = "問いの範囲 (部位・状態) は、この集計の範囲と合うか。問いに処置の名前が入っていないか。"
     else:
         chk = q["no_answer_check"]
-        ex = [{"label": "索引で引いた上位 (答えは無いと判定)", "pages": [], "text": clip(" / ".join(chunk_label(c) for c in chk["hit_ids"][:4]))}]
+        ex = [
+            {
+                "label": "索引で引いた上位 (答えは無いと判定)",
+                "pages": [],
+                "text": clip(" / ".join(chunk_label(c) for c in chk["hit_ids"][:4])),
+            }
+        ]
         ask = "この問いの答えは、どのマニュアルにも無いと言えるか。"
-    items.append({"id": q["id"], "type": q["type"], "subtype": q.get("subtype"), "split": q["split"], "style": q["style"],
-                  "question": q["question"], "en": q["en_gloss"] if q["lang"] == "ja" else "", "tm": q["tm"] or "", "slug": q["slug"] or "",
-                  "excerpts": ex, "ask": ask, "note": q.get("answer_note", ""), "check": q["check"]["verdict"]})
+    items.append(
+        {
+            "id": q["id"],
+            "type": q["type"],
+            "subtype": q.get("subtype"),
+            "split": q["split"],
+            "style": q["style"],
+            "question": q["question"],
+            "en": q["en_gloss"] if q["lang"] == "ja" else "",
+            "tm": q["tm"] or "",
+            "slug": q["slug"] or "",
+            "excerpts": ex,
+            "ask": ask,
+            "note": q.get("answer_note", ""),
+            "check": q["check"]["verdict"],
+        }
+    )
 
 TEMPLATE = r"""<!doctype html>
 <html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">

@@ -21,11 +21,18 @@ NUM = re.compile(r"^(\d+)\.(\s|$)")
 MAL_NUM = re.compile(r"^\d+\.\s+[A-Z]{2}")  # 段付きの表の故障の行 ("2. LOW PRESSURE ...")
 SUB = re.compile(r"^([a-z]\.|\(\d+\))\s")  # 処置の中の小さな歩 (a. / (1))
 SECTION = re.compile(r"^(\d+-\d+\.(\s+[A-Z][a-z]|$)|Section\s+[IVX]+\.)")  # 本文の節の見出し ("3-7. General")
-ENUM = re.compile(r"^(Step\s*[,.'’]?\s*\d+\.?|\d+\.|[a-z]\.|\(\d+\))\s*")  # 照合の前に外す番号の印 (配置の印で、中身ではない)
+ENUM = re.compile(
+    r"^(Step\s*[,.'’]?\s*\d+\.?|\d+\.|[a-z]\.|\(\d+\))\s*"
+)  # 照合の前に外す番号の印 (配置の印で、中身ではない)
 FOOTER = re.compile(r"^(\d+-\d+(\s|$)|Change\b|TM\b|TO\b|NAVFAC)")
 # 列の見出しは大文字の行そのもの (本文の "corrective actions..." を見出しと取り違えない)
-HDR = {"M": re.compile(r"^MALFUNCTION$"), "T": re.compile(r"^TEST\s+OR\s+INSPECTION$"), "A": re.compile(r"^CORRECTIVE\s+ACTION$"),
-       "C": re.compile(r"^Cause$"), "R": re.compile(r"^Remedy$")}
+HDR = {
+    "M": re.compile(r"^MALFUNCTION$"),
+    "T": re.compile(r"^TEST\s+OR\s+INSPECTION$"),
+    "A": re.compile(r"^CORRECTIVE\s+ACTION$"),
+    "C": re.compile(r"^Cause$"),
+    "R": re.compile(r"^Remedy$"),
+}
 ROW_GAP = 15  # これより広い縦の間隔は、同じセルの折り返しではない (行の高さは 11〜12pt)
 
 
@@ -43,7 +50,14 @@ def page_lines(page) -> list[dict]:
             if w is not None and w[0] - run[-1][2] < 15:
                 run.append(w)
                 continue
-            out.append(dict(y=round(run[0][1], 1), x0=round(run[0][0], 1), x1=round(run[-1][2], 1), t=" ".join(x[4] for x in run)))
+            out.append(
+                dict(
+                    y=round(run[0][1], 1),
+                    x0=round(run[0][0], 1),
+                    x1=round(run[-1][2], 1),
+                    t=" ".join(x[4] for x in run),
+                )
+            )
             run = [w]
     return sorted(out, key=lambda r: (r["y"], r["x0"]))
 
@@ -97,7 +111,11 @@ def stepped(lines: list[dict]) -> list[dict]:
     merged: list[dict] = []
     for l in sorted(body, key=lambda l: (l["y"], l["x0"])):
         # 故障の行と同じ高さに Step の行が並ぶ冊がある (TM 55-1905-217-12)。それは結合しない
-        if merged and abs(l["y"] - merged[-1]["y"]) < 3.5 and not (STEP.match(l["t"]) and MAL_NUM.match(merged[-1]["t"])):
+        if (
+            merged
+            and abs(l["y"] - merged[-1]["y"]) < 3.5
+            and not (STEP.match(l["t"]) and MAL_NUM.match(merged[-1]["t"]))
+        ):
             m = merged[-1]
             if l["x0"] > m["x0"]:
                 m["t"] += " " + l["t"]
@@ -117,8 +135,13 @@ def stepped(lines: list[dict]) -> list[dict]:
         if WARN.match(t):
             units.append(dict(k="warn", t=t, x=x))
             continue
-        if (prev and prev["k"] == "warn" and (gap < ROW_GAP or WARN.match(prev["t"]))
-                and not STEP.match(t) and not MAL_NUM.match(t)):
+        if (
+            prev
+            and prev["k"] == "warn"
+            and (gap < ROW_GAP or WARN.match(prev["t"]))
+            and not STEP.match(t)
+            and not MAL_NUM.match(t)
+        ):
             prev["t"] += " " + t  # 警告の本文 (見出しの直後の 1 塊と、その折り返し)
             continue
         if t.isupper() and not t[0].isdigit() and len(t.split()) <= 4 and x > left + 100:
@@ -135,7 +158,11 @@ def stepped(lines: list[dict]) -> list[dict]:
             continue
         else:
             kind = "mal"
-        if prev and prev["k"] == kind and (kind == "mal" and gap < ROW_GAP or kind == "act" and (gap < ROW_GAP or SUB.match(t))):
+        if (
+            prev
+            and prev["k"] == kind
+            and (kind == "mal" and gap < ROW_GAP or kind == "act" and (gap < ROW_GAP or SUB.match(t)))
+        ):
             prev["t"] += " " + t
         else:
             units.append(dict(k=kind, t=t, x=x, group=group))
@@ -276,6 +303,7 @@ def _is_symptom(t: str) -> bool:
 
 # ---- 照合: 文字の実在 ----
 
+
 def tokens(text: str) -> list[str]:
     return re.findall(r"[a-z0-9]+", text.lower())
 
@@ -301,7 +329,9 @@ class PageText:
 def _chain(toks: list[str], pos: dict[str, list[int]], max_gap: int) -> bool:
     reach = pos.get(toks[0], [])
     for tok in toks[1:]:
-        reach = [q for q in pos.get(tok, []) if (i := bisect_left(reach, q - max_gap - 1)) < len(reach) and reach[i] < q]
+        reach = [
+            q for q in pos.get(tok, []) if (i := bisect_left(reach, q - max_gap - 1)) < len(reach) and reach[i] < q
+        ]
         if not reach:
             return False
     return bool(reach)

@@ -8,9 +8,16 @@ import pytest
 from hozen.evalset import load_questions
 from hozen.review import panel
 
-ITEM = {"judged_fp": "sha256:x", "verdict": "fail", "findings": [{"part": "why", "reason": "採点役の指摘"}],
-        "shown": {"question": "Q?", "claim": {"cause": "c", "why": "w", "next_check": "n"},
-                  "evidence": [{"tm": "TM 1", "page": 3, "quote": "q", "passage": "p"}]}}
+ITEM = {
+    "judged_fp": "sha256:x",
+    "verdict": "fail",
+    "findings": [{"part": "why", "reason": "採点役の指摘"}],
+    "shown": {
+        "question": "Q?",
+        "claim": {"cause": "c", "why": "w", "next_check": "n"},
+        "evidence": [{"tm": "TM 1", "page": 3, "quote": "q", "passage": "p"}],
+    },
+}
 
 
 class FakeCaller:
@@ -21,7 +28,7 @@ class FakeCaller:
 
     def ask(self, model, prompt):
         self.prompts.append((model, prompt))
-        if "{\"answer\"" in prompt.split("返す形:")[-1] and "係の答え" in prompt:
+        if '{"answer"' in prompt.split("返す形:")[-1] and "係の答え" in prompt:
             return '{"answer": "yes", "reason": "裁き"}'
         ids = re.findall(r"### 件 (c\d+) real=(\S+)", prompt)
         return json.dumps([{"id": c, "answer": self.answer_of(real), "reason": "r"} for c, real in ids])
@@ -44,8 +51,17 @@ def test_応答の件が欠けたり答えが決まりの外なら止める():
 def test_束に分けて頼み件のidを元に戻す():
     ids = [f"fp{i}" for i in range(7)]
     caller = FakeCaller(lambda real: "yes" if real in ("fp1", "fp4") else "no")
-    got = panel.label_all(caller, ids, lambda real, c: f"### 件 {c} real={real}", "{items}", "m", ("yes", "no"),
-                          batch=3, seed=1, workers=2)
+    got = panel.label_all(
+        caller,
+        ids,
+        lambda real, c: f"### 件 {c} real={real}",
+        "{items}",
+        "m",
+        ("yes", "no"),
+        batch=3,
+        seed=1,
+        workers=2,
+    )
     assert len(caller.prompts) == 3  # 7 件を 3 件ずつ
     assert {k for k, v in got.items() if v["answer"] == "yes"} == {"fp1", "fp4"} and sorted(got) == ids
 
@@ -62,9 +78,11 @@ def test_裁き役には係の名前とモデルを伏せて両方の理由を�
 
 
 def test_合議が合っていないとした問いを除いて読める(tmp_path):
-    rows = [{"id": "A1", "split": "test", "panel_check": {"final": "ng"}},
-            {"id": "A2", "split": "test", "panel_check": {"final": "ok"}},
-            {"id": "A3", "split": "dev"}]
+    rows = [
+        {"id": "A1", "split": "test", "panel_check": {"final": "ng"}},
+        {"id": "A2", "split": "test", "panel_check": {"final": "ok"}},
+        {"id": "A3", "split": "dev"},
+    ]
     path = tmp_path / "q.jsonl"
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
     assert [r["id"] for r in load_questions("test", path)] == ["A1", "A2"]

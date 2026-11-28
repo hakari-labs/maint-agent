@@ -14,6 +14,7 @@ MaintIE の人の注釈 (gold_release.json・MIT・1,076 件) から、部位や
 review_status は llm_checked (人は見ていない)。LLM は claude CLI だけ。
 使い方: CUDA_VISIBLE_DEVICES="" .venv/bin/python -I scripts/15_build_evalset_w3.py
 """
+
 import hashlib
 import json
 import os
@@ -48,13 +49,67 @@ B_QUOTA = (11, 21)  # 設計書 §4.5 の B 60 問 (開発用 18・テスト用 
 D_SHARE_DEV = 0.3
 MAINTIE_URL = "https://raw.githubusercontent.com/nlp-tlp/maintie/master/data/gold_release.json"
 MAINTIE = DATA / "maintie" / "gold_release.json"
-STOP = {"a", "an", "the", "of", "to", "and", "or", "is", "are", "was", "be", "it", "on", "in", "at", "for", "with", "by", "from", "this", "that", "what", "which", "how", "do", "does", "did", "can", "could", "should", "i", "my", "we", "our", "you", "your", "if", "when", "why", "there", "any", "some", "not", "no", "but", "as", "so", "up", "out", "its", "into"}
+STOP = {
+    "a",
+    "an",
+    "the",
+    "of",
+    "to",
+    "and",
+    "or",
+    "is",
+    "are",
+    "was",
+    "be",
+    "it",
+    "on",
+    "in",
+    "at",
+    "for",
+    "with",
+    "by",
+    "from",
+    "this",
+    "that",
+    "what",
+    "which",
+    "how",
+    "do",
+    "does",
+    "did",
+    "can",
+    "could",
+    "should",
+    "i",
+    "my",
+    "we",
+    "our",
+    "you",
+    "your",
+    "if",
+    "when",
+    "why",
+    "there",
+    "any",
+    "some",
+    "not",
+    "no",
+    "but",
+    "as",
+    "so",
+    "up",
+    "out",
+    "its",
+    "into",
+}
 
 DRY = bool(os.environ.get("DRY"))
 provider = ClaudeCLIProvider(raw_dir=DATA / "evalset_raw")
 build = json.loads(BUILD.read_text())
 if "week3" in build:
-    raise SystemExit("週 3 の分は作成済みです (eval/evalset_build.json の week3)。やり直すなら questions.jsonl と build の week3 を戻してから回す。")
+    raise SystemExit(
+        "週 3 の分は作成済みです (eval/evalset_build.json の week3)。やり直すなら questions.jsonl と build の week3 を戻してから回す。"
+    )
 existing = load_questions()
 week3: dict = {"seed": SEED, "b_quota": B_QUOTA}
 
@@ -80,7 +135,9 @@ def q_tokens(q):
 # ================= B =================
 pool = make_pool(b_units(), "B")
 by_id = {u["id"]: u for u in pool}
-dropped_w2 = {d["id"] for d in build["dropped"]["B"]} | {d["id"] for d in build.get("dropped_after_review", []) if d["id"].startswith("B")}
+dropped_w2 = {d["id"] for d in build["dropped"]["B"]} | {
+    d["id"] for d in build.get("dropped_after_review", []) if d["id"].startswith("B")
+}
 used = {q["id"] for q in existing if q["type"] == "B"} | dropped_w2
 for q in existing:  # 週 2 の問いと単位の対応が崩れていないか (id は key の順の通し番号)
     if q["type"] == "B":
@@ -88,7 +145,9 @@ for q in existing:  # 週 2 の問いと単位の対応が崩れていないか 
 
 # 構成選びで見た問い = いま開発用にある問い + 審査で外した開発用の B (B112・B038。検索の比べでは見ていた)
 seen_dev = [q_tokens(q) for q in existing if q["split"] == "dev"] + [
-    tokens(by_id[i]["slug"], by_id[i]["symptom"], by_id[i]["gold_pages"], by_id[i]["proc_pages"]) for i in ("B112", "B038")]
+    tokens(by_id[i]["slug"], by_id[i]["symptom"], by_id[i]["gold_pages"], by_id[i]["proc_pages"])
+    for i in ("B112", "B038")
+]
 status: dict[tuple, set] = defaultdict(set)
 for q in existing:
     for t in q_tokens(q):
@@ -180,8 +239,17 @@ for split in ("dev", "test"):
     off = rng.randrange(len(STYLES))
     for i, u in enumerate(group):
         u["style"] = STYLES[(i + off) % len(STYLES)]
-print("B 候補", len(remaining), "確かめで落ちた", sum(bool(v) for v in gate_fail.values()), "重なりで使えない", len(conflict),
-      "選んだ", dict(Counter(p["split"] for p in picked)), flush=True)
+print(
+    "B 候補",
+    len(remaining),
+    "確かめで落ちた",
+    sum(bool(v) for v in gate_fail.values()),
+    "重なりで使えない",
+    len(conflict),
+    "選んだ",
+    dict(Counter(p["split"] for p in picked)),
+    flush=True,
+)
 
 
 def fill_b(todo, rounds=5):
@@ -195,8 +263,9 @@ def fill_b(todo, rounds=5):
         dropped += [{"id": u["id"], "split": u["split"], "reason": u["check"]["reason"][:200]} for u in bad]
         todo = []
         for u in bad:
-            rep = next((x for x in reserve if x["book"] == u["book"] and can_place(x, u["split"])), None) or \
-                next((x for x in reserve if can_place(x, u["split"])), None)
+            rep = next((x for x in reserve if x["book"] == u["book"] and can_place(x, u["split"])), None) or next(
+                (x for x in reserve if can_place(x, u["split"])), None
+            )
             if rep is not None:
                 reserve.remove(rep)
                 place(rep, u["split"])
@@ -209,13 +278,20 @@ if DRY:
         print(p["id"], p["split"], p["style"], p["book"], p["ref"], p["symptom"][:50])
     print("gate_fail", {i: v for i, v in gate_fail.items() if v})
 b_kept, b_dropped = ([], []) if DRY else fill_b([dict(p) for p in picked])
-week3["b"] = {"remaining_units": len(remaining), "gate_failed": {i: v for i, v in gate_fail.items() if v},
-              "conflict_units": [u["id"] for u in conflict], "candidates": len(cands),
-              "picked": dict(Counter(p["split"] for p in picked[: sum(B_QUOTA)])), "dropped": b_dropped,
-              "unfilled": {s: q - sum(u["split"] == s for u in b_kept) for s, q in zip(("dev", "test"), B_QUOTA)},
-              "week2_b_gate": {"passed_questions": sorted(i for i, v in w2_gate.items() if not v),
-                               "failed_questions": {i: v for i, v in w2_gate.items() if v},
-                               "failed_dropped_in_w2": {i: bool(v) for i, v in w2_gate_labeled.items()}}}
+week3["b"] = {
+    "remaining_units": len(remaining),
+    "gate_failed": {i: v for i, v in gate_fail.items() if v},
+    "conflict_units": [u["id"] for u in conflict],
+    "candidates": len(cands),
+    "picked": dict(Counter(p["split"] for p in picked[: sum(B_QUOTA)])),
+    "dropped": b_dropped,
+    "unfilled": {s: q - sum(u["split"] == s for u in b_kept) for s, q in zip(("dev", "test"), B_QUOTA)},
+    "week2_b_gate": {
+        "passed_questions": sorted(i for i, v in w2_gate.items() if not v),
+        "failed_questions": {i: v for i, v in w2_gate.items() if v},
+        "failed_dropped_in_w2": {i: bool(v) for i, v in w2_gate_labeled.items()},
+    },
+}
 
 PAGES: dict = {}
 
@@ -232,7 +308,10 @@ def leak(u):
     gold_text = " ".join(page_text(g["slug"], g["page"]) for grp in u["gold"] for g in grp).lower()
     vocab = set(re.findall(r"[a-z0-9]+", gold_text))
     longest = max((n for n in range(1, 30) if ngrams(u["en_gloss"], n) & ngrams(gold_text, n)), default=0)
-    return {"content_overlap": round(sum(w in vocab for w in words) / max(1, len(words)), 3), "longest_common_run": longest}
+    return {
+        "content_overlap": round(sum(w in vocab for w in words) / max(1, len(words)), 3),
+        "longest_common_run": longest,
+    }
 
 
 new_rows = []
@@ -262,7 +341,7 @@ def sing(w):
 
 
 def surf(x, e):
-    return " ".join(sing(t.lower()) for t in x["tokens"][e["start"]: e["end"]])
+    return " ".join(sing(t.lower()) for t in x["tokens"][e["start"] : e["end"]])
 
 
 MAINT = "Activity/MaintenanceActivity/"
@@ -273,7 +352,11 @@ for i, x in enumerate(records):
     acts: dict[int, set] = defaultdict(set)
     for r in x["relations"]:
         h, t = E[r["head"]], E[r["tail"]]
-        if r["type"] == "hasParticipant/hasPatient" and t["type"].startswith("PhysicalObject") and h["type"].startswith(MAINT):
+        if (
+            r["type"] == "hasParticipant/hasPatient"
+            and t["type"].startswith("PhysicalObject")
+            and h["type"].startswith(MAINT)
+        ):
             acts[r["tail"]].add(h["type"].split("/")[-1])
     for po, al in acts.items():
         cls = "/".join(E[po]["type"].split("/")[:3])
@@ -300,16 +383,28 @@ for fam in ("part_word", "symptom_word", "part_class"):
             d_skipped["not_a_part_or_symptom"] += 1
         elif len(texts) < MIN_RECORDS[fam]:
             d_skipped["too_few_records"] += 1
-        elif max(len(t) for t in by_action.values()) < 3 or sum(len(t) == max(len(x) for x in by_action.values()) for t in by_action.values()) > 2:
+        elif (
+            max(len(t) for t in by_action.values()) < 3
+            or sum(len(t) == max(len(x) for x in by_action.values()) for t in by_action.values()) > 2
+        ):
             d_skipped["no_clear_top"] += 1  # 最多が 2 件以下か、3 つ以上が同数 (「多い処置」を言えない)
         elif any(len(texts & a["texts"]) / min(len(texts), len(a["texts"])) > 0.5 for a in accepted):
             d_skipped["same_records_as_another_cell"] += 1
         else:
             counts = {a: len(t) for a, t in by_action.items()}
             top = sorted(a for a, n in counts.items() if n == max(counts.values()))
-            accepted.append({"key": f"D:{fam}:{value}", "family": fam, "value": value, "texts": texts, "n": len(texts),
-                             "counts": dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))), "top": top,
-                             "members": [w for w, _ in members[value].most_common(6)] if fam == "part_class" else []})
+            accepted.append(
+                {
+                    "key": f"D:{fam}:{value}",
+                    "family": fam,
+                    "value": value,
+                    "texts": texts,
+                    "n": len(texts),
+                    "counts": dict(sorted(counts.items(), key=lambda kv: (-kv[1], kv[0]))),
+                    "top": top,
+                    "members": [w for w, _ in members[value].most_common(6)] if fam == "part_class" else [],
+                }
+            )
 print("D 集計の組", len(accepted), dict(d_skipped), flush=True)
 
 # 記録を 2 件以上共有する組は同じ側へ (union-find)。その後、組の数が全体の 3 割になるまで開発用へ
@@ -326,7 +421,11 @@ if DRY:
     print("D 組:", sorted((len(g), [c["value"] for c in g][:6]) for g in groups.values())[-4:])
 rng2 = random.Random(SEED + 5)
 fam_total = Counter(c["family"] for c in accepted)
-for fam in ("symptom_word", "part_class", "part_word"):  # 種類ごとに約 3 割を開発用へ (組をまとめた側に引きずられる分は許す)
+for fam in (
+    "symptom_word",
+    "part_class",
+    "part_word",
+):  # 種類ごとに約 3 割を開発用へ (組をまとめた側に引きずられる分は許す)
     target = max(1, round(D_SHARE_DEV * fam_total[fam]))
     have = sum(c.get("split") == "dev" and c["family"] == fam for c in accepted)
     order = sorted(g for g in groups if any(c["family"] == fam and "split" not in c for c in groups[g]))
@@ -341,28 +440,61 @@ for fam in ("symptom_word", "part_class", "part_word"):  # 種類ごとに約 3 
                 c["split"] = "dev"
 for c in accepted:
     c.setdefault("split", "test")
-cross_shared = sum(len(c["texts"] & o["texts"]) >= 1 for i, c in enumerate(accepted) for o in accepted[:i] if c["split"] != o["split"])
+cross_shared = sum(
+    len(c["texts"] & o["texts"]) >= 1 for i, c in enumerate(accepted) for o in accepted[:i] if c["split"] != o["split"]
+)
 for split in ("dev", "test"):
     group = sorted((c for c in accepted if c["split"] == split), key=lambda c: c["key"])
     off = rng2.randrange(len(STYLES))
     for i, c in enumerate(group):
         c["style"] = STYLES[(i + off) % len(STYLES)]
 
-JA_ACTION = {"Replace": "交換", "Repair": "修理", "Inspect": "点検", "Service": "整備 (給油・清掃など)", "Diagnose": "診断",
-             "Calibrate": "校正", "Adjust": "調整"}
+JA_ACTION = {
+    "Replace": "交換",
+    "Repair": "修理",
+    "Inspect": "点検",
+    "Service": "整備 (給油・清掃など)",
+    "Diagnose": "診断",
+    "Calibrate": "校正",
+    "Adjust": "調整",
+}
 
 
 def d_unit(c):
     n = c["n"]
     sample_ids = sorted(c["texts"])[:: max(1, len(c["texts"]) // 5)][:5]
-    desc = {"part_word": f"work orders that record a maintenance job on this part: {c['value']}",
-            "symptom_word": f"work orders that mention the condition '{c['value']}' together with a maintenance job",
-            "part_class": "work orders that record a maintenance job on a part of this kind (member words: " + ", ".join(c["members"]) + ")"}[c["family"]]
+    desc = {
+        "part_word": f"work orders that record a maintenance job on this part: {c['value']}",
+        "symptom_word": f"work orders that mention the condition '{c['value']}' together with a maintenance job",
+        "part_class": "work orders that record a maintenance job on a part of this kind (member words: "
+        + ", ".join(c["members"])
+        + ")",
+    }[c["family"]]
     ev = [f"{a}: {k} of {n} work orders" for a, k in c["counts"].items()]
-    ev.append("most frequent: " + (c["top"][0] if len(c["top"]) == 1 else " and ".join(c["top"]) + " (a tie: ask for the most frequent kinds of work, plural)"))
+    ev.append(
+        "most frequent: "
+        + (
+            c["top"][0]
+            if len(c["top"]) == 1
+            else " and ".join(c["top"]) + " (a tie: ask for the most frequent kinds of work, plural)"
+        )
+    )
     ev.append("sample work orders: " + " | ".join(records[i]["text"] for i in sample_ids))
-    return dict(c, type="D", subtype=c["family"], symptom=desc, group="", equipment="heavy mining machines (work-order records)", evidence=ev,
-                source="maintie_gold", gold_pages=[], ref=None, slug=None, book=None, tm=None)
+    return dict(
+        c,
+        type="D",
+        subtype=c["family"],
+        symptom=desc,
+        group="",
+        equipment="heavy mining machines (work-order records)",
+        evidence=ev,
+        source="maintie_gold",
+        gold_pages=[],
+        ref=None,
+        slug=None,
+        book=None,
+        tm=None,
+    )
 
 
 d_pool = make_pool([d_unit(c) for c in accepted], "D")
@@ -373,25 +505,51 @@ if DRY:
     raise SystemExit("DRY: LLM は呼ばない")
 d_done = draft_and_check([dict(u) for u in d_pool], provider, "D_r0")  # 集計の組はこれで全部で、控えは無い
 d_kept = [u for u in d_done if u["check"]["verdict"] != "drop"]
-d_dropped = [{"id": u["id"], "split": u["split"], "reason": u["check"]["reason"][:200]} for u in d_done if u["check"]["verdict"] == "drop"]
+d_dropped = [
+    {"id": u["id"], "split": u["split"], "reason": u["check"]["reason"][:200]}
+    for u in d_done
+    if u["check"]["verdict"] == "drop"
+]
 for u in d_kept:
     n = u["n"]
     top = u["top"]
     u["gold"] = []
-    u["gold_agg"] = {"corpus": "maintie_gold", "corpus_sha256": maintie_sha, "cell": {"kind": u["family"], "value": u["value"]},
-                     "members": u["members"], "n_records": n, "counts": u["counts"], "top": top,
-                     "top_share": round(u["counts"][top[0]] / n, 3), "record_ids": sorted(u["texts"])}
-    u["answer_note"] = ("最も多いのは " + (JA_ACTION[top[0]] if len(top) == 1 else "と".join(JA_ACTION[a] for a in top) + " (同数)") +
-                        f" ({u['counts'][top[0]]}/{n} 件)")
+    u["gold_agg"] = {
+        "corpus": "maintie_gold",
+        "corpus_sha256": maintie_sha,
+        "cell": {"kind": u["family"], "value": u["value"]},
+        "members": u["members"],
+        "n_records": n,
+        "counts": u["counts"],
+        "top": top,
+        "top_share": round(u["counts"][top[0]] / n, 3),
+        "record_ids": sorted(u["texts"]),
+    }
+    u["answer_note"] = (
+        "最も多いのは "
+        + (JA_ACTION[top[0]] if len(top) == 1 else "と".join(JA_ACTION[a] for a in top) + " (同数)")
+        + f" ({u['counts'][top[0]]}/{n} 件)"
+    )
     u["symptom"] = f"{u['family']}: {u['value']}"
     rec = public_record(u)
-    rec["leak"] = {"action_words_in_question": len(re.findall(r"(?i)replac|repair|inspect|servic|diagnos|calibrat|adjust", u["en_gloss"] + u["question"]))}
+    rec["leak"] = {
+        "action_words_in_question": len(
+            re.findall(r"(?i)replac|repair|inspect|servic|diagnos|calibrat|adjust", u["en_gloss"] + u["question"])
+        )
+    }
     new_rows.append(rec)
-week3["d"] = {"source": {"url": MAINTIE_URL, "sha256": maintie_sha, "records": len(records), "license": "MIT"},
-              "cells": len(accepted), "skipped": dict(d_skipped), "min_records": MIN_RECORDS, "dropped": d_dropped,
-              "counts": dict(Counter(f"D_{u['split']}" for u in d_kept)),
-              "families": dict(Counter(u["family"] for u in d_kept)), "tie_cells": sum(len(u["top"]) > 1 for u in d_kept),
-              "records_per_cell": sorted(c["n"] for c in accepted), "cross_split_pairs_sharing_one_record": cross_shared}
+week3["d"] = {
+    "source": {"url": MAINTIE_URL, "sha256": maintie_sha, "records": len(records), "license": "MIT"},
+    "cells": len(accepted),
+    "skipped": dict(d_skipped),
+    "min_records": MIN_RECORDS,
+    "dropped": d_dropped,
+    "counts": dict(Counter(f"D_{u['split']}" for u in d_kept)),
+    "families": dict(Counter(u["family"] for u in d_kept)),
+    "tie_cells": sum(len(u["top"]) > 1 for u in d_kept),
+    "records_per_cell": sorted(c["n"] for c in accepted),
+    "cross_split_pairs_sharing_one_record": cross_shared,
+}
 
 # ================= 書き出し =================
 all_rows = existing + new_rows
@@ -402,6 +560,7 @@ build["counts"] = {f"{t}_{s}": n for (t, s), n in sorted(counts.items())}
 build["review_status"] = Counter(r["review_status"] for r in all_rows)
 build["check_verdicts"] = Counter(f"{r['type']}_{r['check']['verdict']}" for r in all_rows)
 BUILD.write_text(json.dumps(build, ensure_ascii=False, indent=1, default=dict))
+
 
 # 開発用と同じ症状・同じ手順を正解に持つテスト用の問い (A・B)
 def overlap_tokens(q):
@@ -431,8 +590,14 @@ week2 = old.setdefault("test_ids_week2", old["test_ids"])  # 回し直しても�
 new_ids = sorted(set(found) - set(week2))
 old["test_ids"] = sorted(set(old["test_ids"]) | set(found))
 old["n"] = len(old["test_ids"])
-old["dev_partners"] = {**old["dev_partners"], **{i: sorted(found[i]["partners"] | set(old["dev_partners"].get(i, []))) for i in found}}
-old["week3"] = {"rule": "週 2 の規則 (同じ冊で同じ症状) に、同じ手順の頁を足して測り直した。週 3 の B は、既存の問いと症状や手順が重なる単位を反対側へ入れないように選んだので、新しく重なったテスト用の問いは 0。",
-                "added_ids": new_ids, "basis": {i: sorted(found[i]["basis"]) for i in new_ids}}
+old["dev_partners"] = {
+    **old["dev_partners"],
+    **{i: sorted(found[i]["partners"] | set(old["dev_partners"].get(i, []))) for i in found},
+}
+old["week3"] = {
+    "rule": "週 2 の規則 (同じ冊で同じ症状) に、同じ手順の頁を足して測り直した。週 3 の B は、既存の問いと症状や手順が重なる単位を反対側へ入れないように選んだので、新しく重なったテスト用の問いは 0。",
+    "added_ids": new_ids,
+    "basis": {i: sorted(found[i]["basis"]) for i in new_ids},
+}
 OVERLAP.write_text(json.dumps(old, ensure_ascii=False, indent=1))
 print(json.dumps(build["counts"]), "week3 追加", len(new_rows), "重なり (追記)", new_ids, flush=True)

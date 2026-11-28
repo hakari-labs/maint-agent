@@ -1,14 +1,21 @@
 from hozen import workorders
 from hozen.workorders import WorkOrder
 
-ROW = {"text": "<id> replace fuel filter blocked", "tokens": ["<id>", "replace", "fuel", "filter", "blocked"],
-       "entities": [{"start": 1, "end": 2, "type": "Activity/MaintenanceActivity/Replace"},
-                    {"start": 2, "end": 4, "type": "PhysicalObject/Other"},
-                    {"start": 4, "end": 5, "type": "State/UndesirableState/FailedState"}]}
-ORDERS = (workorders._work_order(ROW),
-          WorkOrder("fuel filter leaking", ("fuel filter",), ("leaking",), ()),
-          WorkOrder("clean fuel filter blocked", ("fuel filter",), ("blocked",), ("clean",)),
-          WorkOrder("starter motor dead", ("starter motor",), ("dead",), ("replace",)))
+ROW = {
+    "text": "<id> replace fuel filter blocked",
+    "tokens": ["<id>", "replace", "fuel", "filter", "blocked"],
+    "entities": [
+        {"start": 1, "end": 2, "type": "Activity/MaintenanceActivity/Replace"},
+        {"start": 2, "end": 4, "type": "PhysicalObject/Other"},
+        {"start": 4, "end": 5, "type": "State/UndesirableState/FailedState"},
+    ],
+}
+ORDERS = (
+    workorders._work_order(ROW),
+    WorkOrder("fuel filter leaking", ("fuel filter",), ("leaking",), ()),
+    WorkOrder("clean fuel filter blocked", ("fuel filter",), ("blocked",), ("clean",)),
+    WorkOrder("starter motor dead", ("starter motor",), ("dead",), ("replace",)),
+)
 
 
 def test_注釈から部品_状態_処置の語を取り出す():

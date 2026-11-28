@@ -51,7 +51,7 @@ Copy those boxes verbatim from the text layer and return the whole JSON object a
 def parse_reply(text: str) -> dict:
     """応答の中の最初の { から最後の } までを JSON として読む。読めなければ parse_error を返す (ゲートが落とす)。"""
     try:
-        data = json.loads(text[text.index("{"): text.rindex("}") + 1])
+        data = json.loads(text[text.index("{") : text.rindex("}") + 1])
         branches = [{k: str(b.get(k, "")).strip() for k in ("from", "answer", "to")} for b in data["branches"]]
         return {"title": str(data.get("title", "")).strip(), "branches": branches}
     except (ValueError, KeyError, TypeError, AttributeError) as e:
@@ -106,10 +106,17 @@ def run_page(pipe: Pipeline, page: dict) -> dict:
     layer = PageText(page["text"], page["lines_text"])
     title = "; ".join(t for t in re.split(r"\s*;\s*|\s+/\s+", out.get("title", "")) if t and layer.has(t, NODE_GAP))
     return {
-        "slug": page["slug"], "page": page["page"], "run_id": result.run_id, "title": title,
-        "attempts": last.attempt, "cost_usd": result.cost, "parse_error": out.get("parse_error"),
+        "slug": page["slug"],
+        "page": page["page"],
+        "run_id": result.run_id,
+        "title": title,
+        "attempts": last.attempt,
+        "cost_usd": result.cost,
+        "parse_error": out.get("parse_error"),
         "kept": [b for i, b in enumerate(branches) if i not in bad],
-        "dropped": [dict(b, findings=[f for f in last.findings if f["branch"] == i]) for i, b in enumerate(branches) if i in bad],
+        "dropped": [
+            dict(b, findings=[f for f in last.findings if f["branch"] == i]) for i, b in enumerate(branches) if i in bad
+        ],
         "first_findings": [f for v in result.verdicts if v.attempt == 1 for f in v.findings],
     }
 
@@ -131,7 +138,10 @@ def run_all(pages: list[dict], provider: Provider, *, workers: int = 4, max_call
             print(f"{page['slug']} p{page['page']}: 失敗 {type(e).__name__}: {str(e)[:200]}", flush=True)
             return None
         (OUT / f"{page['slug']}_p{page['page']}.json").write_text(json.dumps(res, ensure_ascii=False, indent=1))
-        print(f"{page['slug']} p{page['page']}: 枝 {len(res['kept'])} 捨て {len(res['dropped'])} 回 {res['attempts']} ${res['cost_usd']:.4f}", flush=True)
+        print(
+            f"{page['slug']} p{page['page']}: 枝 {len(res['kept'])} 捨て {len(res['dropped'])} 回 {res['attempts']} ${res['cost_usd']:.4f}",
+            flush=True,
+        )
         return res
 
     with ThreadPoolExecutor(workers) as ex:
@@ -145,6 +155,8 @@ def load_results() -> list[dict]:
 def branch_text(res: dict) -> str:
     """索引に入れる 1 頁の流れ図の文 (1 枝 1 行)。"""
     head = f"Troubleshooting flowchart: {res['title']}" if res["title"] else "Troubleshooting flowchart"
-    lines = [f"{b['from']} -> [{b['answer']}] -> {b['to']}" if b["answer"] else f"{b['from']} -> {b['to']}" for b in res["kept"]]
+    lines = [
+        f"{b['from']} -> [{b['answer']}] -> {b['to']}" if b["answer"] else f"{b['from']} -> {b['to']}"
+        for b in res["kept"]
+    ]
     return "\n".join([head, *lines])
-

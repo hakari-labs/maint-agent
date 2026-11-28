@@ -60,8 +60,13 @@ def main(argv: list[str] | None = None) -> int:
         from .ingest import OUT, read_jsonl
         from .llm import ClaudeCLIProvider
 
-        pages = [dict(p, slug=b.slug) for b in books() if (OUT / b.slug / "pages.jsonl").exists()
-                 for p in read_jsonl(OUT / b.slug / "pages.jsonl") if p["layout"] == "flow"]
+        pages = [
+            dict(p, slug=b.slug)
+            for b in books()
+            if (OUT / b.slug / "pages.jsonl").exists()
+            for p in read_jsonl(OUT / b.slug / "pages.jsonl")
+            if p["layout"] == "flow"
+        ]
         pages = pages[: args.limit] if args.limit else pages
         provider = ClaudeCLIProvider(raw_dir=DATA / "flow_raw")
         run_all(pages, provider, workers=args.workers, max_calls=args.max_calls)
@@ -77,7 +82,9 @@ def main(argv: list[str] | None = None) -> int:
         if args.json:
             print(json.dumps(hits, ensure_ascii=False, indent=1))
         for h in hits if not args.json else ():
-            print(f"{h['rank']:>2} {h['score']:.4f} {h['tm']:<22} p{h['page_start']}-{h['page_end']} [{h['kind']}] {h['section'][:60]}")
+            print(
+                f"{h['rank']:>2} {h['score']:.4f} {h['tm']:<22} p{h['page_start']}-{h['page_end']} [{h['kind']}] {h['section'][:60]}"
+            )
             print("     " + h["text"][:160].replace("\n", " / "))
     elif args.cmd == "ask":
         from .ask import ask
@@ -92,7 +99,7 @@ def format_answer(out: dict[str, Any]) -> str:
     lines = [f"{out['status']} ({out['form']})  ${out['cost_usd']:.4f}  run {out['run_id']}"]
     for c in out["causes"]:
         lines.append(f"{c['rank']}. {c['cause']}\n   確認: {c['next_check']}")
-        lines += [f"   出典: {e['tm']} p{e['page']} \"{e['quote']}\"" for e in c["evidence"]]
+        lines += [f'   出典: {e["tm"]} p{e["page"]} "{e["quote"]}"' for e in c["evidence"]]
         lines += [f"   ! {w}" for w in c["warnings"]]
     lines += [f"足りない情報: {m}" for m in out["missing_info"]]
     lines += [f"落とした候補 (引用が合わない): {d['cause']}" for d in out["dropped"]]

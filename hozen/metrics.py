@@ -18,8 +18,14 @@ def gold_ranks(hits: Sequence[dict], gold: Gold) -> list[int | None]:
     """組ごとに、初めて当たった順位 (1 始まり)。塊の頁の範囲が正解の頁を含めば当たり。"""
     out: list[int | None] = []
     for group in gold:
-        rank = next((i for i, h in enumerate(hits, 1)
-                     if any(h["slug"] == g["slug"] and h["page_start"] <= g["page"] <= h["page_end"] for g in group)), None)
+        rank = next(
+            (
+                i
+                for i, h in enumerate(hits, 1)
+                if any(h["slug"] == g["slug"] and h["page_start"] <= g["page"] <= h["page_end"] for g in group)
+            ),
+            None,
+        )
         out.append(rank)
     return out
 
@@ -37,7 +43,9 @@ def mean(xs: Sequence[float]) -> float:
     return sum(xs) / len(xs)
 
 
-def bootstrap_ci(values: Sequence[float], n: int = 5000, seed: int = 0, alpha: float = 0.05) -> tuple[float, float, float]:
+def bootstrap_ci(
+    values: Sequence[float], n: int = 5000, seed: int = 0, alpha: float = 0.05
+) -> tuple[float, float, float]:
     """平均と、問いを引き直すブートストラップの百分位の区間 (既定 95%)。"""
     rng = random.Random(seed)
     m = len(values)
@@ -45,8 +53,13 @@ def bootstrap_ci(values: Sequence[float], n: int = 5000, seed: int = 0, alpha: f
     return mean(values), stats[int(n * alpha / 2)], stats[int(n * (1 - alpha / 2)) - 1]
 
 
-def cluster_bootstrap_ci[T](groups: Sequence[Sequence[T]], stat: Callable[[list[T]], float | None], n: int = 5000,
-                            seed: int = 0, alpha: float = 0.05) -> tuple[float, float] | None:
+def cluster_bootstrap_ci[T](
+    groups: Sequence[Sequence[T]],
+    stat: Callable[[list[T]], float | None],
+    n: int = 5000,
+    seed: int = 0,
+    alpha: float = 0.05,
+) -> tuple[float, float] | None:
     """束 (問い) の単位で引き直すブートストラップの百分位の区間 (既定 95%)。κ のように平均でない物差し用。
 
     stat は、引き直した束をつないだ列から 1 つの数を出す。出せない回 (None) は捨て、半分以上で出せなければ区間を出さない。

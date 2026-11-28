@@ -53,8 +53,11 @@ def chunks() -> dict[str, dict[str, Any]]:
 def claims_of(q: dict[str, Any], out: dict[str, Any], run_id: str) -> list[dict[str, Any]]:
     """届いた原因ごとに、採点役に見せた物と、台帳の G3 の判定 (最後の試行の物) を結ぶ。"""
     recs = [json.loads(line) for line in (DATA / "runs" / f"{run_id}.jsonl").read_text().splitlines()]
-    judged = {r["judge"]["judged_fp"]: r for r in recs
-              if r["type"] == "gate" and r["gate"].startswith("G3_") and r.get("judge")}
+    judged = {
+        r["judge"]["judged_fp"]: r
+        for r in recs
+        if r["type"] == "gate" and r["gate"].startswith("G3_") and r.get("judge")
+    }
     rows = []
     for cause in out["causes"]:
         shown = claim_item(out["question"], cause, chunks())
@@ -62,18 +65,30 @@ def claims_of(q: dict[str, Any], out: dict[str, Any], run_id: str) -> list[dict[
         if fp not in judged:
             raise RuntimeError(f"{q['id']} の主張 {cause['cause']!r} に G3 の判定がありません (run {run_id})")
         g = judged[fp]
-        rows.append({"judged_fp": fp, "rubric": g["judge"]["rubric"], "model_served": g["judge"]["model_served"],
-                     "verdict": g["verdict"], "findings": g["findings"], "shown": shown,
-                     "question_id": q["id"], "type": q["type"], "lang": q["lang"], "run_id": run_id,
-                     "reused_from": g["judge"]["reused_from"]})
+        rows.append(
+            {
+                "judged_fp": fp,
+                "rubric": g["judge"]["rubric"],
+                "model_served": g["judge"]["model_served"],
+                "verdict": g["verdict"],
+                "findings": g["findings"],
+                "shown": shown,
+                "question_id": q["id"],
+                "type": q["type"],
+                "lang": q["lang"],
+                "run_id": run_id,
+                "reused_from": g["judge"]["reused_from"],
+            }
+        )
     return rows
 
 
 def run(first: int, shard: tuple[int, int], max_calls: int) -> None:
     k, n = shard
     provider = CallBudget(ClaudeCLIProvider(raw_dir=DATA / "ask_raw"), max_calls)
-    pipe = make_pipeline("rag", index=Index.open(EMBEDDER), provider=provider, ledger=Ledger(DATA / "runs"),
-                         judge=default_judge())
+    pipe = make_pipeline(
+        "rag", index=Index.open(EMBEDDER), provider=provider, ledger=Ledger(DATA / "runs"), judge=default_judge()
+    )
     CLAIMS.mkdir(parents=True, exist_ok=True)
     for q in dev_order()[:first][k::n]:
         path = CLAIMS / f"{q['id']}.json"
@@ -82,8 +97,19 @@ def run(first: int, shard: tuple[int, int], max_calls: int) -> None:
         before = provider.used
         res = pipe.run(q["question"])
         rows = claims_of(q, res.output, res.run_id)
-        path.write_text(json.dumps({"id": q["id"], "run_id": res.run_id, "status": res.output["status"],
-                                    "claude_calls": provider.used - before, "claims": rows}, ensure_ascii=False, indent=1))
+        path.write_text(
+            json.dumps(
+                {
+                    "id": q["id"],
+                    "run_id": res.run_id,
+                    "status": res.output["status"],
+                    "claude_calls": provider.used - before,
+                    "claims": rows,
+                },
+                ensure_ascii=False,
+                indent=1,
+            )
+        )
         print(q["id"], res.output["status"], len(rows), "claims", provider.used, "calls", flush=True)
 
 
@@ -115,15 +141,27 @@ def rejudge(max_calls: int) -> None:
         for old in done["claims"]:
             src = next(c for c in answer["causes"] if c.get("cause", "") == old["shown"]["claim"]["cause"])
             ids = {(e["page"], e["quote"]): e["source_id"] for e in src["evidence"]}
-            cause = old["shown"]["claim"] | {"evidence": [{"source_id": ids[(e["page"], e["quote"])], "page": e["page"],
-                                                          "quote": e["quote"]} for e in old["shown"]["evidence"]]}
+            cause = old["shown"]["claim"] | {
+                "evidence": [
+                    {"source_id": ids[(e["page"], e["quote"])], "page": e["page"], "quote": e["quote"]}
+                    for e in old["shown"]["evidence"]
+                ]
+            }
             shown = claim_item(old["shown"]["question"], cause, chunks())
             [g] = pipe.run(shown).verdicts
             assert g.judge is not None and g.judge.judged_fp == fingerprint(shown)
-            rows.append(old | {"judged_fp": g.judge.judged_fp, "rubric": g.judge.rubric,
-                               "model_served": g.judge.model_served, "verdict": g.verdict,
-                               "findings": [dict(f) if isinstance(f, dict) else f for f in g.findings],
-                               "shown": shown, "reused_from": g.judge.reused_from})
+            rows.append(
+                old
+                | {
+                    "judged_fp": g.judge.judged_fp,
+                    "rubric": g.judge.rubric,
+                    "model_served": g.judge.model_served,
+                    "verdict": g.verdict,
+                    "findings": [dict(f) if isinstance(f, dict) else f for f in g.findings],
+                    "shown": shown,
+                    "reused_from": g.judge.reused_from,
+                }
+            )
             print(done["id"], g.verdict, provider.used, "calls", flush=True)
         done["claims_quote_only"] = done["claims"]
         done["claims"] = rows
@@ -152,21 +190,29 @@ def build_sheet() -> None:
     per_q = Counter(r["question_id"] for r in rows)
     books_of = Counter(e for r in rows for e in dict.fromkeys(ev["tm"] for ev in r["shown"]["evidence"]))
     stats = {
-        "n": len(rows), "unique_claims_before_cut": total,
+        "n": len(rows),
+        "unique_claims_before_cut": total,
         "duplicates_removed": sum(len(done[q]["claims"]) for q in ran) - total,
-        "questions_run": len(ran), "questions_used": len(used),
+        "questions_run": len(ran),
+        "questions_used": len(used),
         "questions_by_status": Counter(done[q]["status"] for q in ran),
         "claude_calls": sum(done[q]["claude_calls"] + done[q].get("rejudge_calls", 0) for q in ran),
         "judge_verdict_quote_only": Counter(r["verdict"] for q in ran for r in done[q].get("claims_quote_only", [])),
-        "rubric": rows[0]["rubric"], "judge_model": rows[0]["model_served"],
+        "rubric": rows[0]["rubric"],
+        "judge_model": rows[0]["model_served"],
         "judge_verdict": Counter(r["verdict"] for r in rows),
-        "by_type": Counter(r["type"] for r in rows), "by_lang": Counter(r["lang"] for r in rows),
+        "by_type": Counter(r["type"] for r in rows),
+        "by_lang": Counter(r["lang"] for r in rows),
         "by_book_cited": dict(books_of.most_common()),
         "by_book_first_quote": dict(Counter(r["shown"]["evidence"][0]["tm"] for r in rows).most_common()),
-        "claims_per_question": {"min": min(per_q.values()), "max": max(per_q.values()),
-                                "mean": round(len(rows) / len(per_q), 2)},
-        "judge_verdict_by_type": {t: Counter(r["verdict"] for r in rows if r["type"] == t)
-                                  for t in sorted({r["type"] for r in rows})},
+        "claims_per_question": {
+            "min": min(per_q.values()),
+            "max": max(per_q.values()),
+            "mean": round(len(rows) / len(per_q), 2),
+        },
+        "judge_verdict_by_type": {
+            t: Counter(r["verdict"] for r in rows if r["type"] == t) for t in sorted({r["type"] for r in rows})
+        },
         "question_ids": [q for q in ran if q in used],
         "sheet": str(sheet.relative_to(ROOT)),
     }

@@ -108,8 +108,15 @@ def choose(dev: list[dict], n: int, seed: int) -> dict[str, Any]:
     rng = random.Random(seed)
     ids = [i for t in sorted(by_type) for i in sorted(rng.sample(by_type[t], quota[t]))]
     gold = Counter(g["slug"] for q in dev if q["id"] in ids for group in q["gold"] for g in group[:1])
-    return {"seed": seed, "n": n, "of_dev": {t: len(v) for t, v in sorted(by_type.items())}, "quota": quota,
-            "ids": ids, "drop_book": gold.most_common(1)[0][0], "gold_books": dict(gold.most_common())}
+    return {
+        "seed": seed,
+        "n": n,
+        "of_dev": {t: len(v) for t, v in sorted(by_type.items())},
+        "quota": quota,
+        "ids": ids,
+        "drop_book": gold.most_common(1)[0][0],
+        "gold_books": dict(gold.most_common()),
+    }
 
 
 def load_state() -> dict[str, Any]:
@@ -140,15 +147,24 @@ def estimate(questions: list[dict]) -> float:
 # ---------------------------------------------------------------- 回す
 
 
-def run_arm(arm: str, questions: list[dict], pick: dict[str, Any], budget: CallBudget, embedder: Any,
-            ledger: Ledger) -> None:
+def run_arm(
+    arm: str, questions: list[dict], pick: dict[str, Any], budget: CallBudget, embedder: Any, ledger: Ledger
+) -> None:
     cfg = ARMS[arm]
-    index = (WithoutBook(index_dir(EMBEDDER), embedder, pick["drop_book"]) if cfg.get("drop_book")
-             else Index(index_dir(EMBEDDER), embedder))
+    index = (
+        WithoutBook(index_dir(EMBEDDER), embedder, pick["drop_book"])
+        if cfg.get("drop_book")
+        else Index(index_dir(EMBEDDER), embedder)
+    )
     provider = CutPrompt(budget, cfg["cut"]) if "cut" in cfg else budget
-    pipe = make_pipeline("agent", index=index, provider=provider, ledger=ledger,
-                         judge=Judge(RUBRIC, model=cfg.get("judge_model", "claude-sonnet-5-5")),
-                         research_model=cfg.get("research_model"))
+    pipe = make_pipeline(
+        "agent",
+        index=index,
+        provider=provider,
+        ledger=ledger,
+        judge=Judge(RUBRIC, model=cfg.get("judge_model", "claude-sonnet-5-5")),
+        research_model=cfg.get("research_model"),
+    )
     path = OUT / "arms" / f"{arm}.jsonl"
     path.parent.mkdir(parents=True, exist_ok=True)
     done = {r["id"] for r in arm_rows(arm)}
@@ -178,12 +194,16 @@ def cmd_run() -> int:
             if len(rows) == len(questions):
                 continue
             if not rows:
-                finished = [sum(r["cli_calls"] for r in arm_rows(a)) for a in ARMS
-                            if len(arm_rows(a)) == len(questions)]
+                finished = [
+                    sum(r["cli_calls"] for r in arm_rows(a)) for a in ARMS if len(arm_rows(a)) == len(questions)
+                ]
                 need = max(finished) if finished else round(estimate(questions))
                 if CALL_LIMIT - budget.used < need:
-                    state["stopped"] = {"reason": "cap", "detail": f"残り {CALL_LIMIT - budget.used} 回が 1 回分の見込み "
-                                        f"{need} 回に足りないので、{arm} から先は回さない"}
+                    state["stopped"] = {
+                        "reason": "cap",
+                        "detail": f"残り {CALL_LIMIT - budget.used} 回が 1 回分の見込み "
+                        f"{need} 回に足りないので、{arm} から先は回さない",
+                    }
                     break
             run_arm(arm, questions, pick, budget, embedder, ledger)
     except RateLimited as e:
@@ -226,23 +246,40 @@ def summary_of(rows: list[dict]) -> dict[str, Any]:
     ab = [r["hit3"] for r in rows if r["hit3"] is not None]
     c = [r["c_wrong"] for r in rows if r["c_wrong"] is not None]
     claims = [v for r in rows for v in r["claims"]]
-    return {"questions": len(rows), "cli_calls": sum(r["cli_calls"] for r in rows),
-            "status": dict(Counter(r["status"] for r in rows)),
-            "hit3_ab": f"{sum(ab):g}/{len(ab)}", "c_wrong": f"{sum(c):g}/{len(c)}",
-            "claims_fail": f"{sum(v == 'fail' for v in claims)}/{len(claims)}",
-            "cost_per_question": round(sum(r["cost_usd"] for r in rows) / len(rows), 4)}
+    return {
+        "questions": len(rows),
+        "cli_calls": sum(r["cli_calls"] for r in rows),
+        "status": dict(Counter(r["status"] for r in rows)),
+        "hit3_ab": f"{sum(ab):g}/{len(ab)}",
+        "c_wrong": f"{sum(c):g}/{len(c)}",
+        "claims_fail": f"{sum(v == 'fail' for v in claims)}/{len(claims)}",
+        "cost_per_question": round(sum(r["cost_usd"] for r in rows) / len(rows), 4),
+    }
 
 
 def as_json(rep: WatchReport) -> dict[str, Any]:
     def side(s: Any) -> dict[str, Any]:
         return {"value": s.value, "num": s.num, "den": s.den, "runs": s.runs}
 
-    return {"suspect": rep.suspect,
-            "changes": [{"kind": c.kind, "subject": c.subject, "detail": c.detail} for c in rep.changes],
-            "shifts": [{"metric": s.metric, "subject": s.subject, "baseline": side(s.baseline),
-                        "current": side(s.current), "diff": s.diff, "ci": s.ci, "p": s.p, "p_holm": s.p_holm,
-                        "flagged": s.flagged} for s in rep.shifts],
-            "untested": [f"{s.metric} {s.subject}".strip() for s in rep.untested]}
+    return {
+        "suspect": rep.suspect,
+        "changes": [{"kind": c.kind, "subject": c.subject, "detail": c.detail} for c in rep.changes],
+        "shifts": [
+            {
+                "metric": s.metric,
+                "subject": s.subject,
+                "baseline": side(s.baseline),
+                "current": side(s.current),
+                "diff": s.diff,
+                "ci": s.ci,
+                "p": s.p,
+                "p_holm": s.p_holm,
+                "flagged": s.flagged,
+            }
+            for s in rep.shifts
+        ],
+        "untested": [f"{s.metric} {s.subject}".strip() for s in rep.untested],
+    }
 
 
 def cmd_report() -> int:
@@ -254,8 +291,11 @@ def cmd_report() -> int:
     base = [ledger.read(r["run_id"]) for r in full["base"]]
     arms: dict[str, Any] = {}
     for arm, rows in full.items():
-        entry: dict[str, Any] = {"what": ARMS[arm]["what"], "runs": [r["run_id"] for r in rows],
-                                 "questions": summary_of(rows)}
+        entry: dict[str, Any] = {
+            "what": ARMS[arm]["what"],
+            "runs": [r["run_id"] for r in rows],
+            "questions": summary_of(rows),
+        }
         if arm != "base":
             rep = watch(base, [ledger.read(r["run_id"]) for r in rows])
             entry["watch"] = as_json(rep)
@@ -266,13 +306,22 @@ def cmd_report() -> int:
     alarms = sum(arms[a]["watch"]["suspect"] for a in same)
     caught = sum(arms[a]["watch"]["suspect"] for a in broken)
     state = load_state()
-    result = {"what": "劣化の見張りの実験 (scripts/23_watch_experiment.py)", "selection": pick,
-              "budget": {"call_limit": CALL_LIMIT, "calls_used": state["calls"], "stopped": state.get("stopped"),
-                         "embedder": EMBEDDER, "bedrock_usd": 0.0},
-              "test": "並べ替え検定 (実行の単位・10,000 回・種 0)・Holm の補正・family-wise α 0.05",
-              "false_alarms": {"k": alarms, "n": len(same), "ci95": clopper_pearson(alarms, len(same)) if same else None},
-              "detected": {"k": caught, "n": len(broken), "ci95": clopper_pearson(caught, len(broken)) if broken else None},
-              "not_run": NOT_RUN, "arms": arms}
+    result = {
+        "what": "劣化の見張りの実験 (scripts/23_watch_experiment.py)",
+        "selection": pick,
+        "budget": {
+            "call_limit": CALL_LIMIT,
+            "calls_used": state["calls"],
+            "stopped": state.get("stopped"),
+            "embedder": EMBEDDER,
+            "bedrock_usd": 0.0,
+        },
+        "test": "並べ替え検定 (実行の単位・10,000 回・種 0)・Holm の補正・family-wise α 0.05",
+        "false_alarms": {"k": alarms, "n": len(same), "ci95": clopper_pearson(alarms, len(same)) if same else None},
+        "detected": {"k": caught, "n": len(broken), "ci95": clopper_pearson(caught, len(broken)) if broken else None},
+        "not_run": NOT_RUN,
+        "arms": arms,
+    }
     RESULT.write_text(json.dumps(result, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     print(f"結果: {RESULT}")
     return 0
@@ -291,8 +340,10 @@ def cmd_plan() -> int:
     broken = [a for a in ARMS if a != "base" and not a.startswith("same_")]
     same = (CALL_LIMIT - per_run * (1 + len(broken))) // per_run
     print(json.dumps({k: pick[k] for k in ("quota", "ids", "drop_book")}, ensure_ascii=False))
-    print(f"見積り: 1 回 (10 問) で約 {per_run:.0f} 回。base + 壊した {len(broken)} 通りで約 "
-          f"{per_run * (1 + len(broken)):.0f} 回、上限 {CALL_LIMIT} 回の残りで何も変えない回は約 {max(0, int(same))} 回")
+    print(
+        f"見積り: 1 回 (10 問) で約 {per_run:.0f} 回。base + 壊した {len(broken)} 通りで約 "
+        f"{per_run * (1 + len(broken)):.0f} 回、上限 {CALL_LIMIT} 回の残りで何も変えない回は約 {max(0, int(same))} 回"
+    )
     return 0
 
 

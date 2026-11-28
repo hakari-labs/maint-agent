@@ -44,8 +44,14 @@ def rename(font: TTFont, family: str, style: str) -> None:
             keep[record.nameID] = record.toUnicode()
     names.names = []
     full = f"{family} {style}"
-    values = {1: family, 2: style, 3: f"{full}; subset of IBM Plex", 4: full, 6: full.replace(" ", ""),
-              10: "Subset of an IBM Plex typeface, renamed as the SIL Open Font License requires for modified versions."}
+    values = {
+        1: family,
+        2: style,
+        3: f"{full}; subset of IBM Plex",
+        4: full,
+        6: full.replace(" ", ""),
+        10: "Subset of an IBM Plex typeface, renamed as the SIL Open Font License requires for modified versions.",
+    }
     for name_id, text in {**{k: v for k, v in keep.items() if v}, **values}.items():
         names.setName(text, name_id, 3, 1, 0x409)
 
@@ -72,8 +78,10 @@ def main() -> None:
         wanted = set(text) if "Sans" in family else {c for c in text if c < "\u0100"}  # 等幅は欧文だけを持つ
         missing = sorted(wanted - {chr(c) for c in font.getBestCmap()} - {" ", "\u3000"})
         subset.save_font(font, str(HERE / out), options)
-        print(f"{out}: {(HERE / out).stat().st_size / 1024:.0f} KB・{len(font.getBestCmap())} 字"
-              + (f"・この書体に無い字 {len(missing)} ({''.join(missing[:40])})" if missing else ""))
+        print(
+            f"{out}: {(HERE / out).stat().st_size / 1024:.0f} KB・{len(font.getBestCmap())} 字"
+            + (f"・この書体に無い字 {len(missing)} ({''.join(missing[:40])})" if missing else "")
+        )
 
 
 if __name__ == "__main__":

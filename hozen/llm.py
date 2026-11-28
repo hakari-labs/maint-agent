@@ -42,12 +42,29 @@ class ClaudeCLIProvider:
 
     def complete(self, model: str, messages: list[dict[str, Any]], *, system: str = "", **_: Any) -> Completion:
         lines = "".join(json.dumps({"type": "user", "message": m}) + "\n" for m in messages)
-        cmd = ["claude", "-p", "--model", model, "--input-format", "stream-json", "--output-format", "stream-json",
-               "--verbose", "--tools", "", "--setting-sources", "", "--strict-mcp-config", "--no-session-persistence",
-               "--system-prompt", system or "You are a careful assistant."]
+        cmd = [
+            "claude",
+            "-p",
+            "--model",
+            model,
+            "--input-format",
+            "stream-json",
+            "--output-format",
+            "stream-json",
+            "--verbose",
+            "--tools",
+            "",
+            "--setting-sources",
+            "",
+            "--strict-mcp-config",
+            "--no-session-persistence",
+            "--system-prompt",
+            system or "You are a careful assistant.",
+        ]
         with tempfile.TemporaryDirectory() as cwd:  # 作業場所の CLAUDE.md などを読ませない
-            proc = subprocess.run(cmd, input=lines, capture_output=True, text=True, cwd=cwd, timeout=self.timeout,
-                                  check=False)  # 終了コードより result の行を見る (下で理由つきで止める)
+            proc = subprocess.run(
+                cmd, input=lines, capture_output=True, text=True, cwd=cwd, timeout=self.timeout, check=False
+            )  # 終了コードより result の行を見る (下で理由つきで止める)
         events = [json.loads(line) for line in proc.stdout.splitlines() if line.strip()]
         result = next((e for e in events if e.get("type") == "result"), None)
         if result is None:
@@ -105,8 +122,10 @@ class BedrockProvider:
     サーバー側の振り替え (fallbacks) は Bedrock に無いので切る。
     """
 
-    MODEL_IDS: ClassVar[dict[str, str]] = {"claude-sonnet-4-6": "global.anthropic.claude-sonnet-4-6",
-                 "claude-haiku-4-5": "global.anthropic.claude-haiku-4-5-20251001-v1:0"}
+    MODEL_IDS: ClassVar[dict[str, str]] = {
+        "claude-sonnet-4-6": "global.anthropic.claude-sonnet-4-6",
+        "claude-haiku-4-5": "global.anthropic.claude-haiku-4-5-20251001-v1:0",
+    }
 
     def __init__(self, client: Any = None, *, region: str | None = None, max_tokens: int = 8_000) -> None:
         if client is None:
@@ -128,7 +147,10 @@ def short_model_name(model_id: str) -> str:
 
 def image_block(png: bytes) -> dict[str, Any]:
     """Messages API の画像ブロック (PNG)。"""
-    return {"type": "image", "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(png).decode()}}
+    return {
+        "type": "image",
+        "source": {"type": "base64", "media_type": "image/png", "data": base64.b64encode(png).decode()},
+    }
 
 
 @contextmanager
@@ -142,5 +164,9 @@ def recorded_embedding(ctx: StageContext, embedder: Any) -> Iterator[None]:
     started = time.perf_counter()
     yield
     if before is not None and embedder.tokens > before:
-        ctx.record_call(model=embedder.name, served=embedder.name, usage=Usage(input=embedder.tokens - before),
-                        latency_ms=round((time.perf_counter() - started) * 1000))
+        ctx.record_call(
+            model=embedder.name,
+            served=embedder.name,
+            usage=Usage(input=embedder.tokens - before),
+            latency_ms=round((time.perf_counter() - started) * 1000),
+        )

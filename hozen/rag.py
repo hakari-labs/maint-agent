@@ -20,8 +20,10 @@ Q1_PROMPT = """Question: {q}
 
 Rewrite it as one English search query: keep the equipment name and the symptom or the thing asked, translate Japanese into English,
 expand abbreviations, drop filler words. Return only the query."""
-ANSWER_SYSTEM = ("You answer equipment maintenance questions using only the given manual excerpts. "
-                 "If the excerpts do not contain the answer, say so instead of guessing. You never give work orders; you list likely causes and where to check.")
+ANSWER_SYSTEM = (
+    "You answer equipment maintenance questions using only the given manual excerpts. "
+    "If the excerpts do not contain the answer, say so instead of guessing. You never give work orders; you list likely causes and where to check."
+)
 ANSWER_PROMPT = """Question: {q}
 
 Manual excerpts:
@@ -45,15 +47,21 @@ def make_rag_pipeline(provider: Provider, ledger: Ledger, index, mode: str = "hy
     @pipe.stage("Q2_search")
     def search(ctx, prev: dict) -> dict:
         hits = index.search(prev["query"], k=TOP_K, mode=mode)
-        return prev | {"hits": [{k: h[k] for k in ("id", "slug", "tm", "page_start", "page_end", "section", "text")} for h in hits]}
+        return prev | {
+            "hits": [{k: h[k] for k in ("id", "slug", "tm", "page_start", "page_end", "section", "text")} for h in hits]
+        }
 
     @pipe.stage("answer", model=ANSWER_MODEL)
     def answer(ctx, prev: dict) -> dict:
-        chunks = "\n\n".join(f"[{h['id']}] {h['tm']} p{h['page_start']}-{h['page_end']} {h['section']}\n{h['text']}" for h in prev["hits"])
-        text = ctx.llm.complete([{"role": "user", "content": ANSWER_PROMPT.format(q=prev["question"], chunks=chunks)}],
-                                system=ANSWER_SYSTEM).text
+        chunks = "\n\n".join(
+            f"[{h['id']}] {h['tm']} p{h['page_start']}-{h['page_end']} {h['section']}\n{h['text']}"
+            for h in prev["hits"]
+        )
+        text = ctx.llm.complete(
+            [{"role": "user", "content": ANSWER_PROMPT.format(q=prev["question"], chunks=chunks)}], system=ANSWER_SYSTEM
+        ).text
         try:
-            parsed = json.loads(text[text.index("{"): text.rindex("}") + 1])
+            parsed = json.loads(text[text.index("{") : text.rindex("}") + 1])
         except ValueError:
             parsed = {"parse_error": text[:300]}
         return {"query": prev["query"], "hit_ids": [h["id"] for h in prev["hits"]], "answer": parsed}

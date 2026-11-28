@@ -199,12 +199,16 @@ def build(items: list[dict[str, Any]], out: Path, ja: dict[str, Any] | None = No
             raise ValueError(f"{n} 件目に {missing} がありません (形は judge_sheet.py の先頭)")
     pairs = {(i["rubric"], i["model_served"]) for i in items}
     if len(pairs) != 1:
-        raise ValueError(f"1 枚に載せる (基準の版, 採点役) の組は 1 つです: {sorted(pairs)}。組ごとに分けて作ってください")
+        raise ValueError(
+            f"1 枚に載せる (基準の版, 採点役) の組は 1 つです: {sorted(pairs)}。組ごとに分けて作ってください"
+        )
     [(rubric, model)] = pairs
     fps = [i["judged_fp"] for i in items]
     if len(set(fps)) != len(fps):
         dup = sorted({fp for fp in fps if fps.count(fp) > 1})
-        raise ValueError(f"同じ judged_fp が 2 件以上あります ({len(dup)} 種・例 {dup[0]})。1 件にしてから作ってください")
+        raise ValueError(
+            f"同じ judged_fp が 2 件以上あります ({len(dup)} 種・例 {dup[0]})。1 件にしてから作ってください"
+        )
     data = json.dumps(items, ensure_ascii=False).replace("</", "<\\/")
     meta = json.dumps({"rubric": rubric, "model": model}, ensure_ascii=False).replace("</", "<\\/")
     ja = {fp: ja[fp] for fp in fps if ja and fp in ja}  # この頁の件の訳だけ。件の数と形は原文と同じ物だけ受ける
@@ -214,7 +218,9 @@ def build(items: list[dict[str, Any]], out: Path, ja: dict[str, Any] | None = No
             raise ValueError(f"訳の引用の数が原文と違います ({item['judged_fp'][:19]})")
     jdata = json.dumps(ja, ensure_ascii=False).replace("</", "<\\/")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(TEMPLATE.replace("__DATA__", data).replace("__META__", meta).replace("__JA__", jdata), encoding="utf-8")
+    out.write_text(
+        TEMPLATE.replace("__DATA__", data).replace("__META__", meta).replace("__JA__", jdata), encoding="utf-8"
+    )
     return out
 
 
@@ -222,7 +228,9 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="採点役の判定を人が確かめる頁を作る")
     parser.add_argument("items", type=Path, help="判定の JSONL (形はこのファイルの先頭)")
     parser.add_argument("-o", "--out", type=Path, default=DATA / "review" / "judge_sheet.html")
-    parser.add_argument("--ja", type=Path, help="参考訳の JSON (hozen.review.translate_ja の出力)。無ければ原文だけの頁")
+    parser.add_argument(
+        "--ja", type=Path, help="参考訳の JSON (hozen.review.translate_ja の出力)。無ければ原文だけの頁"
+    )
     args = parser.parse_args()
     ja = json.loads(args.ja.read_text(encoding="utf-8")) if args.ja else None
     with args.items.open(encoding="utf-8") as f:
