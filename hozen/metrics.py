@@ -9,7 +9,7 @@
 from __future__ import annotations
 
 import random
-from collections.abc import Sequence
+from collections.abc import Callable, Sequence
 
 Gold = Sequence[Sequence[dict]]
 
@@ -43,6 +43,25 @@ def bootstrap_ci(values: Sequence[float], n: int = 5000, seed: int = 0, alpha: f
     m = len(values)
     stats = sorted(mean([values[rng.randrange(m)] for _ in range(m)]) for _ in range(n))
     return mean(values), stats[int(n * alpha / 2)], stats[int(n * (1 - alpha / 2)) - 1]
+
+
+def cluster_bootstrap_ci[T](groups: Sequence[Sequence[T]], stat: Callable[[list[T]], float | None], n: int = 5000,
+                            seed: int = 0, alpha: float = 0.05) -> tuple[float, float] | None:
+    """束 (問い) の単位で引き直すブートストラップの百分位の区間 (既定 95%)。κ のように平均でない物差し用。
+
+    stat は、引き直した束をつないだ列から 1 つの数を出す。出せない回 (None) は捨て、半分以上で出せなければ区間を出さない。
+    同じ問いの主張どうしは似るので、主張の単位で引き直した区間より広く出るのが普通。"""
+    rng = random.Random(seed)
+    m = len(groups)
+    stats = []
+    for _ in range(n):
+        value = stat([x for _ in range(m) for x in groups[rng.randrange(m)]])
+        if value is not None:
+            stats.append(value)
+    if len(stats) < n // 2:
+        return None
+    stats.sort()
+    return stats[int(len(stats) * alpha / 2)], stats[int(len(stats) * (1 - alpha / 2)) - 1]
 
 
 def paired_test(a: Sequence[float], b: Sequence[float], n: int = 5000, seed: int = 0) -> dict:
