@@ -407,9 +407,9 @@ function waterfall(p) {
     }
     // ゲートの判定は、その時刻に小さな丸で置く (通過 = 輪、不合格 = 橙の丸)。同じ時刻の丸は横へずらす。
     const marks = t.gates
-      .filter((g) => !(g.gate.startsWith("G3_") && !g.judge)) // 原因の無い採点の枠は、採点していないので置かない
       .filter((g) => (g.gate.startsWith("G3_") ? "G3_judge" : g.stage) === lane.key)
       .flatMap((g) => g.tries.map((tr) => ({ g, tr })))
+      .filter(({ g, tr }) => !g.gate.startsWith("G3_") || tr.judged) // 採点役の枠は、その回に採点した時だけ置く
       .sort((a, b) => a.tr.at - b.tr.at);
     let shift = 0;
     marks.forEach(({ g, tr }, i) => {

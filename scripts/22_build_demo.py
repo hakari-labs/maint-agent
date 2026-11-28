@@ -321,6 +321,7 @@ def build_trace(records: list[Row]) -> Row:
         g = gates.setdefault(
             r["gate"], {"gate": r["gate"], "stage": r["stage"], "on_fail": r["on_fail"], "tries": [], "judge": None}
         )
+        j = r.get("judge")
         g["tries"].append(
             {
                 "attempt": r["attempt"],
@@ -328,15 +329,19 @@ def build_trace(records: list[Row]) -> Row:
                 "findings": len(r["findings"]),
                 "at": round(_epoch(r["ts"]) - t0, 2),
             }
+            | ({"judged": True} if j else {})  # 採点役の枠で、この回に実際に採点した時だけ付く
         )
-        if r.get("judge"):
-            j = r["judge"]
-            g["judge"] = {
+        # 枠の judge は最後の回の物。直しで原因が減り、最後の回に採点しなかった枠は None (数に入れない)
+        g["judge"] = (
+            {
                 "model": j["model_served"],
                 "rubric": j["rubric"],
                 "score": j["score"],
                 "advisory": j.get("advisory_reason") is not None,
             }
+            if j
+            else None
+        )
     return {"seconds": round(total, 1), "lanes": [lanes[k] for k in order], "gates": list(gates.values())}
 
 

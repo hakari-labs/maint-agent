@@ -678,7 +678,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 54.41
+        "at": 54.41,
+        "judged": true
        }
       ],
       "judge": {
@@ -697,7 +698,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 59.49
+        "at": 59.49,
+        "judged": true
        }
       ],
       "judge": {
@@ -716,7 +718,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 65.53
+        "at": 65.53,
+        "judged": true
        }
       ],
       "judge": {
@@ -735,7 +738,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 72.71
+        "at": 72.71,
+        "judged": true
        }
       ],
       "judge": {
@@ -1258,7 +1262,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 46.84
+        "at": 46.84,
+        "judged": true
        }
       ],
       "judge": {
@@ -1277,7 +1282,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 50.62
+        "at": 50.62,
+        "judged": true
        }
       ],
       "judge": {
@@ -1296,7 +1302,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 59.02
+        "at": 59.02,
+        "judged": true
        }
       ],
       "judge": {
@@ -1812,7 +1819,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 56.98
+        "at": 56.98,
+        "judged": true
        }
       ],
       "judge": {
@@ -1831,7 +1839,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 71.22
+        "at": 71.22,
+        "judged": true
        }
       ],
       "judge": {
@@ -1850,7 +1859,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 78.58
+        "at": 78.58,
+        "judged": true
        }
       ],
       "judge": {
@@ -2536,7 +2546,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 54.45
+        "at": 54.45,
+        "judged": true
        }
       ],
       "judge": {
@@ -2555,7 +2566,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 60.16
+        "at": 60.16,
+        "judged": true
        }
       ],
       "judge": {
@@ -2574,7 +2586,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 66.09
+        "at": 66.09,
+        "judged": true
        }
       ],
       "judge": {
@@ -2593,7 +2606,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 72.8
+        "at": 72.8,
+        "judged": true
        }
       ],
       "judge": {
@@ -2612,7 +2626,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 80.16
+        "at": 80.16,
+        "judged": true
        }
       ],
       "judge": {
@@ -2631,7 +2646,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 87.76
+        "at": 87.76,
+        "judged": true
        }
       ],
       "judge": {
@@ -3074,7 +3090,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 43.17
+        "at": 43.17,
+        "judged": true
        }
       ],
       "judge": {
@@ -3093,7 +3110,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 48.64
+        "at": 48.64,
+        "judged": true
        }
       ],
       "judge": {
@@ -3112,7 +3130,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 54.82
+        "at": 54.82,
+        "judged": true
        }
       ],
       "judge": {
@@ -3743,7 +3762,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 50.36
+        "at": 50.36,
+        "judged": true
        }
       ],
       "judge": {
@@ -3762,7 +3782,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 54.84
+        "at": 54.84,
+        "judged": true
        }
       ],
       "judge": {
@@ -3781,7 +3802,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 60.18
+        "at": 60.18,
+        "judged": true
        }
       ],
       "judge": {
@@ -3800,7 +3822,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 70.04
+        "at": 70.04,
+        "judged": true
        }
       ],
       "judge": {
@@ -3819,7 +3842,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 80.94
+        "at": 80.94,
+        "judged": true
        }
       ],
       "judge": {
@@ -3838,7 +3862,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 90.86
+        "at": 90.86,
+        "judged": true
        }
       ],
       "judge": {
@@ -4355,13 +4380,15 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 42.69
+        "at": 42.69,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 86.2
+        "at": 86.2,
+        "judged": true
        }
       ],
       "judge": {
@@ -4380,13 +4407,15 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 51.29
+        "at": 51.29,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 92.36
+        "at": 92.36,
+        "judged": true
        }
       ],
       "judge": {
@@ -4405,13 +4434,15 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 55.23
+        "at": 55.23,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 97.86
+        "at": 97.86,
+        "judged": true
        }
       ],
       "judge": {
@@ -4430,7 +4461,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 5,
-        "at": 62.99
+        "at": 62.99,
+        "judged": true
        },
        {
         "attempt": 2,
@@ -4439,12 +4471,7 @@
         "at": 97.86
        }
       ],
-      "judge": {
-       "model": "claude-sonnet-5-5",
-       "rubric": "supported@f505050c3394",
-       "score": 0.2,
-       "advisory": true
-      }
+      "judge": null
      },
      {
       "gate": "G3_supported_5",
@@ -5264,13 +5291,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 57.76
+        "at": 57.76,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 1,
-        "at": 126.58
+        "at": 126.58,
+        "judged": true
        }
       ],
       "judge": {
@@ -5289,13 +5318,15 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 61.92
+        "at": 61.92,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 134.2
+        "at": 134.2,
+        "judged": true
        }
       ],
       "judge": {
@@ -5314,13 +5345,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 69.59
+        "at": 69.59,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 2,
-        "at": 140.69
+        "at": 140.69,
+        "judged": true
        }
       ],
       "judge": {
@@ -5339,13 +5372,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 4,
-        "at": 74.41
+        "at": 74.41,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 3,
-        "at": 147.37
+        "at": 147.37,
+        "judged": true
        }
       ],
       "judge": {
@@ -5364,13 +5399,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 80.53
+        "at": 80.53,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 2,
-        "at": 152.78
+        "at": 152.78,
+        "judged": true
        }
       ],
       "judge": {
@@ -5389,13 +5426,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 86.26
+        "at": 86.26,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 3,
-        "at": 160.19
+        "at": 160.19,
+        "judged": true
        }
       ],
       "judge": {
@@ -6519,13 +6558,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 68.08
+        "at": 68.08,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 1,
-        "at": 146.01
+        "at": 146.01,
+        "judged": true
        }
       ],
       "judge": {
@@ -6544,13 +6585,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 6,
-        "at": 73.12
+        "at": 73.12,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 1,
-        "at": 152.14
+        "at": 152.14,
+        "judged": true
        }
       ],
       "judge": {
@@ -6569,13 +6612,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 79.06
+        "at": 79.06,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 158.89
+        "at": 158.89,
+        "judged": true
        }
       ],
       "judge": {
@@ -6594,13 +6639,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 84.75
+        "at": 84.75,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 164.02
+        "at": 164.02,
+        "judged": true
        }
       ],
       "judge": {
@@ -6619,13 +6666,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 90.82
+        "at": 90.82,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 3,
-        "at": 171.22
+        "at": 171.22,
+        "judged": true
        }
       ],
       "judge": {
@@ -6644,13 +6693,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 4,
-        "at": 97.91
+        "at": 97.91,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 1,
-        "at": 175.6
+        "at": 175.6,
+        "judged": true
        }
       ],
       "judge": {
@@ -7244,7 +7295,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 71.13
+        "at": 71.13,
+        "judged": true
        }
       ],
       "judge": {
@@ -7263,7 +7315,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 77.41
+        "at": 77.41,
+        "judged": true
        }
       ],
       "judge": {
@@ -7282,7 +7335,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 84.43
+        "at": 84.43,
+        "judged": true
        }
       ],
       "judge": {
@@ -7301,7 +7355,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 90.87
+        "at": 90.87,
+        "judged": true
        }
       ],
       "judge": {
@@ -7320,7 +7375,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 99.72
+        "at": 99.72,
+        "judged": true
        }
       ],
       "judge": {
@@ -7935,7 +7991,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 55.88
+        "at": 55.88,
+        "judged": true
        }
       ],
       "judge": {
@@ -7954,7 +8011,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 65.83
+        "at": 65.83,
+        "judged": true
        }
       ],
       "judge": {
@@ -7973,7 +8031,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 69.8
+        "at": 69.8,
+        "judged": true
        }
       ],
       "judge": {
@@ -7992,7 +8051,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 73.45
+        "at": 73.45,
+        "judged": true
        }
       ],
       "judge": {
@@ -8011,7 +8071,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 79.17
+        "at": 79.17,
+        "judged": true
        }
       ],
       "judge": {
@@ -8551,7 +8612,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 54.18
+        "at": 54.18,
+        "judged": true
        }
       ],
       "judge": {
@@ -8570,7 +8632,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 4,
-        "at": 62.46
+        "at": 62.46,
+        "judged": true
        }
       ],
       "judge": {
@@ -8589,7 +8652,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 66.81
+        "at": 66.81,
+        "judged": true
        }
       ],
       "judge": {
@@ -8608,7 +8672,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 73.66
+        "at": 73.66,
+        "judged": true
        }
       ],
       "judge": {
@@ -8627,7 +8692,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 79.93
+        "at": 79.93,
+        "judged": true
        }
       ],
       "judge": {
@@ -8646,7 +8712,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 84.45
+        "at": 84.45,
+        "judged": true
        }
       ],
       "judge": {
@@ -9315,7 +9382,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 66.87
+        "at": 66.87,
+        "judged": true
        }
       ],
       "judge": {
@@ -9334,7 +9402,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 73.05
+        "at": 73.05,
+        "judged": true
        }
       ],
       "judge": {
@@ -9353,7 +9422,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 76.84
+        "at": 76.84,
+        "judged": true
        }
       ],
       "judge": {
@@ -9372,7 +9442,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 85.5
+        "at": 85.5,
+        "judged": true
        }
       ],
       "judge": {
@@ -9391,7 +9462,8 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 91.65
+        "at": 91.65,
+        "judged": true
        }
       ],
       "judge": {
@@ -9410,7 +9482,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 97.76
+        "at": 97.76,
+        "judged": true
        }
       ],
       "judge": {
@@ -10084,13 +10157,15 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 61.81
+        "at": 61.81,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 1,
-        "at": 125.63
+        "at": 125.63,
+        "judged": true
        }
       ],
       "judge": {
@@ -10109,13 +10184,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 4,
-        "at": 68.79
+        "at": 68.79,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 131.41
+        "at": 131.41,
+        "judged": true
        }
       ],
       "judge": {
@@ -10134,13 +10211,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 75.95
+        "at": 75.95,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 136.49
+        "at": 136.49,
+        "judged": true
        }
       ],
       "judge": {
@@ -10159,13 +10238,15 @@
         "attempt": 1,
         "verdict": "pass",
         "findings": 0,
-        "at": 80.21
+        "at": 80.21,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "pass",
         "findings": 0,
-        "at": 140.85
+        "at": 140.85,
+        "judged": true
        }
       ],
       "judge": {
@@ -10184,13 +10265,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 86.75
+        "at": 86.75,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 1,
-        "at": 147.43
+        "at": 147.43,
+        "judged": true
        }
       ],
       "judge": {
@@ -12240,7 +12323,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 51.78
+        "at": 51.78,
+        "judged": true
        }
       ],
       "judge": {
@@ -12259,7 +12343,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 58.54
+        "at": 58.54,
+        "judged": true
        }
       ],
       "judge": {
@@ -13609,7 +13694,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 47.27
+        "at": 47.27,
+        "judged": true
        }
       ],
       "judge": {
@@ -13628,7 +13714,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 52.6
+        "at": 52.6,
+        "judged": true
        }
       ],
       "judge": {
@@ -13647,7 +13734,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 59.97
+        "at": 59.97,
+        "judged": true
        }
       ],
       "judge": {
@@ -14291,7 +14379,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 61.02
+        "at": 61.02,
+        "judged": true
        }
       ],
       "judge": {
@@ -14310,7 +14399,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 2,
-        "at": 66.84
+        "at": 66.84,
+        "judged": true
        }
       ],
       "judge": {
@@ -14329,7 +14419,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 74.55
+        "at": 74.55,
+        "judged": true
        }
       ],
       "judge": {
@@ -14348,7 +14439,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 80.36
+        "at": 80.36,
+        "judged": true
        }
       ],
       "judge": {
@@ -14367,7 +14459,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 85.67
+        "at": 85.67,
+        "judged": true
        }
       ],
       "judge": {
@@ -14952,7 +15045,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 1,
-        "at": 67.99
+        "at": 67.99,
+        "judged": true
        }
       ],
       "judge": {
@@ -14971,7 +15065,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 3,
-        "at": 75.85
+        "at": 75.85,
+        "judged": true
        }
       ],
       "judge": {
@@ -14990,7 +15085,8 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 4,
-        "at": 84.35
+        "at": 84.35,
+        "judged": true
        }
       ],
       "judge": {
@@ -15454,13 +15550,15 @@
         "attempt": 1,
         "verdict": "fail",
         "findings": 5,
-        "at": 36.03
+        "at": 36.03,
+        "judged": true
        },
        {
         "attempt": 2,
         "verdict": "fail",
         "findings": 3,
-        "at": 60.87
+        "at": 60.87,
+        "judged": true
        }
       ],
       "judge": {
@@ -15485,7 +15583,8 @@
         "attempt": 2,
         "verdict": "fail",
         "findings": 2,
-        "at": 68.09
+        "at": 68.09,
+        "judged": true
        }
       ],
       "judge": {
@@ -15910,7 +16009,8 @@
         "attempt": 2,
         "verdict": "fail",
         "findings": 1,
-        "at": 39.85
+        "at": 39.85,
+        "judged": true
        }
       ],
       "judge": {
