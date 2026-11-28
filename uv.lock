@@ -376,21 +376,14 @@ wheels = [
 [[package]]
 name = "gateledger"
 version = "0.1.0"
-source = { editable = "../gateledger" }
+source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "pydantic" },
 ]
-
-[package.metadata]
-requires-dist = [
-    { name = "anthropic", marker = "extra == 'anthropic'", specifier = ">=1.0" },
-    { name = "anthropic", marker = "extra == 'dev'", specifier = ">=1.0" },
-    { name = "mypy", marker = "extra == 'dev'", specifier = ">=2.4" },
-    { name = "pydantic", specifier = ">=2.7" },
-    { name = "pytest", marker = "extra == 'dev'", specifier = ">=8" },
-    { name = "ruff", marker = "extra == 'dev'", specifier = ">=0.17" },
+sdist = { url = "https://files.pythonhosted.org/packages/e1/7c/004ec5d6f7a0683849c0d65cee0cfdc58b677ea28db10e32e9f87447b895/gateledger-0.1.0.tar.gz", hash = "sha256:77d3b46576d91721bfbcf3b6e94e6c352601e1f0360c3d1c549a3d280934ed37", size = 64271, upload-time = "2026-11-28T11:06:32.661Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/34/83/c6bf6ede3d279280bf05fa7e3883ad28f2c0be427bfd7f5c6ac72a0ac580/gateledger-0.1.0-py3-none-any.whl", hash = "sha256:131944ded49dcbbd8035016619acebc4da678e6ce84c08ed7ee928db805d47b0", size = 52619, upload-time = "2026-11-28T11:06:31.418Z" },
 ]
-provides-extras = ["anthropic", "dev"]
 
 [[package]]
 name = "h11"
@@ -451,7 +444,7 @@ dev = [
 requires-dist = [
     { name = "anthropic", extras = ["bedrock"], marker = "extra == 'bedrock'", specifier = ">=1.0" },
     { name = "fastembed" },
-    { name = "gateledger", editable = "../gateledger" },
+    { name = "gateledger", specifier = ">=0.1.0" },
     { name = "lancedb", specifier = ">=0.41" },
     { name = "mypy", marker = "extra == 'dev'", specifier = ">=2.4" },
     { name = "pyarrow" },

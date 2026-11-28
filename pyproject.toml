@@ -10,7 +10,7 @@ requires-python = ">=3.12"
 license = "MIT"
 license-files = ["LICENSE"]
 dependencies = [
-    "gateledger",          # PyPI へ出すまでは下の [tool.uv.sources] で隣の作業場所を使う
+    "gateledger>=0.1.0",
     "pymupdf",
     "lancedb>=0.41",
     "pyarrow",
@@ -20,9 +20,6 @@ dependencies = [
 [project.optional-dependencies]
 bedrock = ["anthropic[bedrock]>=1.0"]
 dev = ["pytest>=8", "ruff>=0.17", "mypy>=2.4"]  # 開発と CI の版は uv.lock で固定する
-
-[tool.uv.sources]
-gateledger = { path = "../gateledger", editable = true }  # PyPI へ出すまでは隣の作業場所を使う (CI も隣に取り出す)
 
 [project.scripts]
 hozen = "hozen.cli:main"

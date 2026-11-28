@@ -1,21 +1,11 @@
 # push と pull request のたびに、書き方・型検査・テストを回す。版は uv.lock で固定する (gateledger の ci.yml を写した物)。
-# gateledger は PyPI へ出すまで ../gateledger を使うので、2 つのリポジトリを隣に取り出す。
 name: CI
 on: [push, pull_request]
 jobs:
   check:
     runs-on: ubuntu-latest
-    defaults:
-      run:
-        working-directory: maint-agent
     steps:
       - uses: actions/checkout@v4
-        with:
-          path: maint-agent
-      - uses: actions/checkout@v4
-        with:
-          repository: ${{ github.repository_owner }}/gateledger
-          path: gateledger
       - uses: astral-sh/setup-uv@v6
         with:
           python-version: "3.12"

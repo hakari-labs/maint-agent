@@ -50,7 +50,7 @@ In English: a QA agent over 18 public U.S. Army maintenance manuals that returns
 ## 取り込みと検索
 
 ```bash
-VIRTUAL_ENV=.venv uv pip install -e ../gateledger -e ".[bedrock,dev]"   # CI は uv.lock の版で uv sync --locked
+uv sync --locked --extra bedrock --extra dev   # gateledger は PyPI から入る (CI も同じ)
 export CUDA_VISIBLE_DEVICES=""                # 埋め込みは CPU で動かす
 .venv/bin/hozen ingest                        # I1〜I4: 18 冊 → data/ingest/<slug>/ (LLM なし・約 40 秒)
 .venv/bin/hozen flow                          # I3b: 流れ図の頁を claude -p で分岐に (結果のある頁は飛ばす)
