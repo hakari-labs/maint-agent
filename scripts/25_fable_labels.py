@@ -4,15 +4,17 @@
 採点役とは別のモデル 1 つ (Fable 5.2) が、採点役の判定と合議のラベルを見ずに付けたラベルに替える。人のラベルではないので、
 出どころは合議と同じ `source: "model_panel"` (gateledger は既定で止める権限を与えない) で書き、「人のラベル」とは書かない。
 
-ラベルの正本は eval/judge_labels150_fable.json の `labels` (1 件に judged_fp・label・first_pass・uncertain・note・recheck)。
+ラベルの正本は eval/judge_labels150_fable.json の `labels` (1 件に judged_fp・label・uncertain・note・recheck)。
 ラベルは読んで付けた物で、プログラムを回しても作り直せないので git に置く (合議の 1 件ずつのラベルは data/ にしか無い)。
-- first_pass: 採点役の判定を見る前に付けて凍結した答え (控えの指紋は frozen。回すたびに first_pass から作り直して照らす)。
-- label: 校正に使う答え。first_pass に、盲検を解いた後の当て直し (RECHECK・13 件を不合格へ) を入れた物。両方の数字を出す。
+- label: 採点役の判定を見る前に付けて凍結した答え (控えの指紋は frozen。回すたびに label から作り直して照らす)。
+  校正と見出しの数字に使うのはこれ (HEADLINE)。
+- recheck: 盲検を解いた後の当て直し (RECHECK) で不合格へ直す件に、その理由を書く (13 件)。label は変えない。
+  当て直しを入れた答えの数字は、線の当て損ねが結論を変えない事を見るための参考 (judge_vs_fable_rechecked)。
 この道具はその `labels` から:
 - data/review/labels_fable_supported.jsonl (gateledger calibrate が読む形) を書き、
 - 採点役との一致率・κ・95% 区間 (主張の単位 = gateledger の計算、問いの単位 = hozen.metrics.cluster_bootstrap_ci)・混同行列と、
   参考の数字 (前の合議との κ・迷わなかった件だけの κ) を eval/judge_labels150_fable.json に書き直す。
-台帳 (data/runs/calibration/calibrations.jsonl) には書かない。校正の記録を Fable のラベルに替える時は、別に
+台帳 (data/runs/calibration/calibrations.jsonl) には書かない。校正の記録に足す時は、別に
 `gateledger calibrate rubrics/supported.md data/review/labels_fable_supported.jsonl --model claude-sonnet-5-5 --dir data/runs` を回す。
 
 使い方: .venv/bin/python -I scripts/25_fable_labels.py                  # labels から数字を書き直す
@@ -40,6 +42,9 @@ JUDGE = "claude-sonnet-5-5"
 
 WHAT = ("採点役の校正のラベル 150 件を、合議の代わりに、採点役とは別のモデル 1 つ (Fable 5.2) が 1 人で付け直した (silver)。"
         "人のラベルではない")
+HEADLINE = ("見出しと校正に使うのは、盲検のまま凍結した label (judge_vs_fable)。採点役の判定を見る前に指紋を取った答えで、"
+            "採点役から独立なのはこれだけ。盲検を解いた後の当て直し (recheck) を入れた数字 (judge_vs_fable_rechecked) は、"
+            "13 件のうち 11 件が採点役と同じ側へ動くので見出しにしない。どちらでも κ は線 0.6 に届かない")
 BLIND = {
     "shown": "問い・主張 (原因・理由・次の確認)・引用・前後の文・基準 (rubrics/supported.md) だけ。"
              "data/review/judge_items.jsonl からこの欄だけを抜いた入力を作って読んだ",
@@ -57,10 +62,10 @@ RECHECK = {
         "H: 症状から原因を聞く問い (A・C) で、引いた箇所のどこにも問いの症状 (見出し・最初の箱・症状を名指しする文) が無ければ不合格",
         "V: 「別の症状の流れ図にも載っている」と名指しした表や流れ図の名前が、引いた箇所に無ければ不合格 (凍結前に 016・094・106 に当てた線)",
     ],
-    "how": "first_pass で合格にした 99 件の全部に、採点役の判定を並べずに、引いた箇所の見出しの行と頭の行だけを出して当てた。"
-           "変えたのは H と V に当たる件だけで、合格から不合格への向きだけ。ほかの食い違い (採点役の方が細かい読みの件) は first_pass のまま",
-    "caveat": "当て直しは盲検ではない (採点役が厳しい側に食い違うと知った後)。採点役から独立な数字は first_pass の方で、"
-              "当て直した label の一致は、その分だけ高く出る向きの偏りがあり得る",
+    "how": "盲検で合格にした 99 件の全部に、採点役の判定を並べずに、引いた箇所の見出しの行と頭の行だけを出して当てた。"
+           "変えたのは H と V に当たる件だけで、合格から不合格への向きだけ。ほかの食い違い (採点役の方が細かい読みの件) は盲検のまま",
+    "caveat": "当て直しは盲検ではない (採点役が厳しい側に食い違うと知った後)。採点役から独立な数字は盲検の label の方で、"
+              "当て直しを入れた一致は、その分だけ高く出る向きの偏りがあり得る。校正にも見出しにも使わない",
 }
 POLICY = [
     "基準 (rubrics/supported.md) をそのまま当てた。迷う所の線は次の通りに決め、迷った件には uncertain を付けた",
@@ -77,7 +82,8 @@ POLICY = [
 ]
 LIMITS = [
     "係は LLM 1 つで、人は見ていない。同じ読みの癖があれば、そのまま数字に入る",
-    "first_pass には線の当て損ねが 13 件あった (recheck)。1 回読みの係は、同じ問いの隣の件の文脈を持ち越す",
+    ("盲検の label には、自分で決めた線の当て損ねが 13 件ある (recheck)。1 回読みの係は、同じ問いの隣の件の文脈を持ち越す。"
+     "直した答えで測っても結論は同じ (judge_vs_fable_rechecked)"),
     ("迷った件 (uncertain) が多い。線 (policy) を厳しい側に引けば不合格が増え、採点役との一致は上がる向きに動く。"
      "基準の文だけでは決まらない幅があるという事で、採点役の κ はこの幅ごと読む"),
     "150 件は開発用の 35 問の主張で、同じ問いの主張は似る。問いの単位の区間 (kappa_ci_by_question) の方が広い",
@@ -112,13 +118,13 @@ def import_tsv(path: Path, items: list[dict[str, Any]]) -> list[dict[str, Any]]:
     if sorted(got) != [f"{i:03d}" for i in range(1, len(items) + 1)]:
         raise ValueError(f"控えは {len(got)} 件で、判定の {len(items)} 件と合いません")
     return [{"n": i, "judged_fp": item["judged_fp"], "question_id": item["question_id"], "label": got[f"{i:03d}"][0],
-             "first_pass": got[f"{i:03d}"][0], "uncertain": got[f"{i:03d}"][1], "note": got[f"{i:03d}"][2], "recheck": None}
+             "uncertain": got[f"{i:03d}"][1], "note": got[f"{i:03d}"][2], "recheck": None}
             for i, item in enumerate(items, 1)]
 
 
 def frozen_sha(labels: list[dict[str, Any]]) -> str:
-    """first_pass から凍結した控え (TSV) を作り直した時の指紋。frozen と違えば、凍結の後に first_pass かメモが変わっている。"""
-    text = "".join(f"{x['n']:03d}\t{x['first_pass']}\t{int(x['uncertain'])}\t{x['note']}\n" for x in labels)
+    """label から凍結した控え (TSV) を作り直した時の指紋。frozen と違えば、凍結の後に label かメモが変わっている。"""
+    text = "".join(f"{x['n']:03d}\t{x['label']}\t{int(x['uncertain'])}\t{x['note']}\n" for x in labels)
     return hashlib.sha256(text.encode("utf-8")).hexdigest()
 
 
@@ -140,23 +146,23 @@ def main() -> None:
     if [x["judged_fp"] for x in labels] != [i["judged_fp"] for i in items]:
         raise ValueError("labels の並びが data/review/judge_items.jsonl と合いません")
     if frozen_sha(labels) != frozen["sha256"]:
-        raise ValueError("first_pass かメモが、凍結した控えと違います (凍結の後に変えない。直すのは label と recheck だけ)")
+        raise ValueError("label かメモが、凍結した控えと違います (凍結の後に変えない。当て直しは recheck に理由を書く)")
     for x in labels:
-        if (x["label"] != x["first_pass"]) != bool(x["recheck"]) or (x["recheck"] and x["label"] != "fail"):
-            raise ValueError(f"件 {x['n']}: label を first_pass から変えるのは不合格への当て直しだけで、recheck に理由を書く")
+        if x["recheck"] and x["label"] != "pass":
+            raise ValueError(f"件 {x['n']}: 当て直し (recheck) は、盲検で合格にした件を不合格へ直す向きだけ")
 
     jsonl = REVIEW / f"labels_fable_{rubric.split('@')[0]}.jsonl"
     with jsonl.open("w", encoding="utf-8") as f:
         for x in labels:
             judge = by_fp[x["judged_fp"]]["verdict"]
             f.write(json.dumps({"judged_fp": x["judged_fp"], "label": x["label"], "source": "model_panel", "labeler": LABELER,
-                                "judge": judge, "agree": x["label"] == judge, "first_pass": x["first_pass"],
+                                "judge": judge, "agree": x["label"] == judge,
                                 "recheck": x["recheck"], "uncertain": x["uncertain"], "note": x["note"],
                                 "question_id": x["question_id"], "at": frozen["at"]}, ensure_ascii=False) + "\n")
 
     qids = [x["question_id"] for x in labels]
     fable: list[Label] = [x["label"] for x in labels]
-    first: list[Label] = [x["first_pass"] for x in labels]
+    rechecked: list[Label] = ["fail" if x["recheck"] else x["label"] for x in labels]
     changed = [x["n"] for x in labels if x["recheck"]]
     judge_v: list[Label] = [by_fp[x["judged_fp"]]["verdict"] for x in labels]
     sure = [k for k, x in enumerate(labels) if not x["uncertain"]]
@@ -171,10 +177,10 @@ def main() -> None:
         "what": WHAT, "labeler": LABELER, "rubric": rubric, "labels_file": str(jsonl.relative_to(ROOT)), "n": len(labels),
         "labelers": {"single": "claude-fable-5-2"}, "replaces": "eval/judge_labels150_panel.json (Opus 5.5 と Sonnet 5.5 の合議)",
         "why": "合議の係の片方が採点役と同じ Sonnet 5.5 で、採点役との独立が弱かった (2026-11-28 の裁定で合議をやめた)",
-        "blind": BLIND, "policy": POLICY, "limits": LIMITS, "frozen": frozen,
+        "headline": HEADLINE, "blind": BLIND, "policy": POLICY, "limits": LIMITS, "frozen": frozen,
         "recheck": {**RECHECK, "n_changed": len(changed), "changed": changed,
                     "changed_judge_verdict": dict(Counter(judge_v[n - 1] for n in changed))},
-        "fable_label": dict(Counter(fable)), "fable_label_first_pass": dict(Counter(first)),
+        "fable_label": dict(Counter(fable)), "fable_label_rechecked": dict(Counter(rechecked)),
         "judge_verdict": dict(Counter(judge_v)),
         "uncertain": {"n": len(unsure), "label": dict(Counter(fable[k] for k in unsure)),
                       "what": "線 (policy) の引き方で答えが変わり得ると、付けた時に印を付けた件"},
@@ -184,9 +190,9 @@ def main() -> None:
             **pick(judge_v, every, "confusion_rows_fable_cols_judge"), "source": "model_panel",
             "block_power": "なし (人のラベルでない校正には既定で止める権限を与えない。κ も止める権限の線 0.6 に届かない)",
         },
-        "judge_vs_fable_first_pass": {
-            "note": "盲検のまま凍結した first_pass と採点役。採点役から独立な数字はこちら",
-            **pick(judge_v, every, "confusion_rows_fable_cols_judge", first),
+        "judge_vs_fable_rechecked": {
+            "note": "参考。盲検を解いた後の当て直し (recheck) を入れた答えと採点役。盲検ではないので、校正にも見出しにも使わない",
+            **pick(judge_v, every, "confusion_rows_fable_cols_judge", rechecked),
         },
         "judge_vs_fable_by_uncertain": {
             "note": "参考。迷わなかった件だけ・迷った件だけに分けた採点役との一致",
@@ -202,19 +208,25 @@ def main() -> None:
         summary["fable_vs_panel"] = {
             "note": "参考。前の合議 (Opus 5.5 と Sonnet 5.5・割れた件は Opus が裁いた) の最終のラベルと、係ごとの答えとの一致",
             "final": pick([panel[fp]["label"] for fp in fps], every, "confusion_rows_fable_cols_panel"),
-            "final_first_pass": pick([panel[fp]["label"] for fp in fps], every, "confusion_rows_fable_cols_panel", first),
+            "final_rechecked": pick([panel[fp]["label"] for fp in fps], every, "confusion_rows_fable_cols_panel", rechecked),
             "A_opus": pick([yn[panel[fp]["a"]["answer"]] for fp in fps], every, "confusion_rows_fable_cols_A"),
             "B_sonnet": pick([yn[panel[fp]["b"]["answer"]] for fp in fps], every, "confusion_rows_fable_cols_B"),
             "panel_label": dict(Counter(panel[fp]["label"] for fp in fps)),
             "three_way": dict(Counter(f"fable={fable[k]}・panel={panel[fp]['label']}・judge={judge_v[k]}"
                                       for k, fp in enumerate(fps))),
         }
-    elif "fable_vs_panel" in old:
-        summary["fable_vs_panel"] = old["fable_vs_panel"]  # 合議の 1 件ずつのラベル (data/) が手元に無い時は前の値を残す
+        summary["judge_vs_panel"] = {
+            "note": "参考。前の合議・係ごとの答えと採点役 (κ は eval/judge_labels150_panel.json と同じ計算で、問いの単位の区間を足した)",
+            "final": pick(judge_v, every, "confusion_rows_panel_cols_judge", [panel[fp]["label"] for fp in fps]),
+            "A_opus": pick(judge_v, every, "confusion_rows_A_cols_judge", [yn[panel[fp]["a"]["answer"]] for fp in fps]),
+            "B_sonnet": pick(judge_v, every, "confusion_rows_B_cols_judge", [yn[panel[fp]["b"]["answer"]] for fp in fps]),
+        }
+    else:  # 合議の 1 件ずつのラベル (data/) が手元に無い時は前の値を残す
+        summary |= {k: old[k] for k in ("fable_vs_panel", "judge_vs_panel") if k in old}
     summary["cli_calls"] = {"claude": 0, "codex": 0}
     summary["labels"] = labels
     OUT.write_text(json.dumps(summary, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
-    for name in ("judge_vs_fable", "judge_vs_fable_first_pass"):
+    for name in ("judge_vs_fable", "judge_vs_fable_rechecked"):
         j = summary[name]
         print(f"{name}: 一致 {j['agreement']} · κ {j['kappa']} {j['kappa_ci']} (問いの単位 {j['kappa_ci_by_question']}) · "
               f"{j['confusion_rows_fable_cols_judge']}")

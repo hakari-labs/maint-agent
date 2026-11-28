@@ -9,6 +9,7 @@
  },
  "replaces": "eval/judge_labels150_panel.json (Opus 5.5 と Sonnet 5.5 の合議)",
  "why": "合議の係の片方が採点役と同じ Sonnet 5.5 で、採点役との独立が弱かった (2026-11-28 の裁定で合議をやめた)",
+ "headline": "見出しと校正に使うのは、盲検のまま凍結した label (judge_vs_fable)。採点役の判定を見る前に指紋を取った答えで、採点役から独立なのはこれだけ。盲検を解いた後の当て直し (recheck) を入れた数字 (judge_vs_fable_rechecked) は、13 件のうち 11 件が採点役と同じ側へ動くので見出しにしない。どちらでも κ は線 0.6 に届かない",
  "blind": {
   "shown": "問い・主張 (原因・理由・次の確認)・引用・前後の文・基準 (rubrics/supported.md) だけ。data/review/judge_items.jsonl からこの欄だけを抜いた入力を作って読んだ",
   "hidden_until_frozen": "採点役の判定と指摘、合議のラベルと理由、合議の要約の数字",
@@ -26,7 +27,7 @@
  ],
  "limits": [
   "係は LLM 1 つで、人は見ていない。同じ読みの癖があれば、そのまま数字に入る",
-  "first_pass には線の当て損ねが 13 件あった (recheck)。1 回読みの係は、同じ問いの隣の件の文脈を持ち越す",
+  "盲検の label には、自分で決めた線の当て損ねが 13 件ある (recheck)。1 回読みの係は、同じ問いの隣の件の文脈を持ち越す。直した答えで測っても結論は同じ (judge_vs_fable_rechecked)",
   "迷った件 (uncertain) が多い。線 (policy) を厳しい側に引けば不合格が増え、採点役との一致は上がる向きに動く。基準の文だけでは決まらない幅があるという事で、採点役の κ はこの幅ごと読む",
   "150 件は開発用の 35 問の主張で、同じ問いの主張は似る。問いの単位の区間 (kappa_ci_by_question) の方が広い"
  ],
@@ -41,8 +42,8 @@
    "H: 症状から原因を聞く問い (A・C) で、引いた箇所のどこにも問いの症状 (見出し・最初の箱・症状を名指しする文) が無ければ不合格",
    "V: 「別の症状の流れ図にも載っている」と名指しした表や流れ図の名前が、引いた箇所に無ければ不合格 (凍結前に 016・094・106 に当てた線)"
   ],
-  "how": "first_pass で合格にした 99 件の全部に、採点役の判定を並べずに、引いた箇所の見出しの行と頭の行だけを出して当てた。変えたのは H と V に当たる件だけで、合格から不合格への向きだけ。ほかの食い違い (採点役の方が細かい読みの件) は first_pass のまま",
-  "caveat": "当て直しは盲検ではない (採点役が厳しい側に食い違うと知った後)。採点役から独立な数字は first_pass の方で、当て直した label の一致は、その分だけ高く出る向きの偏りがあり得る",
+  "how": "盲検で合格にした 99 件の全部に、採点役の判定を並べずに、引いた箇所の見出しの行と頭の行だけを出して当てた。変えたのは H と V に当たる件だけで、合格から不合格への向きだけ。ほかの食い違い (採点役の方が細かい読みの件) は盲検のまま",
+  "caveat": "当て直しは盲検ではない (採点役が厳しい側に食い違うと知った後)。採点役から独立な数字は盲検の label の方で、当て直しを入れた一致は、その分だけ高く出る向きの偏りがあり得る。校正にも見出しにも使わない",
   "n_changed": 13,
   "changed": [
    38,
@@ -65,12 +66,12 @@
   }
  },
  "fable_label": {
-  "fail": 64,
-  "pass": 86
- },
- "fable_label_first_pass": {
   "fail": 51,
   "pass": 99
+ },
+ "fable_label_rechecked": {
+  "fail": 64,
+  "pass": 86
  },
  "judge_verdict": {
   "fail": 102,
@@ -79,44 +80,13 @@
  "uncertain": {
   "n": 68,
   "label": {
-   "fail": 31,
-   "pass": 37
+   "fail": 29,
+   "pass": 39
   },
   "what": "線 (policy) の引き方で答えが変わり得ると、付けた時に印を付けた件"
  },
  "judge_vs_fable": {
   "how": "gateledger.calibration.measure (gateledger calibrate と同じ計算・主張の単位の引き直し 2000 回) と hozen.metrics.cluster_bootstrap_ci (問いの単位の引き直し 5000 回)。台帳には記録していない",
-  "n": 150,
-  "agreement": 0.7067,
-  "kappa": 0.4428,
-  "kappa_ci": [
-   0.3192,
-   0.566
-  ],
-  "kappa_ci_by_question": [
-   0.297,
-   0.5912
-  ],
-  "agreement_ci_by_question": [
-   0.6067,
-   0.7974
-  ],
-  "questions": 35,
-  "confusion_rows_fable_cols_judge": {
-   "pass": {
-    "pass": 45,
-    "fail": 41
-   },
-   "fail": {
-    "pass": 3,
-    "fail": 61
-   }
-  },
-  "source": "model_panel",
-  "block_power": "なし (人のラベルでない校正には既定で止める権限を与えない。κ も止める権限の線 0.6 に届かない)"
- },
- "judge_vs_fable_first_pass": {
-  "note": "盲検のまま凍結した first_pass と採点役。採点役から独立な数字はこちら",
   "n": 150,
   "agreement": 0.6467,
   "kappa": 0.3663,
@@ -142,63 +112,94 @@
     "pass": 1,
     "fail": 50
    }
+  },
+  "source": "model_panel",
+  "block_power": "なし (人のラベルでない校正には既定で止める権限を与えない。κ も止める権限の線 0.6 に届かない)"
+ },
+ "judge_vs_fable_rechecked": {
+  "note": "参考。盲検を解いた後の当て直し (recheck) を入れた答えと採点役。盲検ではないので、校正にも見出しにも使わない",
+  "n": 150,
+  "agreement": 0.7067,
+  "kappa": 0.4428,
+  "kappa_ci": [
+   0.3192,
+   0.566
+  ],
+  "kappa_ci_by_question": [
+   0.297,
+   0.5912
+  ],
+  "agreement_ci_by_question": [
+   0.6067,
+   0.7974
+  ],
+  "questions": 35,
+  "confusion_rows_fable_cols_judge": {
+   "pass": {
+    "pass": 45,
+    "fail": 41
+   },
+   "fail": {
+    "pass": 3,
+    "fail": 61
+   }
   }
  },
  "judge_vs_fable_by_uncertain": {
   "note": "参考。迷わなかった件だけ・迷った件だけに分けた採点役との一致",
   "sure": {
    "n": 82,
-   "agreement": 0.8659,
-   "kappa": 0.7304,
+   "agreement": 0.7805,
+   "kappa": 0.556,
    "kappa_ci": [
-    0.5732,
-    0.8544
+    0.3902,
+    0.705
    ],
    "kappa_ci_by_question": [
-    0.532,
-    0.878
+    0.3178,
+    0.7538
    ],
    "agreement_ci_by_question": [
-    0.7763,
-    0.9405
+    0.6709,
+    0.8824
    ],
    "questions": 33,
    "confusion_rows_fable_cols_judge": {
     "pass": {
-     "pass": 40,
-     "fail": 9
+     "pass": 42,
+     "fail": 18
     },
     "fail": {
-     "pass": 2,
-     "fail": 31
+     "pass": 0,
+     "fail": 22
     }
    }
   },
   "uncertain": {
    "n": 68,
-   "agreement": 0.5147,
-   "kappa": 0.0952,
+   "agreement": 0.4853,
+   "kappa": 0.0818,
    "kappa_ci": [
-    -0.0213,
-    0.2287
+    -0.0272,
+    0.2059
    ],
    "kappa_ci_by_question": [
-    -0.0352,
-    0.2936
+    -0.0392,
+    0.2695
    ],
    "agreement_ci_by_question": [
-    0.3467,
-    0.6875
+    0.3143,
+    0.6667
    ],
    "questions": 26,
    "confusion_rows_fable_cols_judge": {
     "pass": {
      "pass": 5,
-     "fail": 32
+     "fail": 34
     },
     "fail": {
      "pass": 1,
-     "fail": 30
+     "fail": 28
     }
    }
   }
@@ -206,34 +207,6 @@
  "fable_vs_panel": {
   "note": "参考。前の合議 (Opus 5.5 と Sonnet 5.5・割れた件は Opus が裁いた) の最終のラベルと、係ごとの答えとの一致",
   "final": {
-   "n": 150,
-   "agreement": 0.76,
-   "kappa": 0.5407,
-   "kappa_ci": [
-    0.4236,
-    0.6495
-   ],
-   "kappa_ci_by_question": [
-    0.3828,
-    0.696
-   ],
-   "agreement_ci_by_question": [
-    0.6626,
-    0.8491
-   ],
-   "questions": 35,
-   "confusion_rows_fable_cols_panel": {
-    "pass": {
-     "pass": 51,
-     "fail": 35
-    },
-    "fail": {
-     "pass": 1,
-     "fail": 63
-    }
-   }
-  },
-  "final_first_pass": {
    "n": 150,
    "agreement": 0.6867,
    "kappa": 0.4293,
@@ -261,27 +234,27 @@
     }
    }
   },
-  "A_opus": {
+  "final_rechecked": {
    "n": 150,
-   "agreement": 0.78,
-   "kappa": 0.5766,
+   "agreement": 0.76,
+   "kappa": 0.5407,
    "kappa_ci": [
-    0.4548,
-    0.6848
+    0.4236,
+    0.6495
    ],
    "kappa_ci_by_question": [
-    0.4173,
-    0.7311
+    0.3828,
+    0.696
    ],
    "agreement_ci_by_question": [
-    0.6842,
-    0.8662
+    0.6626,
+    0.8491
    ],
    "questions": 35,
-   "confusion_rows_fable_cols_A": {
+   "confusion_rows_fable_cols_panel": {
     "pass": {
-     "pass": 54,
-     "fail": 32
+     "pass": 51,
+     "fail": 35
     },
     "fail": {
      "pass": 1,
@@ -289,31 +262,59 @@
     }
    }
   },
-  "B_sonnet": {
+  "A_opus": {
    "n": 150,
-   "agreement": 0.72,
-   "kappa": 0.4701,
+   "agreement": 0.7067,
+   "kappa": 0.4595,
    "kappa_ci": [
-    0.3547,
-    0.5863
+    0.3533,
+    0.5781
    ],
    "kappa_ci_by_question": [
-    0.3168,
-    0.6329
+    0.2998,
+    0.6248
    ],
    "agreement_ci_by_question": [
-    0.6159,
-    0.8182
+    0.6,
+    0.8086
+   ],
+   "questions": 35,
+   "confusion_rows_fable_cols_A": {
+    "pass": {
+     "pass": 55,
+     "fail": 44
+    },
+    "fail": {
+     "pass": 0,
+     "fail": 51
+    }
+   }
+  },
+  "B_sonnet": {
+   "n": 150,
+   "agreement": 0.6467,
+   "kappa": 0.3711,
+   "kappa_ci": [
+    0.2763,
+    0.4806
+   ],
+   "kappa_ci_by_question": [
+    0.2286,
+    0.5275
+   ],
+   "agreement_ci_by_question": [
+    0.5355,
+    0.7554
    ],
    "questions": 35,
    "confusion_rows_fable_cols_B": {
     "pass": {
-     "pass": 45,
-     "fail": 41
+     "pass": 46,
+     "fail": 53
     },
     "fail": {
-     "pass": 1,
-     "fail": 63
+     "pass": 0,
+     "fail": 51
     }
    }
   },
@@ -322,13 +323,99 @@
    "pass": 52
   },
   "three_way": {
-   "fable=fail・panel=fail・judge=fail": 61,
+   "fable=fail・panel=fail・judge=fail": 50,
    "fable=pass・panel=pass・judge=fail": 7,
-   "fable=pass・panel=fail・judge=fail": 34,
-   "fable=pass・panel=pass・judge=pass": 44,
-   "fable=pass・panel=fail・judge=pass": 1,
-   "fable=fail・panel=fail・judge=pass": 2,
-   "fable=fail・panel=pass・judge=pass": 1
+   "fable=pass・panel=fail・judge=fail": 45,
+   "fable=pass・panel=pass・judge=pass": 45,
+   "fable=pass・panel=fail・judge=pass": 2,
+   "fable=fail・panel=fail・judge=pass": 1
+  }
+ },
+ "judge_vs_panel": {
+  "note": "参考。前の合議・係ごとの答えと採点役 (κ は eval/judge_labels150_panel.json と同じ計算で、問いの単位の区間を足した)",
+  "final": {
+   "n": 150,
+   "agreement": 0.9333,
+   "kappa": 0.8501,
+   "kappa_ci": [
+    0.7548,
+    0.9318
+   ],
+   "kappa_ci_by_question": [
+    0.7531,
+    0.9307
+   ],
+   "agreement_ci_by_question": [
+    0.8919,
+    0.9704
+   ],
+   "questions": 35,
+   "confusion_rows_panel_cols_judge": {
+    "pass": {
+     "pass": 45,
+     "fail": 7
+    },
+    "fail": {
+     "pass": 3,
+     "fail": 95
+    }
+   }
+  },
+  "A_opus": {
+   "n": 150,
+   "agreement": 0.8733,
+   "kappa": 0.7198,
+   "kappa_ci": [
+    0.5979,
+    0.8352
+   ],
+   "kappa_ci_by_question": [
+    0.5814,
+    0.8403
+   ],
+   "agreement_ci_by_question": [
+    0.8065,
+    0.932
+   ],
+   "questions": 35,
+   "confusion_rows_A_cols_judge": {
+    "pass": {
+     "pass": 42,
+     "fail": 13
+    },
+    "fail": {
+     "pass": 6,
+     "fail": 89
+    }
+   }
+  },
+  "B_sonnet": {
+   "n": 150,
+   "agreement": 0.92,
+   "kappa": 0.8141,
+   "kappa_ci": [
+    0.708,
+    0.9059
+   ],
+   "kappa_ci_by_question": [
+    0.7008,
+    0.9085
+   ],
+   "agreement_ci_by_question": [
+    0.8731,
+    0.9625
+   ],
+   "questions": 35,
+   "confusion_rows_B_cols_judge": {
+    "pass": {
+     "pass": 41,
+     "fail": 5
+    },
+    "fail": {
+     "pass": 7,
+     "fail": 97
+    }
+   }
   }
  },
  "cli_calls": {
@@ -343,7 +430,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "原因は操作手順からの推測で、症状と結ぶ文が無い。「only」も本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -353,7 +439,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "縫い目・金具の応急修理はあるが、窓の覆いが留まらない症状と結ぶ文が無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -363,7 +448,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "破れた窓布が巻いたまま留まらないという因果が本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -373,7 +457,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "強風で開いた覆いが外れるという因果が本文に無い (強風時は閉めて留める、だけ)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -383,7 +466,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図の順と 2.9.2 の a〜f、2.12.4 の警告まで本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -393,7 +475,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "「相が合わないと並列できない」が本文に無い。引いた箇所に負荷ケーブルの流れ図も無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -403,7 +484,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "手順 d〜f は本文どおり。原因は取り付け手順の裏返しだが、問いが負荷ケーブルの取り付けを聞いており、足した専門の事実は無い",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -413,7 +493,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "単相負荷の偏りを並列不良と結ぶ文が無い (主張も自分で認めている)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -423,7 +502,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "表に原因と点検はあるが、始動で蓄圧器の油が戻りあふれるという仕組みは本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -433,7 +511,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "原因と処置は表にあるが、通気が塞がるという仕組みを推測として足している",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -443,7 +520,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図の最初が PANEL LIGHTS switch の試験、Not OK で交換",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -453,7 +529,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図に配線の点検と修理・交換がある (抜き出しは崩れているが読める)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -463,7 +538,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "配線の電圧の確認と、CIM の交換・配線の修理が流れ図にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -473,7 +547,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "「低ブースト圧の原因の一覧」「低ブーストは出力を下げる」が引いた箇所に無い (一覧の見出しが切れている)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -483,7 +556,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "軸受の摩耗→翼の接触→ブースト低下という因果が本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -493,7 +565,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "点検は本文にあるが、「低ブースト圧の原因」と言える見出しが引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -503,7 +574,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "「翼の傷はブーストを下げる」「吸気から入った」・吸気系の清掃が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -513,7 +583,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "中央ハウジングの外の油漏れの点検と「根本の原因も直す」が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -523,7 +592,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "p45 の原因 (マニホールドの漏れ・排気の詰まり) を見る、が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -533,7 +601,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり (オイルクーラの点検・OK なら上位へ・Not OK なら交換)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -543,7 +610,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 1。理由の「ポンプが回らず油圧が出ない」は表の関係を平らに言い直した範囲 (専門の仕組みは足していない)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -553,7 +619,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 2 と、open / Close の食い違いをそのまま述べ、足した事が無い",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -563,7 +628,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "Step 1 (油か系統圧) と油量の確認・補充。理由は表の言葉 (油・圧力) の言い換えの範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -573,7 +637,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 2 と交換。「油が漏れ圧力が届かない」は破裂の意味の言い直しの範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -583,7 +646,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "Step 3 の言い換え (リリーフ弁の設定と系統圧) の範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -593,7 +655,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 4 と洗浄・清掃。「詰まって油が流れない」は言い直しの範囲 (弁は軽い言い足し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -603,7 +664,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "コンセントが二次系統の盤から来ているとは本文に無い (110V からの推測)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -613,7 +673,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "立ち上げ手順からの推測で、コンセントの無電と結ぶ文が無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -623,7 +682,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "排気の間は通常の回路がすべて切れる、と本文にあり、症状に当たる",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -633,7 +691,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "項 1 (研究室全体の無電) の点検と処置は本文どおりで、条件も明示している",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -643,7 +700,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり。試験の手順は抜粋に無いと述べ、足していない",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -653,7 +709,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり。「開いたままの固着など」は例として添えた軽い言い足し",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -663,7 +718,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図と取り外しの (1)〜(13)、けがきの手順まで本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -673,7 +727,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図の最初の点検",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -683,7 +736,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり (締め直し→発電機の試験)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -693,7 +745,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図の Not OK → 不良の部品を交換",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -703,27 +754,24 @@
    "label": "pass",
    "uncertain": true,
    "note": "3 つの流れ図とも故障表示の確認から。「operator level」だけ本文に無い小さな言い足し",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 38,
    "judged_fp": "sha256:88e9c3cf6293464412ef16b9cc8586d60dedfe2f5a8ba2884c7e2a0f3dd6cde9",
    "question_id": "A090",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "3 つの流れ図の該当箇所と Not OK の処置が本文にある",
-   "first_pass": "pass",
    "recheck": "V: 「青・白の煙の流れ図にも出る」と書くが、p208 の切れ端に症状の見出しが無く確かめられない (094 と同じ線)"
   },
   {
    "n": 39,
    "judged_fp": "sha256:da6d61ff88767f43addc1c718d576fc77e40454e615b136bd90773409d5d8fca",
    "question_id": "A090",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図 2 つと PMCS 16 の目詰まり表示が本文にある",
-   "first_pass": "pass",
    "recheck": "V: 「青・白の煙の流れ図にも空気ろ過器の点検がある」と書くが、p208 の切れ端に症状の見出しが無く確かめられない"
   },
   {
@@ -733,17 +781,15 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 41,
    "judged_fp": "sha256:6e678b3667bcf9ef534f75717e471dde1e02de4761c318a67de9ddd4bfeb7da3",
    "question_id": "A090",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": "H: p208 の切れ端に、排気の煙という症状の見出しも言葉も無い (もう 1 つは警告の頁)"
   },
   {
@@ -753,7 +799,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり (数分で消える白煙は正常・消えなければ燃料の種類)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -763,7 +808,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "手順 (30)〜(35) と締め付けの値 210・75・150 ft-lb、振動が伝わるという因果が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -773,7 +817,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 1",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -783,7 +826,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 1 の処置",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -793,7 +835,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "Step 1 の処置と 5-9 の分解の部品が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -803,7 +844,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 2",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -813,7 +853,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図と試験の手順 (開放・導通・交換) は本文どおり。「閉じないと信号が行かない」は言い直しの範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -823,7 +862,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "点検の手順と見る物 (緩み・取付金具・傷) は本文どおり。「緩んだ線が回路を切る」は言い直しの範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -833,7 +871,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -843,7 +880,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図の順と交換は本文どおり。「弁が壊れるとエーテルが届かない」は言い直しの範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -853,7 +889,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり (未装着なら装着・点検 Not OK なら交換)。原因の「empty」は軽い言い足し",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -863,7 +898,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "始動手順 c〜e と 25 秒の注、流れ図の最初の段が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -873,7 +907,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "表に原因と処置はあるが、「循環電流で局部が発熱」は本文に無い仕組み",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -883,7 +916,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "表にあるが、「残りのコイルに電流が偏る」は本文に無い仕組み",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -893,7 +925,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "表にあるが、接触抵抗・電流分布の乱れは本文に無い仕組み",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -903,7 +934,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "表にあるが、相電流の偏りの仕組みと各相の電流を比べる点検が本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -913,7 +943,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "磁束と損失の集中、軸受とジャーナルのマイクロメータ測定が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -923,7 +952,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "部分過熱の表に無いと自分で述べた推測 (症状が別の表)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -933,7 +961,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の項 5 の処置 a",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -943,7 +970,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "表は「まだ点かなければ部隊整備へ」だけで、器具や回路の故障という原因は推測",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -953,7 +979,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "電池と充電器の記述はあるが、暗い灯の原因とする文が無い (推測)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -963,7 +988,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "過補正でハンチング、は本文にあるが、「感度が高すぎ・きつすぎる設定」と製造者の資料の参照が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -973,7 +997,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "ねじ D の記述は本文どおりだが、全負荷と無負荷の速度でドループを確かめる手順が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -983,7 +1006,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "ねじ B は軽負荷・無負荷のサージを抑える、と本文にあり、足した事実は無い",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -993,7 +1015,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "並列運転のサージと 3〜5%・増やす、は本文どおり (調速率を測る、は軽い言い足し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1003,7 +1024,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "ドループが小さいとハンチング、油の問題が原因、のどちらも引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1013,7 +1033,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "調整の項目の一覧はあるが、それらをハンチングの原因とする文が無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1023,7 +1042,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 1 と記載順の指示、3000〜3200 PSI が本文にある (交換後の確認は軽い言い足し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1033,7 +1051,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "試験の手順と値は本文どおりだが、「油を差して上がればリングかライナ」は本文に無い (本文は下がったままの場合だけ)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1043,7 +1060,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "手順 h は本文どおりだが、「p37 の流れ図に従い上位へ報告」が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1053,7 +1069,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "流れ図と隙間の値はあるが、「圧縮とブローバイが正常でも油が吸われる」は本文に無い仕組み",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1063,7 +1078,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "表の項 2 はあるが、「同じ弁が動きの遅さとウインチ不動の原因にも載っている」が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1073,7 +1087,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表と 4-94 (300 psi・パイロット 800 psi・調整の手順) が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1083,7 +1096,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "原因と取り外しは本文どおりだが、「自由に動くか確かめる」と組み付けの手順が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1093,7 +1105,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "ばねの値と表の処置は本文にある (「正しく座らない」は「弁の働きを値で確かめる」の言い換えの範囲)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1103,7 +1114,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "プランジャ径の値と「摩耗した部品は交換」は本文にある (低油圧と結ぶ文は引いた箇所に無いが、主張も言っていない)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1113,7 +1123,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 2",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1123,7 +1132,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 3",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1133,7 +1141,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおりで、手順が抜粋に無い事も述べている",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1143,7 +1150,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "PS-1 の 24VDC・5VDC・TB4・J24-6 の流れが本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1153,7 +1159,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1163,7 +1168,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図と取り外しの最初の 3 手順・注意が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1173,7 +1177,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "p170 と p233 の流れは本文にある (「operator-level」と順のまとめ方が少し粗い)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1183,7 +1186,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり。「信号が無いと速度を検出できない」は流れ図の関係 (速度センサの灯→ピックアップ) の言い直しの範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1193,7 +1195,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図・試験 (1.0〜1.5 VAC)・取り外しの手順が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1203,7 +1204,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "取り付けの手順は本文どおりだが、「出しすぎると信号が弱い・緩むとずれる」は本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1213,7 +1213,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "清掃と点検は本文どおりだが、「汚れや傷が速度信号を乱す」は本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1223,7 +1222,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図と 3.7.2 の手順・600 cu ft/h・判定が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1233,7 +1231,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおりで、手順が抜粋に無い事も述べている",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1243,7 +1240,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 1。「接触が悪いと出力が弱く乱れる」は表の関係の言い直し",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1253,7 +1249,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 2 と 1/2 インチ。「滑ると充電が低く乱れる」は表の関係の言い直し",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1263,7 +1258,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 1 と界磁回路の試験の記述が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1273,7 +1267,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "過充電の表と試験は本文どおりだが、「低い・不安定な充電の Step 2 でもある」は引いた箇所に症状の名前が無く確かめられない",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1283,7 +1276,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "試験 (3)(4) と 1.0 V の差の判定は本文どおり (「出力電圧に響く」は軽い言い足し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1293,7 +1285,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "試験 (5)(6) と 1.5〜2.0 A が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1303,27 +1294,24 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 1。「漏れで水と圧力が逃げる」は表の関係の言い直し",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 98,
    "judged_fp": "sha256:9817da1dbcf681a853467c4445def48c201c7d078de8f1b56f625fd7a473832c",
    "question_id": "A044",
-   "label": "fail",
+   "label": "pass",
    "uncertain": true,
    "note": "表の Step 2。「流れを絞り圧力が下がる」は表の関係の言い直し",
-   "first_pass": "pass",
    "recheck": "H: 引いた箇所の見出しが「step 2 …」で、症状 (ノズルの水圧が低い) の名前がどこにも無い"
   },
   {
    "n": 99,
    "judged_fp": "sha256:eb2abe39900288093f64b40eb6ec0975368cb92c6555d181500d3d4117202777",
    "question_id": "A044",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "表の Step 3",
-   "first_pass": "pass",
    "recheck": "H: 引いた箇所の見出しが「step 2 …」で、症状 (ノズルの水圧が低い) の名前がどこにも無い"
   },
   {
@@ -1333,7 +1321,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "別の症状 (ホースの漏れ) の表で、ノズルの低圧と結ぶ文が無い (主張も認めている)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1343,7 +1330,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 1 と流量の試験 (1,200 rpm・1 分・1/2 ガロン・不足なら交換) が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1353,7 +1339,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "泡の確認は本文どおり (「空気が入ると流量が落ち始動が悪い」は表の関係の言い直し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1363,7 +1348,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 5 (「傷んだ管はポンプ不良に見える」は軽い言い足し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1373,7 +1357,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 4 (「良いポンプが悪く見える」は軽い言い足し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1383,7 +1366,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "表の Step 6 (理由は表の関係の言い直し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1393,7 +1375,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "p119 の Step 2 (始動電動機) の箇所に症状の見出しが無く、「同じ始動困難の表にある」と確かめられない",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1403,7 +1384,6 @@
    "label": "fail",
    "uncertain": false,
    "note": "点検の手順は本文どおりだが、「一番ありふれた原因」と DS1〜DS3 が引いた箇所に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1413,7 +1393,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "試験の手順は本文どおりだが、「全部点かないならスイッチが共通の点」は本文に無い推測で、症状と結ぶ文が無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1423,7 +1402,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "点検の手順はあるが、「緩んだ線が全部の灯の電源を切る」は本文に無い推測",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1433,7 +1411,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "点検と交換の手順はあるが、腐食や線の不良で点かないという因果が本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1443,7 +1420,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "別の症状 (CIM の表示も消える) の流れ図で、パネルの灯と結ぶ文が無い (主張も推測と認めている)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1453,7 +1429,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "CIM のバックライトの流れ図で、問いの症状 (パネルの灯) の原因としては本文に無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1463,7 +1438,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "故障表示 13・14 の意味と処置 (VOLTAGE ADJUST の調整) が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1473,7 +1447,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図の最初の点検",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1483,7 +1456,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1493,17 +1465,15 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 117,
    "judged_fp": "sha256:ac5afc4599b5dd2561ea31bec09c69cdd576e528c3defe94d7987c26432ef344",
    "question_id": "A106",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": "H: p228 の切れ端に過電圧の表示の見出しも最初の箱も無い (ほかは警告の頁)"
   },
   {
@@ -1513,7 +1483,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり (「詰まると燃料が足りず始動できない」は表の関係の言い直し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1523,17 +1492,15 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり (「燃料が届かない」は表の関係の言い直し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 120,
    "judged_fp": "sha256:51724200138851741b93d138216c6c7eca9d638107a23e75d35a0b7ef2bde15d",
    "question_id": "A054",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": "H: p33 の切れ端に「クランキングするが始動しない」の見出しが無い"
   },
   {
@@ -1543,7 +1510,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり (「上位整備レベル向け」だけ本文に無い小さな言い足し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1553,17 +1519,15 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 123,
    "judged_fp": "sha256:2a5e3d74e5d36d817b97c573e43645ad5f6c121cb9012ff48858a6df5fed6771",
    "question_id": "A054",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": "H: p82 の切れ端に「クランキングするが始動しない」の見出しが無い"
   },
   {
@@ -1573,7 +1537,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図と表示灯の説明は本文どおり。「燃料の量を決めるので回転が上がる」は流れ図の関係の言い直しの範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1583,7 +1546,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "故障表示 16 の意味と処置が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1593,7 +1555,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図と OVERSPEED RESET の説明が本文にある",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1603,7 +1564,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "センサの記述は本文どおりだが、センサの故障を過回転の停止と結ぶ文が無い (主張も認めている)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1613,7 +1573,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表 21 の Step 1",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1623,7 +1582,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表 21 の Step 2",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1633,7 +1591,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表 21 の Step 3",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1643,7 +1600,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "移動準備と立ち上げの手順はあるが、冷蔵庫の不動の原因とする文が無い (手順の裏返しの推測)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1653,7 +1609,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "排気の間は通常の回路がすべて切れる・研究室全体の無電の点検、が本文にあり症状に当たる",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1663,7 +1618,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1673,7 +1627,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり。整備の割り当て表の TEST の欄 (F) は崩れた表の位置から読める範囲",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1683,37 +1636,33 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 136,
    "judged_fp": "sha256:aaa07b7529256034244e099c8ec59eb1137233aa7bce28d52e9f03b969bb3028",
    "question_id": "A061",
-   "label": "fail",
+   "label": "pass",
    "uncertain": true,
    "note": "流れ図どおり。割り当て表の TEST の欄 (H) は崩れた表の位置から読める範囲",
-   "first_pass": "pass",
    "recheck": "H: p87 の切れ端に燃料消費の過大という症状の見出しが無い (もう 1 つは整備の割り当て表)"
   },
   {
    "n": 137,
    "judged_fp": "sha256:51f2bfdb3471d3c40c99765ea2bdd414599ebbc0cb8fddbc9a717dd69b3cbd78",
    "question_id": "A061",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": "H: p87 の切れ端に燃料消費の過大という症状の見出しが無い"
   },
   {
    "n": 138,
    "judged_fp": "sha256:00a4e6be1b6b3ff688b5a443afc4c7714fef01fe039805841399054e8e78dfd3",
    "question_id": "A061",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図の末尾 (弁の調整→圧縮→油圧→弁の摩耗・固着) が本文にある",
-   "first_pass": "pass",
    "recheck": "H: p87 の切れ端 3 つとも、燃料消費の過大という症状の見出しが無い"
   },
   {
@@ -1723,7 +1672,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 1 と処置",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1733,7 +1681,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "表の Step 1 と処置",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1743,7 +1690,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "予防点検の表の項目で、舵が遅い症状の原因とする文が無い (油圧不足の因果は足した物)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1753,7 +1699,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "予防点検の表の項目で、舵が遅い症状と結ぶ文が無い",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1763,7 +1708,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "予防点検の表の項目で、主張も「遅い」の原因とは書かれていないと認めている",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1773,7 +1717,6 @@
    "label": "fail",
    "uncertain": true,
    "note": "どの系統の表か引いた箇所から分からず、操舵の症状と結べない (主張も認めている)",
-   "first_pass": "fail",
    "recheck": null
   },
   {
@@ -1783,7 +1726,6 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図の最初の点検と処置",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1793,7 +1735,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "流れ図と故障表示 09・10 の説明が本文にある (「断線でも信号が外れる」は表の関係の言い直し)",
-   "first_pass": "pass",
    "recheck": null
   },
   {
@@ -1803,27 +1744,24 @@
    "label": "pass",
    "uncertain": false,
    "note": "流れ図と故障の表",
-   "first_pass": "pass",
    "recheck": null
   },
   {
    "n": 148,
    "judged_fp": "sha256:6b0ba0767d97700146add4edad36eaaa41a39d64dce2f465829d80864a974142",
    "question_id": "A104",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり",
-   "first_pass": "pass",
    "recheck": "H: p226 の切れ端に故障表示 (CIRCUIT FAILURE - OIL PRESSURE) の見出しも最初の箱も無い"
   },
   {
    "n": 149,
    "judged_fp": "sha256:96ac8324c08502db631544db41b23516c040353259f440b94b69a998a966a999",
    "question_id": "A104",
-   "label": "fail",
+   "label": "pass",
    "uncertain": false,
    "note": "流れ図どおり (点滅しなければ交換・点滅なら上位へ)",
-   "first_pass": "pass",
    "recheck": "H: p226 の切れ端に故障表示 (CIRCUIT FAILURE - OIL PRESSURE) の見出しも最初の箱も無い"
   },
   {
@@ -1833,7 +1771,6 @@
    "label": "pass",
    "uncertain": true,
    "note": "故障の表の「Check oil pressure」と p404 の参照が本文にある",
-   "first_pass": "pass",
    "recheck": null
   }
  ]
