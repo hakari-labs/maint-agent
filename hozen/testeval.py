@@ -658,9 +658,10 @@ def _calibration_text(cal: dict[str, Any] | None) -> str:
         return "なし (採点役の指標は参考)"
     kappa = "出せない" if cal["kappa"] is None else f"{cal['kappa']:.2f}"
     if cal.get("source") == "model_panel":
+        shortfall = "・" + cal["shortfall"] if cal.get("shortfall") else ""
         return (
-            f"**model_panel の校正** (ラベルは別の 2 つの LLM の合議・人のラベルではない)・κ {kappa}・{cal['n']} 件・"
-            "止める権限なし (合議だけの校正には与えない・G3 は記録だけ)"
+            f"**model_panel の校正** (ラベルは人でなく別のモデルが付けた物)・κ {kappa}・{cal['n']} 件・"
+            f"止める権限なし (人のラベルでない校正には与えない{shortfall}・G3 は記録だけ)"
         )
     power = "止める権限あり" if not cal.get("shortfall") else f"止める権限なし ({cal['shortfall']})"
     return f"人のラベルの校正・κ {kappa}・{cal['n']} 件・{power}"

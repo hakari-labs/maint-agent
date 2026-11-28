@@ -142,8 +142,10 @@ function renderNumbers(data) {
     `テスト用の問いを、凍結した構成 (調査と回答 ${short(s.answer_model)}・正規化 ${short(s.q1_model)}・採点役 ${short(data.run.judge_model)}) で 1 回だけ流した値。` +
     "角かっこは 95% 区間。線は 0〜100% で、太い所が区間、縦の印が目標。";
   const cal = data.run.calibration;
+  const re = data.run.recalibration;
   document.getElementById("numbers-note").append(
-    `問いの確認と、採点役の校正のラベル (${cal.n} 件・κ ${cal.kappa}) は、人ではなく 2 つのモデルの合議による。` +
+    "問いの確認は、人ではなく 2 つのモデルの合議による。採点役の校正も人のラベルではない。" +
+    `回した時点は合議のラベル (${cal.n} 件) で κ ${cal.kappa}、後から別のモデル 1 つ (Fable 5.2) が採点役の判定を見ずに付け直したラベルでは κ ${re.kappa} [${re.ci[0]}, ${re.ci[1]}] で、止める権限の線 0.6 に届かない。` +
     "合議が「正解の資料と合っていない」とした 10 問は流していない。素の RAG や Sonnet 5.5 との比べと、数字の読み方は ",
     repoLink(REPORT_PATH, "評価レポート"), " に書いた。",
   );

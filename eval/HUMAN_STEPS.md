@@ -7,8 +7,7 @@
 
 - 人の確認と人のラベルは来ない。テスト用の問いは別の 2 つの LLM の合議で確かめた (`panel_checked`・`eval/evalset_panel_check.json`)。
   台本は `human_checked` か `panel_checked` で本番を始める。合議が「合っていない」とした 10 問は流さず (`drop_panel_ng`)、見出しは 192 問の数字。
-- 採点役の校正は合議のラベル 150 件 (`source: model_panel`・κ 0.85)。gateledger は合議だけの校正に止める権限を与えないので G3 は record のまま。
-  採点役の指標は「採点役 (合議の校正) による推定」とレポートに出る。
+- 採点役の校正は、モデルが付けたラベル 150 件 (`source: model_panel`)。回した時点は 2 つのモデルの合議で κ 0.85、11/28 に別のモデル 1 つ (Fable 5.2) が判定を見ずに付け直したラベルでは κ 0.37 [0.22, 0.53] (`eval/judge_labels150_fable.json`)。gateledger は人のラベルでない校正に止める権限を与えないので G3 は record のまま。次に回す評価では、採点役の指標は「参考: κ 0.37 が 0.6 未満」と出る。
 - 比べの構成 (main 以外) は、回す前に層別に無作為に選んだ 60 問 (`eval/test_compare_sample.json`・`scripts/19_test_eval.py sample`) だけに流す。
   claude -p は合計 1,500 回まで。超えそうなら agent_haiku → agent_sonnet → rag の順に落とす。
 

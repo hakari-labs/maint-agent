@@ -22,6 +22,7 @@
 - `scripts/14_fusion_dev.py` — bm25 を RRF で混ぜる重みと G1 のしきい値を開発用で決める (`eval/fusion_dev.json`・LLM なし)
 - `scripts/16_answer_dev10.py` — 質問の処理を開発用 10 問で回す (`eval/answer_dev10_<形>.json`・説明は `eval/week3_answer_dev10.md`)
 - `scripts/17_label_claims.py` — 採点役の校正に、開発用の回答から主張 150 件を集めてラベルの頁 (`data/review/judge_sheet.html`) を作る (偏りは `eval/judge_labels150.json`)
+- `scripts/25_fable_labels.py` — 採点役の校正のラベル 150 件を、別のモデル 1 つ (Fable 5.2) が採点役の判定を見ずに付け直した物から、採点役との一致を出す (`eval/judge_labels150_fable.json`・LLM なし)
 - `scripts/18_g4_rule_diff.py` — G4 の旧い規則と新しい規則の差を、保存済みの 10 問で数える (`eval/g4_rule_diff.json`・LLM なし)
 - `scripts/19_test_eval.py` — テスト用の評価を構成ごとに 1 回だけ回す (凍結 `eval/test_config.toml` → `eval/test_runs/` → `eval/test_report.md`)。手順は `eval/HUMAN_STEPS.md`
 - `scripts/20_import_review.py` — 人が問いを確かめた結果 (`human_review.json`) を `eval/questions.jsonl` に取り込む

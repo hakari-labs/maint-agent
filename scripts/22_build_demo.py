@@ -9,6 +9,7 @@
 - data/runs/<run_id>.jsonl                  … gateledger の台帳 (呼び出し・ステージ・ゲートの記録)
 - eval/test_runs/raw/*.json                 … claude -p の生の応答 (回答の本文はここにしか無い)
 - eval/test_report.md                       … 見出しの数字の 95% 区間 (審査済みの値をそのまま写す)
+- eval/judge_labels150_fable.json           … 採点役の校正の測り直し (別のモデル 1 つが判定を見ずに付けたラベルとの κ)
 - manuals/catalog.csv                       … 冊の題名と、公開元の PDF の URL
 
 選び方 (SLOTS): 30 の枠を上から順に埋める。枠ごとに「種類と結果の条件」を決めてあり、当てはまる問いのうち、
@@ -41,6 +42,7 @@ RAW_DIR = ROOT / "eval" / "test_runs" / "raw"
 LEDGER = ROOT / "data" / "runs"
 QUESTIONS = ROOT / "eval" / "questions.jsonl"
 REPORT = ROOT / "eval" / "test_report.md"
+RECAL = ROOT / "eval" / "judge_labels150_fable.json"
 CATALOG = ROOT / "manuals" / "catalog.csv"
 OUT = ROOT / "demo" / "demo.json"
 
@@ -390,7 +392,15 @@ def report_table(text: str) -> dict[str, Row]:
     return out
 
 
-def headline(rows: list[Row], report: dict[str, Row]) -> list[Row]:
+def recalibration() -> Row:
+    """回した後の測り直し (Fable 5.2 が採点役の判定を見ずに付けたラベルとの一致)。値は JSON から写す。"""
+    d = json.loads(RECAL.read_text(encoding="utf-8"))
+    m = d["judge_vs_fable"]
+    return {"kappa": round(m["kappa"], 2), "ci": [round(x, 2) for x in m["kappa_ci_by_question"]], "n": m["n"],
+            "labeler": d["labelers"]["single"], "source": m["source"]}
+
+
+def headline(rows: list[Row], report: dict[str, Row], recal: Row) -> list[Row]:
     quoted = [r for r in rows if r["quotes_before_g2"]]
     claims = [c for r in rows for c in r["claims"]]
     c_rows = [r for r in rows if r["c_wrong"] is not None]
@@ -416,7 +426,8 @@ def headline(rows: list[Row], report: dict[str, Row]) -> list[Row]:
         "fabricated": f"落ちた {len(failed_first)} 回答は、1 回の直しで {sum(1 for r in failed_first if r['g2_fixed'])} 回答とも照合を通った。照合の後は作りの上で 0%。",
         "recall": "区間の下の端は 90% を割る。",
         "c_wrong": "誤答は「表に無い症状」7 問と「載っていない規定値」1 問。「索引に無い設備」17 問は全部「根拠なし」にできた。",
-        "unsupported": "人ではなく採点役 (Sonnet 5.5) による推定。校正は 2 つのモデルの合議のラベル 150 件で κ 0.85。",
+        "unsupported": f"人ではなく採点役 (Sonnet 5.5) による推定。採点役は、別のモデル 1 つが判定を見ずに付けたラベル "
+                       f"{recal['n']} 件との κ が {recal['kappa']:.2f} で、止める権限の線 0.6 に届かない。この率は採点役の読みでの値。",
         "d_match": "何も調べずに「交換」と答えれば 87.0% 当たる。作業記録を引用にできない約束のため、23 問中 20 問が「根拠なし」になった。",
         "cost": "実際の支払いは、問い文の埋め込みの $0.0005 だけ。",
         "seconds": "",
@@ -452,13 +463,15 @@ def build() -> Row:
     raw = RawIndex(RAW_DIR)
     picks = [build_pick(row, why, questions[row["id"]], raw, slugs) for row, why in pick(rows)]
     by_type = {t: sum(1 for r in rows if r["type"] == t) for t in "ABCD"}
+    recal = recalibration()
     return {
         "run": {"config": run["config"], "n": run["n"], "by_type": by_type, "started_at": run["started_at"],
                 "finished_at": run["finished_at"], "config_fp": run["config_fp"], "settings": run["settings"],
                 "judge_model": "claude-sonnet-5-5",
                 "calibration": {"kappa": round(run["calibration"]["kappa"], 2), "n": run["calibration"]["n"],
-                                "source": run["calibration"]["source"]}},
-        "headline": headline(rows, report_table(REPORT.read_text(encoding="utf-8"))),
+                                "source": run["calibration"]["source"]},
+                "recalibration": recal},
+        "headline": headline(rows, report_table(REPORT.read_text(encoding="utf-8")), recal),
         "selection": "30 の枠 (種類と結果の条件) を先に決め、枠ごとに、当てはまる問いから費用が中央値にいちばん近い 1 問を取った "
                      "(まだ出ていない冊が先)。回答の出来を見て選んだ枠は無い。"
                      "答えなかった例・誤答・直しの例を多めに入れたので、割合は 192 問の割合と違う。",
