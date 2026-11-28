@@ -45,6 +45,9 @@ const plain = (text) => String(text).replaceAll("塊", "抜粋");
 const usd = (v) => "$" + (v || 0).toFixed(4);
 const int = (v) => Math.round(v).toLocaleString("en-US");
 const secs = (v) => (v < 10 ? v.toFixed(1) : String(Math.round(v)));
+// 埋め込みのモデル名は、図と表では頭の "amazon." と末尾の ":0" を落として短く出す。
+const shortModel = (m) => m.replace("amazon.", "").replace(":0", "");
+const PARTS = { why: "なぜ", cause: "原因", next_check: "次に見る所" };
 
 // 印は gateledger のレポートと同じ形: 通過 = 細いチェック、直した・記録だけの不合格 = 橙の丸、外れ = 赤の丸。
 const ICONS = {
@@ -314,7 +317,7 @@ function causeNode(c) {
       el("details", {},
         el("summary", {}, `採点役の指摘 ${c.judge.findings.length} 件`),
         el("ul", { class: "findings" }, c.judge.findings.map((f) =>
-          el("li", {}, el("span", { class: "part" }, f.part || ""), el("span", { lang: langOf(f.reason) }, f.reason))))),
+          el("li", {}, el("span", { class: "part" }, PARTS[f.part] || f.part || ""), el("span", { lang: langOf(f.reason) }, f.reason))))),
     );
   }
   return el("li", { class: "cause" }, el("span", { class: "cause-rank", "aria-hidden": "true" }, String(c.rank).padStart(2, "0")), body);
@@ -417,7 +420,7 @@ function waterfall(p) {
       mark.addEventListener("pointerleave", hideTip);
       track.append(mark);
     });
-    const model = lane.calls.length ? lane.model.replace("amazon.", "").replace(":0", "") : lane.key === "deliver" ? "LLM なし" : "呼ばず";
+    const model = lane.calls.length ? shortModel(lane.model) : lane.key === "deliver" ? "LLM なし" : "呼ばず";
     wf.append(
       el("div", { class: "wf-row" },
         el("div", { class: "wf-label" }, el("span", { class: "wf-stage" }, lane.label), el("span", { class: "wf-model" }, model)),
@@ -433,21 +436,22 @@ function waterfall(p) {
 
 function callsTable(p) {
   const rows = p.trace.lanes.flatMap((lane) => lane.calls.map((c) => ({ lane, c }))).sort((a, b) => a.c.start - b.c.start);
-  const head = ["段", "理由", "応えたモデル", "入力", "出力", "秒", "金額"];
+  // 右の欄は狭いので、数の列を先に置き、いちばん長いモデル名を最後にする (はみ出すのはモデル名だけ)。
+  const head = ["段", "理由", "入力", "出力", "秒", "金額", "応えたモデル"];
   return el("details", {},
     el("summary", {}, `呼び出し ${rows.length} 件を表で見る`),
     el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "呼び出しの表" },
       el("table", {},
-        el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { class: i > 2 ? "n" : null }, h)))),
+        el("thead", {}, el("tr", {}, head.map((h, i) => el("th", { class: i > 1 && i < 6 ? "n" : null }, h)))),
         el("tbody", {}, rows.map(({ lane, c }) =>
           el("tr", {},
             el("td", {}, lane.label),
             el("td", { class: c.reason === "initial" ? null : "warn" }, REASONS[c.reason] || c.reason),
-            el("td", { class: "m" }, c.model, c.requested !== c.model ? ` (頼んだのは ${c.requested})` : ""),
             el("td", { class: "n" }, int(c.input)),
             el("td", { class: "n" }, int(c.output)),
             el("td", { class: "n" }, (c.end - c.start).toFixed(1)),
-            el("td", { class: "n" }, "$" + c.cost_usd.toFixed(c.cost_usd < 0.0001 ? 7 : 4))))))));
+            el("td", { class: "n" }, "$" + c.cost_usd.toFixed(c.cost_usd < 0.0001 ? 7 : 4)),
+            el("td", { class: "m" }, shortModel(c.model), c.requested !== c.model ? ` (頼んだのは ${shortModel(c.requested)})` : "")))))));
 }
 
 function gateRows(p) {
