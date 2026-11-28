@@ -12,7 +12,7 @@
 
 - 凍結の指紋: sha256:53ff89aba5ab90300b0f735584a3fe634b890c162072fc6900ecd2f867aa33c5
 - 凍結の順: 構成を `c1c2016` でコミット → 凍結 2026-11-27T14:42:32Z (`eval/test_freeze.json`・未コミットの変更なし) → `main` を 14:42:39Z に開始。凍結の後、結果のコミット `680f4e1` まで hozen・構成・基準・料金表・比べの問いの一覧は変えていない (`git diff --name-only c1c2016 680f4e1 -- hozen eval/test_config.toml rubrics prices eval/test_compare_sample.json` が空) (コミットの番号は、公開の前に作者のメールアドレスを書き換えた後の物。中身と時刻は変わらない)
-- 凍結の版: `eval/test_freeze.json` の `git_commit` (`631c115…`) は、作者のメールアドレスを書き換える前の番号で、今の履歴では `c1c2016` に当たる。`parts.code` は `c1c2016` の hozen の 8 ファイル、`parts.gateledger` は gateledger の `b6e7d93` の `src/gateledger` の中身と一致する (指紋を計算し直して確かめた)。公開する gateledger 0.1.0 は、そこへ劣化の見張り (`watch.py`・CLI の入口・公開名) を足した物で、ステージ・ゲート・採点・校正・記録のコードは変えていない (`git diff --stat b6e7d93 v0.1.0 -- src`)。
+- 凍結の版: `eval/test_freeze.json` の `git_commit` (`631c115…`) は、作者のメールアドレスを書き換える前の番号で、今の履歴では `c1c2016` に当たる。`parts.code` は `c1c2016` の hozen の 8 ファイル、`parts.gateledger` は gateledger の `105ab6f` の `src/gateledger` の中身と一致する (指紋を計算し直して確かめた)。公開する gateledger 0.1.0 は、そこへ劣化の見張り (`watch.py`・CLI の入口・公開名) を足した物で、ステージ・ゲート・採点・校正・記録のコードは変えていない (`git diff --stat 105ab6f v0.1.0 -- src`)。
 - 問いの指紋・数: sha256:ac6a17a70a7e90dfca7db1bc88a7ff9e0fcbd45713bc39817872c697cac594f9 192
 - 回した期間: 2026-11-27T14:42:39+00:00 〜 2026-11-27T18:45:51+00:00
 - 採点役の校正 (回した時点): **model_panel の校正** (ラベルは人でなく別のモデルが付けた物)・κ 0.85・150 件・止める権限なし (人のラベルでない校正には与えない・G3 は記録だけ)
