@@ -8,11 +8,11 @@ version = "0.0.1"
 description = "設備保全の文書を読むエージェント (gateledger の実例)"
 requires-python = ">=3.12"
 dependencies = [
-    "gateledger",          # 手元では ../gateledger を編集可能で入れる (PyPI へは週 4)
+    "gateledger",          # PyPI へ出すまでは下の [tool.uv.sources] で隣の作業場所を使う
     "pymupdf",
     "lancedb>=0.41",
     "pyarrow",
-    "fastembed",           # 仮の埋め込み (CPU)。Bedrock の埋め込みと比べるまでの代わり
+    "fastembed",           # 手元の埋め込み (CPU・bge-small)。既定の索引と、AWS に入れない時の代わり
 ]
 
 [project.optional-dependencies]
@@ -31,11 +31,15 @@ packages = ["hozen"]
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 
-# 型と書き方の検査。週 3 から書いた物と、触ったファイルは通す。下の一覧は週 2 までの分で、触る時に直す (週 4 の公開の前に外す)。
+# 書き方の検査 (ruff check) と型検査 (mypy --strict) は、質問の処理・ゲート・評価の道具に掛ける。
+# 下の一覧 (取り込み・検索・評価セットづくりと、一覧づくりの台本) は、索引と評価セットを作った時の中身のまま置く。
+# 評価の後に手を入れると、数字を出したコードと公開するコードが食い違うので、掛けるのは整形だけ。検査は、次に触って回し直す時に通す。
 [tool.ruff]
 line-length = 120
 target-version = "py312"
-extend-exclude = [
+
+[tool.ruff.lint]
+exclude = [
     "hozen/chunk.py", "hozen/corpus.py", "hozen/detect.py", "hozen/flow.py", "hozen/ingest.py",
     "hozen/metrics.py", "hozen/rag.py", "hozen/search.py", "hozen/tables.py",
     "scripts/0*.py", "tests/test_search.py",
@@ -46,7 +50,7 @@ strict = true
 files = ["hozen/ask.py", "hozen/gates.py", "hozen/research.py", "hozen/workorders.py", "hozen/llm.py", "hozen/cli.py",
          "hozen/review/judge_sheet.py", "hozen/testeval.py", "hozen/review/panel.py"]
 
-[[tool.mypy.overrides]]  # 週 2 までの分。import はたどるが、中の誤りは触る時に直す (週 4 の公開の前に外す)
+[[tool.mypy.overrides]]  # 上の一覧と同じ理由で、import はたどるが中の誤りは数えない
 module = ["hozen.chunk", "hozen.corpus", "hozen.detect", "hozen.evalset", "hozen.flow", "hozen.ingest",
           "hozen.metrics", "hozen.rag", "hozen.search", "hozen.tables"]
 ignore_errors = true

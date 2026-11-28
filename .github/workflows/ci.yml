@@ -1,6 +1,5 @@
 # push と pull request のたびに、書き方・型検査・テストを回す。版は uv.lock で固定する (gateledger の ci.yml を写した物)。
 # gateledger は PyPI へ出すまで ../gateledger を使うので、2 つのリポジトリを隣に取り出す。
-# ruff format --check はまだ入れていない (週 2 までの分が整形待ち・週 4 の公開の前に入れる)。
 name: CI
 on: [push, pull_request]
 jobs:
@@ -22,5 +21,6 @@ jobs:
           python-version: "3.12"
       - run: uv sync --locked --extra dev --extra bedrock
       - run: uv run ruff check
+      - run: uv run ruff format --check
       - run: uv run mypy
       - run: uv run pytest -p no:cacheprovider
