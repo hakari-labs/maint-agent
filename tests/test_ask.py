@@ -143,3 +143,16 @@ def test_G3は届ける原因を1つずつ採点役に見せ_空きの枠は払�
 def test_応答のJSONは前後の文を外して読み_読めなければ印を付ける():
     assert parse_json('Here it is:\n{"a": 1}\nDone.') == {"a": 1}
     assert "parse_error" in parse_json("no json here")
+
+
+def test_調査のモデルだけを替えられる(tmp_path):
+    build_index(HashEmbedder(), CHUNKS, tmp_path / "idx")
+    final = answer(("燃料フィルターの詰まり", "g:40:t0", 40, "Fuel filter clogged"))
+    pipe = make_pipeline("agent", index=Index(tmp_path / "idx", HashEmbedder()), ledger=Ledger(tmp_path / "runs"),
+                         provider=FakeProvider([Q1, reply({"done": True, "keep": ["g:40:t0"]}), final]),
+                         research_model="claude-haiku-5-5")
+    res = pipe.run(QUESTION)
+
+    models = {r["stage"]: r["model_requested"] for r in records(tmp_path, res.run_id) if r["type"] == "call"}
+    assert models == {"Q1_normalize": "claude-haiku-5-5", "Q3_research": "claude-haiku-5-5",
+                      "Q4_answer": "claude-opus-5-5"}

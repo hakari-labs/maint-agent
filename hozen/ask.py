@@ -103,11 +103,12 @@ def parse_json(text: str) -> dict[str, Any]:
 
 def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledger, judge: Judge | None = None,
                   q1_model: str = Q1_MODEL, answer_model: str = ANSWER_MODEL, top_k: int = TOP_K,
-                  g3_on_fail: OnFail = "record") -> Pipeline:
+                  g3_on_fail: OnFail = "record", research_model: str | None = None) -> Pipeline:
     """1 問を処理する Pipeline。judge (G3 の採点役) を渡さなければ、G3 を理由つきで waive する。
 
     judge は基準とモデルだけを使い、見せる物 (view) は主張の枠ごとにここで決める (claim_item)。
-    answer_model は Q3 の調査と Q4 の回答の両方のモデル (設計書 §4.8 の比べで替える)。
+    answer_model は Q3 の調査と Q4 の回答の両方のモデル (設計書 §4.8 の比べで替える)。research_model を渡すと、
+    Q3 の調査だけをそのモデルにする (劣化の見張りの実験で、調査のモデルだけを小さくする時)。
     既定の値は `hozen ask` の構成で、テスト用の評価は eval/test_config.toml の値を渡す。
     """
     pipe = Pipeline(f"ask_{form}", ledger=ledger, prices=PRICES, llm=provider)
@@ -139,7 +140,7 @@ def make_pipeline(form: Form, *, index: Index, provider: Provider, ledger: Ledge
     pipe.gate("Q2_search", Gate("G1_grounds", check=lambda out, _: out["no_grounds"], on_fail="record"))
 
     if tools is not None:
-        @pipe.stage("Q3_research", model=answer_model)
+        @pipe.stage("Q3_research", model=research_model or answer_model)
         def research(ctx: StageContext, prev: dict[str, Any]) -> dict[str, Any]:
             if prev["no_grounds"]:
                 return prev

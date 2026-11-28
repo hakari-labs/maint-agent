@@ -1,6 +1,8 @@
 from types import SimpleNamespace
 
-from hozen.llm import BedrockProvider, completion_from_cli, short_model_name
+import pytest
+
+from hozen.llm import BedrockProvider, RateLimited, completion_from_cli, short_model_name
 
 
 def test_CLIの結果はキャッシュの読み書きも入力として数える():
@@ -24,3 +26,9 @@ def test_Bedrockは推論プロファイルのIDで頼み_応えたモデルを�
     assert sent["model"] == "global.anthropic.claude-haiku-4-5-20251001-v1:0"
     assert c.model_served == "claude-haiku-4-5"
     assert short_model_name("global.anthropic.claude-sonnet-4-6") == "claude-sonnet-4-6"
+
+
+def test_利用の上限の429はほかの誤りと分けて止める():
+    result = {"is_error": True, "api_error_status": 429, "result": "You've hit your weekly limit", "modelUsage": {}}
+    with pytest.raises(RateLimited, match="weekly limit"):
+        completion_from_cli(result)

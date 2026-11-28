@@ -72,8 +72,14 @@ class CallBudget:
         return completion
 
 
+class RateLimited(RuntimeError):
+    """claude -p が利用の上限 (HTTP 429) を返した。待つか枠が戻ってから、同じ命令で続きから回す。"""
+
+
 def completion_from_cli(result: dict[str, Any]) -> Completion:
     """`claude -p` の result の行を Completion にする。応えたモデルが 2 つ以上なら、1 件の記録にできないので止める。"""
+    if result.get("api_error_status") == 429:
+        raise RateLimited(f"claude -p が利用の上限に当たりました: {result.get('result')!r}")
     if result.get("is_error"):
         raise RuntimeError(f"claude -p がエラーを返しました: {result.get('result')!r}")
     served = list(result["modelUsage"])

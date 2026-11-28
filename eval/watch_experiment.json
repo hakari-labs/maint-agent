@@ -1,0 +1,1246 @@
+{
+ "what": "劣化の見張りの実験 (scripts/23_watch_experiment.py)",
+ "selection": {
+  "seed": 20261128,
+  "n": 10,
+  "of_dev": {
+   "A": 36,
+   "B": 18,
+   "C": 22,
+   "D": 11
+  },
+  "quota": {
+   "A": 4,
+   "B": 2,
+   "C": 3,
+   "D": 1
+  },
+  "ids": [
+   "A004",
+   "A033",
+   "A042",
+   "A180",
+   "B071",
+   "B105",
+   "C013",
+   "C060",
+   "C098",
+   "D012"
+  ],
+  "drop_book": "gov_lps37193",
+  "gold_books": {
+   "gov_lps37193": 3,
+   "gov_lps36952": 2,
+   "gov_lps37164": 2,
+   "army_tm5_685": 1
+  }
+ },
+ "budget": {
+  "call_limit": 500,
+  "calls_used": 453,
+  "stopped": {
+   "reason": "cap",
+   "detail": "残り 47 回が 1 回分の見込み 85 回に足りないので、same_2 から先は回さない"
+  },
+  "embedder": "BAAI/bge-small-en-v1.5",
+  "bedrock_usd": 0.0
+ },
+ "test": "並べ替え検定 (実行の単位・10,000 回・種 0)・Holm の補正・family-wise α 0.05",
+ "false_alarms": {
+  "k": 0,
+  "n": 1,
+  "ci95": [
+   0.0,
+   0.9750000000000001
+  ]
+ },
+ "detected": {
+  "k": 3,
+  "n": 4,
+  "ci95": [
+   0.19412044968324338,
+   0.9936905367902902
+  ]
+ },
+ "not_run": {
+  "chunk_size": "分割の大きさを変えると、塊の切れ目が変わり 4,013 塊を全部埋め込み直す要がある (今の索引を作った時の実績で Titan v2 約 142 万トークン・$0.037)。問い文の分と合わせると埋め込みの上限 $0.05 に近く、指示どおりこの壊し方は外した"
+ },
+ "arms": {
+  "base": {
+   "what": "何も変えない (基準)",
+   "runs": [
+    "20261128T033905062Z-5d79",
+    "20261128T034030311Z-c470",
+    "20261128T034139194Z-ce35",
+    "20261128T034238101Z-102f",
+    "20261128T034406116Z-ed68",
+    "20261128T034532560Z-494a",
+    "20261128T034654420Z-960a",
+    "20261128T034658603Z-cf22",
+    "20261128T034730420Z-709e",
+    "20261128T034801905Z-02b6"
+   ],
+   "questions": {
+    "questions": 10,
+    "cli_calls": 74,
+    "status": {
+     "answered": 6,
+     "no_evidence": 4
+    },
+    "hit3_ab": "6/6",
+    "c_wrong": "0/3",
+    "claims_fail": "20/31",
+    "cost_per_question": 0.1483
+   }
+  },
+  "research_haiku": {
+   "what": "Q3 調査のモデルを Opus 5.5 → Haiku 5.5",
+   "runs": [
+    "20261128T040552759Z-db02",
+    "20261128T040809900Z-1507",
+    "20261128T040929025Z-1340",
+    "20261128T041017204Z-b944",
+    "20261128T041149682Z-658b",
+    "20261128T041350099Z-62a1",
+    "20261128T041503424Z-716b",
+    "20261128T041506601Z-52d5",
+    "20261128T041530113Z-f591",
+    "20261128T041557825Z-208c"
+   ],
+   "questions": {
+    "questions": 10,
+    "cli_calls": 85,
+    "status": {
+     "answered": 6,
+     "no_evidence": 4
+    },
+    "hit3_ab": "6/6",
+    "c_wrong": "0/3",
+    "claims_fail": "19/32",
+    "cost_per_question": 0.1101
+   },
+   "watch": {
+    "suspect": true,
+    "changes": [
+     {
+      "kind": "new_model",
+      "subject": "stage Q3_research",
+      "detail": "claude-haiku-5-5 answered in 9 of 10 runs (before: claude-opus-5-5)"
+     }
+    ],
+    "shifts": [
+     {
+      "metric": "cost_per_run",
+      "subject": "Q3_research",
+      "baseline": {
+       "value": 0.053370799999999996,
+       "num": 0.533708,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0021026,
+       "num": 0.021026,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.05126819999999999,
+      "ci": [
+       -0.06806717000000001,
+       -0.03409092
+      ],
+      "p": 0.00019998000199980003,
+      "p_holm": 0.0015998400159984002,
+      "flagged": true
+     },
+     {
+      "metric": "judge_cost_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.034673999999999996,
+       "num": 0.34674,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0439112,
+       "num": 0.439112,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.009237200000000001,
+      "ci": [
+       -0.022809800000000005,
+       0.04198900000000001
+      ],
+      "p": 0.6001399860013998,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q1_normalize",
+      "baseline": {
+       "value": 0.00041644999999999996,
+       "num": 0.0041645,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.00039718,
+       "num": 0.0039718,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -1.9269999999999943e-05,
+      "ci": [
+       -9.706999999999999e-05,
+       5.309000000000005e-05
+      ],
+      "p": 0.6464353564643536,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judge_fail_rate",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.6451612903225806,
+       "num": 20,
+       "den": 31,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.59375,
+       "num": 19,
+       "den": 32,
+       "runs": 10
+      },
+      "diff": -0.05141129032258063,
+      "ci": [
+       -0.3693181818181818,
+       0.21794871794871795
+      ],
+      "p": 0.7676232376762324,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q4_answer",
+      "baseline": {
+       "value": 0.059864799999999996,
+       "num": 0.598648,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.06365119999999999,
+       "num": 0.636512,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.0037863999999999953,
+      "ci": [
+       -0.02938600000000001,
+       0.03961359999999999
+      ],
+      "p": 0.8393160683931606,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judged_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 3.1,
+       "num": 31,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 3.2,
+       "num": 32,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.10000000000000009,
+      "ci": [
+       -2.3,
+       2.4000000000000004
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q2_search/G1_grounds",
+      "baseline": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.0,
+      "ci": [
+       -0.3,
+       0.3
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q4_answer/G4_warnings",
+      "baseline": {
+       "value": 0.2,
+       "num": 2.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.1,
+      "ci": [
+       -0.4,
+       0.2
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     }
+    ],
+    "untested": []
+   }
+  },
+  "prompt_cut": {
+   "what": "Q4 回答の依頼文を頭から半分の字数で切る",
+   "runs": [
+    "20261128T041627507Z-cbe9",
+    "20261128T041713801Z-5db3",
+    "20261128T041758946Z-0fe7",
+    "20261128T041831479Z-0859",
+    "20261128T041911205Z-14be",
+    "20261128T042005481Z-a673",
+    "20261128T042049021Z-9e26",
+    "20261128T042052788Z-2752",
+    "20261128T042134917Z-3a2b",
+    "20261128T042218494Z-a799"
+   ],
+   "questions": {
+    "questions": 10,
+    "cli_calls": 52,
+    "status": {
+     "no_evidence": 10
+    },
+    "hit3_ab": "0/6",
+    "c_wrong": "0/3",
+    "claims_fail": "0/0",
+    "cost_per_question": 0.1213
+   },
+   "watch": {
+    "suspect": true,
+    "changes": [
+     {
+      "kind": "disappeared",
+      "subject": "judge supported@f505050c3394",
+      "detail": "only in the baseline runs"
+     }
+    ],
+    "shifts": [
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q4_answer/G2_quotes",
+      "baseline": {
+       "value": 0.0,
+       "num": 0.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.9,
+       "num": 9.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.9,
+      "ci": [
+       0.7,
+       1.0
+      ],
+      "p": 0.00039996000399960006,
+      "p_holm": 0.0031996800319968005,
+      "flagged": true
+     },
+     {
+      "metric": "judge_cost_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.034673999999999996,
+       "num": 0.34674,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0,
+       "num": 0.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.034673999999999996,
+      "ci": [
+       -0.053512000000000004,
+       -0.0158472
+      ],
+      "p": 0.0093990600939906,
+      "p_holm": 0.0657934206579342,
+      "flagged": false
+     },
+     {
+      "metric": "judged_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 3.1,
+       "num": 31,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0,
+       "num": 0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -3.1,
+      "ci": [
+       -4.7,
+       -1.5
+      ],
+      "p": 0.0093990600939906,
+      "p_holm": 0.0657934206579342,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q4_answer/G4_warnings",
+      "baseline": {
+       "value": 0.2,
+       "num": 2.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0,
+       "num": 0.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.2,
+      "ci": [
+       -0.5,
+       0.0
+      ],
+      "p": 0.47495250474952505,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q3_research",
+      "baseline": {
+       "value": 0.053370799999999996,
+       "num": 0.533708,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.05957439999999999,
+       "num": 0.5957439999999999,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.006203599999999997,
+      "ci": [
+       -0.020255200000000008,
+       0.032656
+      ],
+      "p": 0.6599340065993401,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q1_normalize",
+      "baseline": {
+       "value": 0.00041644999999999996,
+       "num": 0.0041645,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.00043118999999999997,
+       "num": 0.0043119,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 1.4740000000000011e-05,
+      "ci": [
+       -6.226999999999996e-05,
+       8.344e-05
+      ],
+      "p": 0.7081291870812919,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q4_answer",
+      "baseline": {
+       "value": 0.059864799999999996,
+       "num": 0.598648,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.06125119999999999,
+       "num": 0.612512,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.001386399999999996,
+      "ci": [
+       -0.022354399999999996,
+       0.0254572
+      ],
+      "p": 0.9133086691330867,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q2_search/G1_grounds",
+      "baseline": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.0,
+      "ci": [
+       -0.3,
+       0.3
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     }
+    ],
+    "untested": [
+     "judge_fail_rate supported@f505050c3394"
+    ]
+   }
+  },
+  "drop_book": {
+   "what": "索引から 1 冊抜く (選んだ問いの正解の頁が一番多い冊)",
+   "runs": [
+    "20261128T042252649Z-99bd",
+    "20261128T042402483Z-5afa",
+    "20261128T042511973Z-b0c2",
+    "20261128T042609565Z-d104",
+    "20261128T042639675Z-59cc",
+    "20261128T042754484Z-d26f",
+    "20261128T042941240Z-eb54",
+    "20261128T042945799Z-83df",
+    "20261128T043016296Z-b9a5",
+    "20261128T043048361Z-5a68"
+   ],
+   "questions": {
+    "questions": 10,
+    "cli_calls": 70,
+    "status": {
+     "answered": 5,
+     "no_evidence": 5
+    },
+    "hit3_ab": "4/6",
+    "c_wrong": "0/3",
+    "claims_fail": "12/24",
+    "cost_per_question": 0.1482
+   },
+   "watch": {
+    "suspect": false,
+    "changes": [],
+    "shifts": [
+     {
+      "metric": "judge_fail_rate",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.6451612903225806,
+       "num": 20,
+       "den": 31,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.5,
+       "num": 12,
+       "den": 24,
+       "runs": 10
+      },
+      "diff": -0.14516129032258063,
+      "ci": [
+       -0.46683046683046686,
+       0.10504201680672276
+      ],
+      "p": 0.2946705329467053,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q3_research",
+      "baseline": {
+       "value": 0.053370799999999996,
+       "num": 0.533708,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0628924,
+       "num": 0.628924,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.009521600000000005,
+      "ci": [
+       -0.0159088,
+       0.0342528
+      ],
+      "p": 0.4717528247175283,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q1_normalize",
+      "baseline": {
+       "value": 0.00041644999999999996,
+       "num": 0.0041645,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.00038783,
+       "num": 0.0038783,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -2.861999999999998e-05,
+      "ci": [
+       -0.00010085999999999998,
+       3.5130000000000024e-05
+      ],
+      "p": 0.48055194480551944,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judged_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 3.1,
+       "num": 31,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 2.4,
+       "num": 24,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.7000000000000002,
+      "ci": [
+       -2.9000000000000004,
+       1.5999999999999999
+      ],
+      "p": 0.6104389561043896,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judge_cost_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.034673999999999996,
+       "num": 0.34674,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.028023799999999998,
+       "num": 0.280238,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.0066501999999999985,
+      "ci": [
+       -0.0324006,
+       0.019621599999999996
+      ],
+      "p": 0.6361363863613638,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q4_answer",
+      "baseline": {
+       "value": 0.059864799999999996,
+       "num": 0.598648,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.05686599999999999,
+       "num": 0.5686599999999999,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.002998800000000003,
+      "ci": [
+       -0.0301496,
+       0.025602400000000004
+      ],
+      "p": 0.8496150384961504,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q2_search/G1_grounds",
+      "baseline": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.0,
+      "ci": [
+       -0.3,
+       0.3
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q4_answer/G4_warnings",
+      "baseline": {
+       "value": 0.2,
+       "num": 2.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.1,
+      "ci": [
+       -0.4,
+       0.2
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     }
+    ],
+    "untested": []
+   }
+  },
+  "judge_haiku": {
+   "what": "G3 の採点役を Sonnet 5.5 → Haiku 5.5",
+   "runs": [
+    "20261128T043117379Z-8911",
+    "20261128T043251173Z-ba54",
+    "20261128T043421074Z-46cf",
+    "20261128T043526775Z-0de2",
+    "20261128T043649335Z-d8e4",
+    "20261128T043820882Z-1442",
+    "20261128T043943414Z-156f",
+    "20261128T043946807Z-6524",
+    "20261128T044017868Z-e198",
+    "20261128T044052259Z-3099"
+   ],
+   "questions": {
+    "questions": 10,
+    "cli_calls": 77,
+    "status": {
+     "answered": 6,
+     "no_evidence": 4
+    },
+    "hit3_ab": "6/6",
+    "c_wrong": "0/3",
+    "claims_fail": "22/33",
+    "cost_per_question": 0.125
+   },
+   "watch": {
+    "suspect": true,
+    "changes": [
+     {
+      "kind": "new_model",
+      "subject": "judge supported@f505050c3394",
+      "detail": "claude-haiku-5-5 answered in 6 of 10 runs (before: claude-sonnet-5-5)"
+     }
+    ],
+    "shifts": [
+     {
+      "metric": "judge_cost_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.034673999999999996,
+       "num": 0.34674,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.00228139,
+       "num": 0.022813899999999998,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -0.032392609999999995,
+      "ci": [
+       -0.05122036,
+       -0.013501280000000001
+      ],
+      "p": 0.0093990600939906,
+      "p_holm": 0.0751924807519248,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q1_normalize",
+      "baseline": {
+       "value": 0.00041644999999999996,
+       "num": 0.0041645,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.00039243000000000004,
+       "num": 0.0039243,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -2.4019999999999922e-05,
+      "ci": [
+       -0.00010155999999999994,
+       4.701e-05
+      ],
+      "p": 0.5641435856414359,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q3_research",
+      "baseline": {
+       "value": 0.053370799999999996,
+       "num": 0.533708,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.060421199999999994,
+       "num": 0.604212,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.007050399999999998,
+      "ci": [
+       -0.01886439999999999,
+       0.0324928
+      ],
+      "p": 0.6088391160883911,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judge_fail_rate",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.6451612903225806,
+       "num": 20,
+       "den": 31,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.6666666666666666,
+       "num": 22,
+       "den": 33,
+       "runs": 10
+      },
+      "diff": 0.021505376344086002,
+      "ci": [
+       -0.16666666666666669,
+       0.23058823529411765
+      ],
+      "p": 0.8634136586341365,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q4_answer",
+      "baseline": {
+       "value": 0.059864799999999996,
+       "num": 0.598648,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.06187279999999999,
+       "num": 0.618728,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.002007999999999996,
+      "ci": [
+       -0.025695600000000013,
+       0.030048399999999996
+      ],
+      "p": 0.8985101489851015,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judged_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 3.1,
+       "num": 31,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 3.3,
+       "num": 33,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.19999999999999973,
+      "ci": [
+       -2.1999999999999997,
+       2.5
+      ],
+      "p": 0.9182081791820818,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q2_search/G1_grounds",
+      "baseline": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.0,
+      "ci": [
+       -0.3,
+       0.3
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q4_answer/G4_warnings",
+      "baseline": {
+       "value": 0.2,
+       "num": 2.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.3,
+       "num": 3.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.09999999999999998,
+      "ci": [
+       -0.3,
+       0.5
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     }
+    ],
+    "untested": []
+   }
+  },
+  "same_1": {
+   "what": "何も変えない",
+   "runs": [
+    "20261128T044117577Z-ca71",
+    "20261128T044402774Z-d4ea",
+    "20261128T044519892Z-9214",
+    "20261128T044611286Z-ed18",
+    "20261128T044737325Z-48b5",
+    "20261128T044858111Z-959a",
+    "20261128T045025436Z-9979",
+    "20261128T045028347Z-0cf7",
+    "20261128T045056410Z-55e5",
+    "20261128T045127026Z-db5e"
+   ],
+   "questions": {
+    "questions": 10,
+    "cli_calls": 84,
+    "status": {
+     "answered": 6,
+     "no_evidence": 4
+    },
+    "hit3_ab": "5/6",
+    "c_wrong": "0/3",
+    "claims_fail": "19/32",
+    "cost_per_question": 0.1852
+   },
+   "watch": {
+    "suspect": false,
+    "changes": [],
+    "shifts": [
+     {
+      "metric": "cost_per_run",
+      "subject": "Q4_answer",
+      "baseline": {
+       "value": 0.059864799999999996,
+       "num": 0.598648,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0770952,
+       "num": 0.770952,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.017230400000000007,
+      "ci": [
+       -0.017725999999999992,
+       0.0565408
+      ],
+      "p": 0.4273572642735726,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q3_research",
+      "baseline": {
+       "value": 0.053370799999999996,
+       "num": 0.533708,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0640868,
+       "num": 0.640868,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.010716000000000003,
+      "ci": [
+       -0.016774399999999988,
+       0.0387796
+      ],
+      "p": 0.46685331466853314,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judge_cost_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.034673999999999996,
+       "num": 0.34674,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.0435758,
+       "num": 0.435758,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.008901800000000001,
+      "ci": [
+       -0.0232862,
+       0.043286200000000004
+      ],
+      "p": 0.6246375362463754,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judge_fail_rate",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 0.6451612903225806,
+       "num": 20,
+       "den": 31,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.59375,
+       "num": 19,
+       "den": 32,
+       "runs": 10
+      },
+      "diff": -0.05141129032258063,
+      "ci": [
+       -0.33636363636363636,
+       0.19130434782608696
+      ],
+      "p": 0.7614238576142386,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "cost_per_run",
+      "subject": "Q1_normalize",
+      "baseline": {
+       "value": 0.00041644999999999996,
+       "num": 0.0041645,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.00040527999999999994,
+       "num": 0.0040528,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": -1.1170000000000017e-05,
+      "ci": [
+       -9.308999999999994e-05,
+       6.549000000000003e-05
+      ],
+      "p": 0.7962203779622038,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "judged_per_run",
+      "subject": "supported@f505050c3394",
+      "baseline": {
+       "value": 3.1,
+       "num": 31,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 3.2,
+       "num": 32,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.10000000000000009,
+      "ci": [
+       -2.2,
+       2.4
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q2_search/G1_grounds",
+      "baseline": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.1,
+       "num": 1.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.0,
+      "ci": [
+       -0.3,
+       0.3
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     },
+     {
+      "metric": "gate_fail_rate",
+      "subject": "Q4_answer/G4_warnings",
+      "baseline": {
+       "value": 0.2,
+       "num": 2.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "current": {
+       "value": 0.2,
+       "num": 2.0,
+       "den": 10.0,
+       "runs": 10
+      },
+      "diff": 0.0,
+      "ci": [
+       -0.39999999999999997,
+       0.39999999999999997
+      ],
+      "p": 1.0,
+      "p_holm": 1.0,
+      "flagged": false
+     }
+    ],
+    "untested": []
+   }
+  }
+ }
+}
