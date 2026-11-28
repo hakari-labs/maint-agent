@@ -1,4 +1,4 @@
-# maint-agent (作業中)
+# maint-agent
 
 [![デモの頁の操作: 問い A018 を押すと、回答 (原因の候補・出典の頁・引用文) と、その実行の記録 (段ごとの費用と時間・ゲートの合否) が並んで出る](docs/demo.gif)](https://hakari-labs.github.io/maint-agent/)
 
