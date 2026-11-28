@@ -7,6 +7,8 @@ name = "hozen"
 version = "0.0.1"
 description = "設備保全の文書を読むエージェント (gateledger の実例)"
 requires-python = ">=3.12"
+license = "MIT"
+license-files = ["LICENSE"]
 dependencies = [
     "gateledger",          # PyPI へ出すまでは下の [tool.uv.sources] で隣の作業場所を使う
     "pymupdf",
