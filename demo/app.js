@@ -575,7 +575,7 @@ function start(data) {
   renderNumbers(data);
   document.getElementById("replay-sub").textContent = data.selection;
   renderList();
-  select(location.hash.slice(1), { quiet: true });
+  select(location.hash.slice(1), { quiet: true, fromList: !location.hash });  // # が無い時は頁を送らない (開いた直後に頭が切れる)
   addEventListener("hashchange", () => select(location.hash.slice(1), { quiet: true }));
 }
 
