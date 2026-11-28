@@ -11,7 +11,7 @@
 割合のうち「引用の単位」「主張の単位」の物は、分子と分母の和の比を、問いを引き直すたびに出した。
 
 - 凍結の指紋: sha256:53ff89aba5ab90300b0f735584a3fe634b890c162072fc6900ecd2f867aa33c5
-- 凍結の順: 構成を `631c115` でコミット → 凍結 2026-11-27T14:42:32Z (`eval/test_freeze.json`・未コミットの変更なし) → `main` を 14:42:39Z に開始。凍結の後、結果のコミット `1dbe90e` まで hozen・構成・基準・料金表・比べの問いの一覧は変えていない (`git diff --name-only 631c115 1dbe90e -- hozen eval/test_config.toml rubrics prices eval/test_compare_sample.json` が空)
+- 凍結の順: 構成を `b2c2eac` でコミット → 凍結 2026-11-27T14:42:32Z (`eval/test_freeze.json`・未コミットの変更なし) → `main` を 14:42:39Z に開始。凍結の後、結果のコミット `dc7c76f` まで hozen・構成・基準・料金表・比べの問いの一覧は変えていない (`git diff --name-only b2c2eac dc7c76f -- hozen eval/test_config.toml rubrics prices eval/test_compare_sample.json` が空) (コミットの番号は、公開の前に作者のメールアドレスを書き換えた後の物。中身と時刻は変わらない)
 - 問いの指紋・数: sha256:ac6a17a70a7e90dfca7db1bc88a7ff9e0fcbd45713bc39817872c697cac594f9 192
 - 回した期間: 2026-11-27T14:42:39+00:00 〜 2026-11-27T18:45:51+00:00
 - 採点役の校正 (回した時点): **model_panel の校正** (ラベルは別の 2 つの LLM の合議・人のラベルではない)・κ 0.85・150 件・止める権限なし (合議だけの校正には与えない・G3 は記録だけ)
