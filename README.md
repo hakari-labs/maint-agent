@@ -9,6 +9,8 @@
 
 [デモの頁](https://hakari-labs.github.io/maint-agent/) (テスト用 192 問の記録から 30 問を再生する静的な頁・LLM は呼ばない) / [評価レポート](eval/test_report.md) / 土台のライブラリ [gateledger](https://github.com/hakari-labs/gateledger)
 
+記事 (Zenn): [保全マニュアルの RAG で幻覚を 4 つに分けて測った](https://zenn.dev/hakari_labs/articles/maintenance-rag-hallucination-4types) / [LLM の採点役に止める権限を与えてよいか](https://zenn.dev/hakari_labs/articles/llm-judge-authority-receipts) / [多段の LLM パイプラインでやり直しに払った金額を出す](https://zenn.dev/hakari_labs/articles/llm-cost-receipts-drift-watch)
+
 | 測った物 (テスト用 192 問・95% 区間) | 結果 | 目標 |
 |---|---|---|
 | 引用のでっち上げ (文字列の照合の前) | 1.9% [0.9, 3.0]。落ちた 18 回答は、1 回の直しで全部戻った | 置かずに測った |
