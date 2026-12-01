@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>設備保全の文書エージェント — 録った実行の再生</title>
-<meta name="description" content="整備マニュアルを読んで故障の原因を引用つきで返すエージェントの、テスト用の評価 192 問の記録から 30 問を再生する頁。LLM は呼ばない。">
-<meta property="og:title" content="設備保全の文書エージェント — 録った実行の再生">
-<meta property="og:description" content="テスト用の評価 192 問の記録から 30 問を、回答と実行の記録 (費用・時間・ゲートの合否) を並べて再生する。LLM は呼ばない。">
+<title>設備保全の文書エージェント | 実行記録の再生</title>
+<meta name="description" content="整備マニュアルを読み、故障の原因を引用つきで返すエージェントのページです。テスト用の評価 192 問の記録から 30 問を再生します。LLM は呼びません。">
+<meta property="og:title" content="設備保全の文書エージェント | 実行記録の再生">
+<meta property="og:description" content="テスト用の評価 192 問の記録から 30 問を選び、回答と実行記録 (費用・時間・ゲートの合否) を並べて再生します。LLM は呼びません。">
 <meta name="color-scheme" content="light dark">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' rx='3' fill='%23191919'/%3E%3Cpath d='M4 8.3 7 11.2 12 5.3' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preload" href="fonts/hozen-sans-jp-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -22,7 +22,7 @@
 </script>
 </head>
 <body>
-<a class="skip" href="#replay">問いの一覧へ</a>
+<a class="skip" href="#replay">質問の一覧へ</a>
 
 <header class="top">
   <div class="wrap top-in">
@@ -38,11 +38,11 @@
 <main class="wrap">
   <section class="lede" aria-labelledby="h-lede">
     <div class="lede-main">
-      <p class="lede-who">設備の保全の担当が、マニュアルを引く手間を減らすための試作</p>
+      <p class="lede-who">設備保全の担当者が、マニュアルを引く手間を減らす試作</p>
       <h1 id="h-lede"><span>整備マニュアルを読み、</span><span>故障の原因を引用つきで返す</span></h1>
-      <p>知りたい事はマニュアルのどこかに書いてあるのに、要る時に引き出せません。LLM に引かせれば速くなりますが、答えをどこまで信用してよいかが分からなければ、現場では使えません。そこで、答えに出典の頁と引用文を付けて人が原文を確かめられる形にし、間違い方を 4 つに分けて 192 問で測りました。</p>
-      <p class="lede-note">読ませたのは、米陸軍が公開している整備マニュアル 18 冊と、鉱山機械の作業記録です。この頁は、テスト用の評価で 1 回だけ流した 192 問の記録から 30 問を選び、回答と実行の記録をそのまま並べます。入力欄はありません。この頁から LLM は呼びません。</p>
-      <p class="lede-jump"><a href="#replay">30 問の回答を読む ↓</a><a href="#h-numbers">192 問で測った結果 ↓</a></p>
+      <p>知りたいことはマニュアルのどこかに書いてあっても、必要なときに引き出せないことがあります。LLM (大規模言語モデル) に探させれば速くなりますが、どこまで信用してよいか分からなければ現場では使えません。そこで、回答に出典のページと引用文を添え、人が原文を確かめられる形にしました。あわせて、間違い方を 4 つに分けて 192 問で測りました。</p>
+      <p class="lede-note">読ませたのは、米陸軍が公開している整備マニュアル 18 冊と、鉱山機械の作業記録です。このページでは、テスト用の評価で 1 回だけ実行した 192 問から 30 問を選び、回答と実行記録をそのまま並べています。入力欄はなく、このページから LLM は呼びません。</p>
+      <p class="lede-jump"><a href="#replay">30 問の回答を読む ↓</a><a href="#h-numbers">192 問の結果を見る ↓</a></p>
     </div>
     <aside class="sample" id="sample" aria-label="回答の例"></aside>
   </section>
@@ -65,12 +65,12 @@
     <div class="replay-grid">
       <div class="picker" id="picker">
         <button type="button" class="picker-toggle" id="picker-toggle" aria-expanded="false" aria-controls="list">
-          <span class="picker-now" id="picker-now">問いを選ぶ</span>
+          <span class="picker-now" id="picker-now">質問を選ぶ</span>
           <span class="picker-hint">一覧を開く</span>
         </button>
-        <form id="list" class="list" aria-label="問いの一覧 (矢印キーで選ぶ)"></form>
+        <form id="list" class="list" aria-label="質問の一覧 (矢印キーで選ぶ)"></form>
       </div>
-      <article id="detail" class="detail" tabindex="-1" aria-label="選んだ問いの回答と実行の記録"></article>
+      <article id="detail" class="detail" tabindex="-1" aria-label="選んだ質問の回答と実行記録"></article>
       <p id="status" class="sr" role="status"></p>
     </div>
   </section>
@@ -78,15 +78,15 @@
 
 <footer class="foot">
   <div class="wrap foot-in">
-    <p>金額は、Amazon Bedrock の単価で同じ呼び出しをした時の値です。実際は claude -p (サブスクの中) で呼んだので、支払いは問い文の埋め込みの $0.0005 だけでした。</p>
-    <p>マニュアルは米陸軍の技術マニュアル (Distribution Statement A: 公開してよい・配布に制限なし) で、引用文は回答が引いた箇所だけを載せています。頁番号のリンクは、公開元 (govinfo.gov・armypubs.army.mil) の PDF のその頁を開きます。作業記録は公開のデータセット MaintIE の文です。</p>
-    <p>書体は IBM Plex Sans JP と IBM Plex Mono を、この頁で使う字だけに絞った物です (SIL Open Font License 1.1・<a href="fonts/OFL.txt">ライセンス</a>)。</p>
+    <p>金額は、Amazon Bedrock の単価で同じ呼び出しをしたときの試算です。実際は claude -p (サブスクの枠内) で実行したため、支払いは質問文の埋め込みの $0.0005 だけでした。</p>
+    <p>マニュアルは米陸軍の技術マニュアル (Distribution Statement A: 公開してよい・配布に制限なし) です。引用文は回答で参照した箇所だけを載せています。ページ番号のリンクを押すと、公開元 (govinfo.gov・armypubs.army.mil) の PDF で該当ページが開きます。作業記録には、公開データセット MaintIE の文章を使っています。</p>
+    <p>書体には IBM Plex Sans JP と IBM Plex Mono を使い、このページで使う文字だけに絞っています (SIL Open Font License 1.1・<a href="fonts/OFL.txt">ライセンス</a>)。</p>
     <p lang="en">In English: this page replays 30 recorded runs out of a 192-question held-out test of a maintenance-manual QA agent. Nothing is generated live, and the page makes no API calls.</p>
   </div>
 </footer>
 
 <div id="tip" class="tip" role="presentation" hidden></div>
-<noscript><p class="wrap">この頁は JavaScript で記録 (demo.json) を読んで描きます。</p></noscript>
+<noscript><p class="wrap">このページは JavaScript で記録 (demo.json) を読み込んで表示します。</p></noscript>
 <script src="app.js" defer></script>
 </body>
 </html>

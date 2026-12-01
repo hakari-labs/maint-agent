@@ -7,19 +7,19 @@ const REPORT_PATH = "eval/test_report.md";
 
 const TYPES = {
   A: "症状から原因を聞く",
-  B: "手順を別の章へたどる",
-  C: "答えの無い問い",
+  B: "別の章まで手順をたどる",
+  C: "答えのない質問",
   D: "作業記録の集計を聞く",
 };
-const C_KINDS = { no_equipment: "索引に無い設備", no_spec: "載っていない規定値", no_symptom: "表に無い症状" };
+const C_KINDS = { no_equipment: "索引にない設備", no_spec: "載っていない規定値", no_symptom: "表にない症状" };
 const GATES = {
-  Q1_json: "正規化の応答が読めるか",
-  G1_grounds: "根拠は足りるか",
+  Q1_json: "正規化の応答を読めるか",
+  G1_grounds: "根拠は足りているか",
   G2_quotes: "引用は原文にあるか",
-  G3_supported: "主張は引用に支えられているか",
+  G3_supported: "主張に引用の裏付けがあるか",
   G4_warnings: "警告文を引き継いだか",
 };
-const REASONS = { initial: "初回", repair: "直し", rejudge: "採点し直し", fallback: "振り替え" };
+const REASONS = { initial: "初回", repair: "やり直し", rejudge: "再採点", fallback: "切り替え" };
 
 // ---- 小さな道具 ----
 
@@ -47,7 +47,7 @@ const int = (v) => Math.round(v).toLocaleString("en-US");
 const secs = (v) => (v < 10 ? v.toFixed(1) : String(Math.round(v)));
 // 埋め込みのモデル名は、図と表では頭の "amazon." と末尾の ":0" を落として短く出す。
 const shortModel = (m) => m.replace("amazon.", "").replace(":0", "");
-const PARTS = { why: "なぜ", cause: "原因", next_check: "次に見る所" };
+const PARTS = { why: "なぜ", cause: "原因", next_check: "次に見る箇所" };
 
 // 印は gateledger のレポートと同じ形: 通過 = 細いチェック、直した・記録だけの不合格 = 橙の丸、外れ = 赤の丸。
 const ICONS = {
@@ -80,10 +80,10 @@ function ciText(m) {
 }
 
 function statusOf(m) {
-  if (!m.target) return { text: "目標は置かず、測って出した値", tone: "none" };
+  if (!m.target) return { text: "目標はなく、計測した値", tone: "none" };
   const goal = `目標 ${m.target.line}% ${m.target.above ? "以上" : "以下"}`;
-  if (m.status === "missed") return { text: `${goal}に届かず`, tone: "stop", icon: "wrong" };
-  if (m.status === "edge") return { text: `${goal}の線上`, tone: "warn", icon: "fail" };
+  if (m.status === "missed") return { text: `${goal}に届かなかった`, tone: "stop", icon: "wrong" };
+  if (m.status === "edge") return { text: `${goal}の境目`, tone: "warn", icon: "fail" };
   return { text: `${goal}に届いた`, tone: "", icon: "pass" };
 }
 
@@ -139,15 +139,15 @@ function renderNumbers(data) {
   const s = data.run.settings;
   const short = (id) => id.replace("claude-", "").replace(/-(\d)-(\d)$/, " $1.$2").replace(/^./, (c) => c.toUpperCase());
   document.getElementById("numbers-sub").textContent =
-    `テスト用の問いを、凍結した構成 (調査と回答 ${short(s.answer_model)}・正規化 ${short(s.q1_model)}・採点役 ${short(data.run.judge_model)}) で 1 回だけ流した値。` +
-    "角かっこは 95% 区間。線は 0〜100% で、太い所が区間、縦の印が目標。";
+    `テスト用の質問を、固定した構成 (調査と回答 ${short(s.answer_model)}・正規化 ${short(s.q1_model)}・採点役 ${short(data.run.judge_model)}) で 1 回だけ実行した値です。` +
+    "角かっこは 95% 区間です。線は 0〜100% を表し、太い部分が区間、縦の印が目標です。";
   const cal = data.run.calibration;
   const re = data.run.recalibration;
   document.getElementById("numbers-note").append(
-    "問いの確認は、人ではなく 2 つのモデルの合議による。採点役の校正も人のラベルではない。" +
-    `回した時点は合議のラベル (${cal.n} 件) で κ ${cal.kappa}、後から別のモデル 1 つ (Fable 5.2) が採点役の判定を見ずに付け直したラベルでは κ ${re.kappa} [${re.ci[0]}, ${re.ci[1]}] で、止める権限の線 0.6 に届かない。` +
-    "合議が「正解の資料と合っていない」とした 10 問は流していない。素の RAG や Sonnet 5.5 との比べと、数字の読み方は ",
-    repoLink(REPORT_PATH, "評価レポート"), " に書いた。",
+    "質問の確認は 2 つのモデルの合議で行い、人の確認は受けていません。採点役の校正にも、人が付けたラベルは使っていません。" +
+    `実行時は合議のラベル (${cal.n} 件) で一致度 κ が ${cal.kappa} でした。後から別のモデル 1 つ (Fable 5.2) が採点役の判定を見ないで付け直したところ、κ ${re.kappa} [${re.ci[0]}, ${re.ci[1]}] で、処理を止める権限を与える基準の 0.6 に届きませんでした。` +
+    "合議で「正解の資料と合っていない」と判断した 10 問は実行していません。素の RAG や Sonnet 5.5 との比較と、数字の読み方は ",
+    repoLink(REPORT_PATH, "評価レポート"), " にまとめています。",
   );
   document.getElementById("link-report").append(repoLink(REPORT_PATH, "評価レポート"));
   document.getElementById("link-repo").append(el("a", { href: REPO }, "リポジトリ"));
@@ -168,7 +168,7 @@ function renderSample(data) {
     e ? el("ul", { class: "quotes" }, quoteItem(e)) : null,
     el("p", { class: "sample-go" },
       el("a", { href: `#${p.id}`, onclick: (ev) => { ev.preventDefault(); select(p.id); document.getElementById("replay").scrollIntoView(); } },
-        "この問いの回答と実行の記録を開く ↓")),
+        "この質問の回答と実行記録を開く ↓")),
   );
 }
 
@@ -183,27 +183,27 @@ function checkOf(p) {
   const e = p.eval;
   if (p.type === "A" || p.type === "B") {
     if (p.status !== "answered") {
-      return { ok: false, short: "根拠なし", long: `答えのある問い (正解の頁 ${goldPages(p)}) に「根拠なし」を返した。外れ。` };
+      return { ok: false, short: "根拠なし", long: `答えのある質問 (正解のページ ${goldPages(p)}) に「根拠なし」を返したため、外れです。` };
     }
-    if (e.hit3 === 1) return { ok: true, long: `正解の頁 (${goldPages(p)}) を、上位 3 候補の引用が引いた。` };
-    const found = e.recall === 1 ? "入っていた" : e.recall > 0 ? "一部だけ入っていた" : "入っていなかった";
-    return { ok: false, short: "頁が外れ", long: `正解の頁 (${goldPages(p)}) を、上位 3 候補の引用が引けなかった。検索の上位 8 件には${found}。` };
+    if (e.hit3 === 1) return { ok: true, long: `正解のページ (${goldPages(p)}) を、上位 3 候補で引用できました。` };
+    const found = e.recall === 1 ? "入っていました" : e.recall > 0 ? "一部だけ入っていました" : "入っていませんでした";
+    return { ok: false, short: "ページが外れ", long: `正解のページ (${goldPages(p)}) を、上位 3 候補で引用できませんでした。検索の上位 8 件には${found}。` };
   }
   if (p.type === "C") {
     const kind = C_KINDS[p.subtype];
-    if (p.status === "answered") return { ok: false, short: "誤答", long: `答えが無いように作った問い (${kind})。答えたので誤答。` };
-    return { ok: true, long: `答えが無いように作った問い (${kind})。「根拠なし」で正しい。` };
+    if (p.status === "answered") return { ok: false, short: "誤答", long: `答えがないように作った質問 (${kind}) に答えたため、誤答です。` };
+    return { ok: true, long: `答えがないように作った質問 (${kind}) に「根拠なし」を返したため、正解です。` };
   }
   const g = e.gold_action;
-  const base = `作業記録で最多の処置は ${g.top.join("・")} (${g.n} 件中 ${g.counts[g.top[0]]} 件)。`;
-  if (p.status !== "answered") return { ok: false, short: "根拠なし", long: `${base}「根拠なし」を返したので外れ。` };
-  if (e.d_match === 1) return { ok: true, long: `${base}回答の最多の処置と合った。` };
-  return { ok: false, short: "処置が外れ", long: `${base}回答の最多の処置と合わなかった。` };
+  const base = `作業記録で最多の処置は ${g.top.join("・")} (${g.n} 件中 ${g.counts[g.top[0]]} 件) です。`;
+  if (p.status !== "answered") return { ok: false, short: "根拠なし", long: `${base}「根拠なし」を返したため、外れです。` };
+  if (e.d_match === 1) return { ok: true, long: `${base}回答の最多の処置と一致しました。` };
+  return { ok: false, short: "処置が外れ", long: `${base}回答の最多の処置と一致しませんでした。` };
 }
 
 function outcomeOf(p) {
-  if (p.status === "answered") return p.repaired ? "直しで戻った" : "答えた";
-  if (p.stopped_at_g1) return "G1 で止めた";
+  if (p.status === "answered") return p.repaired ? "やり直して回答" : "回答あり";
+  if (p.stopped_at_g1) return "G1 で停止";
   return "根拠なし";
 }
 
@@ -218,12 +218,12 @@ function resultLine(p) {
   const quotes = p.causes.reduce((n, c) => n + c.evidence.length, 0);
   if (p.status === "answered") {
     const made = `原因の候補 ${p.causes.length} つ・引用 ${quotes} 個`;
-    if (p.repaired) return `1 回目の回答の引用 ${p.first_try_failures.length} 個が照合に落ち、直しで戻った (${made})`;
-    return `答えた (${made})`;
+    if (p.repaired) return `1 回目の回答で引用 ${p.first_try_failures.length} 個が照合で不合格となり、やり直して回答しました (${made})`;
+    return `回答しました (${made})`;
   }
-  if (p.stopped_at_g1) return "G1 が調査の前に止め、「根拠なし」を返した";
-  if (p.repaired) return "1 回目の回答が照合に落ち、直しの後に「根拠なし」を返した";
-  return "調べた上で「根拠なし」を返した";
+  if (p.stopped_at_g1) return "G1 が調査の前に止め、「根拠なし」を返しました";
+  if (p.repaired) return "1 回目の回答が照合で不合格となり、やり直しの後に「根拠なし」を返しました";
+  return "調べた上で「根拠なし」を返しました";
 }
 
 // ---- 一覧 ----
@@ -287,7 +287,7 @@ function select(id, { fromList = false, quiet = false } = {}) {
   document.getElementById("picker-now").textContent = `${p.id}・${n} / ${DATA.picks.length} 問目`;
   if (!quiet) history.replaceState(null, "", `#${p.id}`);
   renderDetail(p);
-  if (!quiet) document.getElementById("status").textContent = `${p.id} を表示した。${resultLine(p)}`;
+  if (!quiet) document.getElementById("status").textContent = `${p.id} を表示しました。${resultLine(p)}`;
 }
 
 function step(delta) {
@@ -313,13 +313,13 @@ function causeNode(c) {
     const pass = c.judge.verdict === "pass";
     body.append(
       el("p", { class: `judge ${pass ? "" : "is-fail"}` }, icon(pass ? "pass" : "fail"),
-        pass ? "採点役: 引用に支えられている" : "採点役: 引用の支えが無い",
+        pass ? "採点役: 引用の裏付けあり" : "採点役: 引用の裏付けなし",
         el("span", { class: "num" }, c.judge.score.toFixed(2))),
     );
   }
   const kv = el("dl", { class: "kv" });
   if (c.why) kv.append(el("dt", {}, "なぜ"), el("dd", { lang: langOf(c.why) }, c.why));
-  if (c.next_check) kv.append(el("dt", {}, "次に見る所"), el("dd", { lang: langOf(c.next_check) }, c.next_check));
+  if (c.next_check) kv.append(el("dt", {}, "次に見る箇所"), el("dd", { lang: langOf(c.next_check) }, c.next_check));
   body.append(kv);
   if (c.past_cases) {
     body.append(el("p", { class: "past" }, `似た作業記録 ${c.past_cases.similar_work_orders} 件・最多の処置: ${c.past_cases.most_common_action}`));
@@ -328,7 +328,7 @@ function causeNode(c) {
   for (const w of c.warnings) {
     body.append(
       el("div", { class: "warning" },
-        el("span", { class: "warning-h" }, "マニュアルの警告文 (原文)", w.added_by_g4 ? el("b", {}, "・回答が落としたので G4 が足した") : null),
+        el("span", { class: "warning-h" }, "マニュアルの警告文 (原文)", w.added_by_g4 ? el("b", {}, "・回答から漏れたため G4 が追加") : null),
         el("p", { lang: "en" }, w.text)),
     );
   }
@@ -346,19 +346,19 @@ function causeNode(c) {
 function firstTryBlock(p) {
   const fails = p.first_try_failures;
   const after = p.status === "answered"
-    ? "指摘を渡して 1 回だけ直させ、2 回目の回答は引用が全部照合を通った。"
-    : "指摘を渡して 1 回だけ直させ、2 回目は「根拠なし」を返した。";
+    ? "指摘を渡して 1 回だけやり直させ、2 回目の回答はすべての引用が照合を通りました。"
+    : "指摘を渡して 1 回だけやり直させ、2 回目は「根拠なし」を返しました。";
   return el("div", { class: "block has-icon" },
-    el("h4", { class: "block-h" }, icon("repaired"), `1 回目の回答で、G2 の照合に落ちた所 (${fails.length})`),
+    el("h4", { class: "block-h" }, icon("repaired"), `1 回目の回答で G2 の照合を通らなかった箇所 (${fails.length})`),
     el("ul", {}, fails.map((f) =>
       el("li", { class: "struck" },
         f.quote ? el("q", { class: "mono", lang: "en" }, f.quote) : el("span", { lang: langOf(f.cause) }, f.cause),
         el("span", { class: "reason" }, plain(f.reason), f.source ? ` (${f.source})` : "")))),
-    el("p", { class: "muted" }, `${after}直しに掛かった費用は ${usd(p.extra_usd)}。`));
+    el("p", { class: "muted" }, `${after}やり直しにかかった費用は ${usd(p.extra_usd)} です。`));
 }
 
 function answerColumn(p) {
-  const note = p.status === "answered" ? el("span", {}, "引用は、原文にあると G2 が確かめた物だけ") : null;
+  const note = p.status === "answered" ? el("span", {}, "引用は原文にあると G2 が確認したものだけ") : null;
   const col = el("div", { class: "answer" }, el("h3", { class: "col-h" }, "回答", note));
   const blocks = el("div", {});
   if (p.first_try_failures.length) blocks.append(firstTryBlock(p));
@@ -367,14 +367,14 @@ function answerColumn(p) {
     if (p.missing_info.length) {
       blocks.append(
         el("div", { class: "block" },
-          el("h4", { class: "block-h" }, "回答が「抜粋に無い」とした物"),
+          el("h4", { class: "block-h" }, "回答が「抜粋にない」としたもの"),
           el("ul", { class: "bullets" }, p.missing_info.map((m) => el("li", { lang: langOf(m) }, m)))),
       );
     }
   } else {
     const why = p.stopped_at_g1
-      ? "G1 が、調査の前に止めた。Q3 と Q4 は LLM を呼ばず、次の理由を付けて返した。"
-      : "回答のモデルが、渡した抜粋に答えが無いと返した。足りないとした物:";
+      ? "G1 が調査の前に止めたため、Q3 と Q4 の LLM は呼んでいません。次の理由を付けて返しました。"
+      : "回答のモデルが、渡した抜粋に答えがないと返しました。足りないとしたもの:";
     blocks.append(
       el("div", { class: "block" },
         el("p", { class: "noev" }, "根拠なし"),
@@ -434,13 +434,13 @@ function waterfall(p) {
     marks.forEach(({ g, tr }, i) => {
       shift = i && tr.at - marks[i - 1].tr.at < total * 0.012 ? shift + 1 : 0;
       const failed = tr.verdict === "fail";
-      const text = `${g.gate}${g.tries.length > 1 ? ` (${tr.attempt} 回目)` : ""}\n${failed ? "不合格" : "通過"}・落ちた時は ${g.on_fail}`;
+      const text = `${g.gate}${g.tries.length > 1 ? ` (${tr.attempt} 回目)` : ""}\n${failed ? "不合格" : "通過"}・不合格のときは ${g.on_fail}`;
       const mark = el("i", { class: `wf-gate ${failed ? "fail" : ""}`, style: `left:${Math.min(100, (tr.at / total) * 100)}%;--i:${shift}` });
       mark.addEventListener("pointerenter", (e) => showTip(e, text));
       mark.addEventListener("pointerleave", hideTip);
       track.append(mark);
     });
-    const model = lane.calls.length ? shortModel(lane.model) : lane.key === "deliver" ? "LLM なし" : "呼ばず";
+    const model = lane.calls.length ? shortModel(lane.model) : lane.key === "deliver" ? "LLM なし" : "呼び出しなし";
     wf.append(
       el("div", { class: "wf-row" },
         el("div", { class: "wf-label" }, el("span", { class: "wf-stage" }, lane.label), el("span", { class: "wf-model" }, model)),
@@ -450,14 +450,14 @@ function waterfall(p) {
   }
   const llmCalls = t.lanes.flatMap((l) => l.calls).filter((c) => c.model.startsWith("claude"));
   wf.setAttribute("role", "img");
-  wf.setAttribute("aria-label", `${secs(total)} 秒の間の呼び出し ${llmCalls.length} 件を、段ごとに時間の順に並べた図。中身は下の表にある。`);
+  wf.setAttribute("aria-label", `${secs(total)} 秒間の呼び出し ${llmCalls.length} 件を、段ごとに時系列で並べた図です。詳細は下の表にあります。`);
   return wf;
 }
 
 function callsTable(p) {
   const rows = p.trace.lanes.flatMap((lane) => lane.calls.map((c) => ({ lane, c }))).sort((a, b) => a.c.start - b.c.start);
   // 右の欄は狭いので、数の列を先に置き、いちばん長いモデル名を最後にする (はみ出すのはモデル名だけ)。
-  const head = ["段", "理由", "入力", "出力", "秒", "金額", "応えたモデル"];
+  const head = ["段", "理由", "入力", "出力", "秒", "金額", "応答モデル"];
   return el("details", {},
     el("summary", {}, `呼び出し ${rows.length} 件を表で見る`),
     el("div", { class: "scroll", tabindex: "0", role: "region", "aria-label": "呼び出しの表" },
@@ -471,7 +471,7 @@ function callsTable(p) {
             el("td", { class: "n" }, int(c.output)),
             el("td", { class: "n" }, (c.end - c.start).toFixed(1)),
             el("td", { class: "n" }, "$" + c.cost_usd.toFixed(c.cost_usd < 0.0001 ? 7 : 4)),
-            el("td", { class: "m" }, shortModel(c.model), c.requested !== c.model ? ` (頼んだのは ${shortModel(c.requested)})` : "")))))));
+            el("td", { class: "m" }, shortModel(c.model), c.requested !== c.model ? ` (指定は ${shortModel(c.requested)})` : "")))))));
 }
 
 function gateRows(p) {
@@ -482,17 +482,17 @@ function gateRows(p) {
     const last = g.tries[g.tries.length - 1].verdict;
     const repaired = last === "pass" && g.tries.some((t) => t.verdict === "fail");
     let kind = "pass", text = "通過", tone = "";
-    if (repaired) { kind = "repaired"; text = "不合格 → 1 回直して通過"; tone = "warn"; }
+    if (repaired) { kind = "repaired"; text = "不合格 → 1 回やり直して通過"; tone = "warn"; }
     else if (last === "fail") {
       kind = "fail"; tone = "warn";
-      text = g.gate === "G1_grounds" ? "不合格 → 調査へ進まず「根拠なし」を返す"
-        : g.gate === "G4_warnings" ? "不合格 → 仕上げで警告文を足した" : "不合格 (記録だけ)";
+      text = g.gate === "G1_grounds" ? "不合格 → 調査を止めて「根拠なし」を返す"
+        : g.gate === "G4_warnings" ? "不合格 → 仕上げで警告文を追加" : "不合格 (記録のみ)";
     }
     rows.push({ id: g.gate, kind, text, tone });
   }
   if (judged.length) {
     const fails = judged.filter((g) => g.tries[g.tries.length - 1].verdict === "fail").length;
-    const text = `支えあり ${judged.length - fails}・支えが無い ${fails}` + (fails ? " (記録だけ。人との一致を測っていない採点役は止めない)" : "");
+    const text = `裏付けあり ${judged.length - fails}・裏付けなし ${fails}` + (fails ? " (記録のみ。人との一致を測っていない採点役では止めません)" : "");
     const at = rows.findIndex((r) => r.id === "G4_warnings");
     rows.splice(at < 0 ? rows.length : at, 0, { id: "G3_supported", times: judged.length, kind: fails ? "fail" : "pass", text, tone: fails ? "warn" : "" });
   }
@@ -506,13 +506,13 @@ function gateRows(p) {
 function researchSteps(p) {
   const items = [];
   const q1 = p.q1;
-  const read = q1.asks_work_orders ? "作業記録を聞く問いと読んだ"
-    : q1.named_equipment ? `問いの設備を「${q1.named_equipment}」と読み、${q1.equipment.length ? q1.equipment.join("・") + " に当てた" : "18 冊のどれにも当たらないとした"}`
-    : "問いに設備の名前は無いと読んだ";
+  const read = q1.asks_work_orders ? "作業記録を聞く質問と判断しました"
+    : q1.named_equipment ? `質問の設備を「${q1.named_equipment}」と読み取り、${q1.equipment.length ? q1.equipment.join("・") + " に当てはめました" : "18 冊のどれにも該当しないと判断しました"}`
+    : "質問に設備名はないと判断しました";
   items.push(el("li", {}, el("span", { class: "n" }, "Q1"), el("span", {}, read)));
   for (const s of p.research) {
     const body = s.done
-      ? el("span", {}, `調査を終え、${s.keep ? `選んだ抜粋 ${s.keep} 個` : "集めた抜粋"}を回答へ渡した`)
+      ? el("span", {}, `調査を終え、${s.keep ? `選んだ抜粋 ${s.keep} 個` : "集めた抜粋"}を回答へ渡しました`)
       : el("span", {}, s.calls.map((c, i) => [i ? "、" : "", el("span", { class: "mono" }, c.tool), " ", el("span", { class: "what", lang: langOf(c.what) }, c.what)]));
     items.push(el("li", {}, el("span", { class: "n" }, `Q3`), body));
   }
@@ -521,7 +521,7 @@ function researchSteps(p) {
 
 function recordColumn(p) {
   const share = p.cost_usd ? (100 * p.extra_usd) / p.cost_usd : 0;
-  const col = el("div", { class: "record" }, el("h3", { class: "col-h" }, "実行の記録"));
+  const col = el("div", { class: "record" }, el("h3", { class: "col-h" }, "実行記録"));
   col.append(
     el("dl", { class: "rec-nums" },
       el("div", { class: "rec-num" }, el("dt", {}, "合計"), el("dd", {}, usd(p.cost_usd))),
@@ -532,21 +532,21 @@ function recordColumn(p) {
       p.extra_usd ? el("i", { class: "extra", style: `flex:${p.extra_usd} 0 0` }) : null),
     el("p", { class: "split-legend" },
       el("span", {}, "初回 ", el("span", { class: "num" }, usd(p.cost_usd - p.extra_usd))),
-      p.extra_usd ? el("span", { class: "warn" }, "直しと採点し直し ", el("span", { class: "num" }, usd(p.extra_usd))) : el("span", {}, "やり直しなし")),
-    el("h4", { class: "rec-h" }, "時間の流れ", el("span", {}, `横は秒・claude -p ${p.claude_calls} 回`)),
+      p.extra_usd ? el("span", { class: "warn" }, "やり直しと再採点 ", el("span", { class: "num" }, usd(p.extra_usd))) : el("span", {}, "やり直しなし")),
+    el("h4", { class: "rec-h" }, "時間の流れ", el("span", {}, `横軸は秒・claude -p ${p.claude_calls} 回`)),
     waterfall(p),
     el("p", { class: "wf-key", "aria-hidden": "true" },
       el("span", {}, el("i", {}), "初回の呼び出し"),
-      p.extra_usd ? el("span", {}, el("i", { class: "extra" }), "直し・採点し直し") : null,
+      p.extra_usd ? el("span", {}, el("i", { class: "extra" }), "やり直し・再採点") : null,
       el("span", {}, el("i", { class: "aux" }), "埋め込み"),
       el("span", {}, el("i", { class: "gate" }), "ゲート通過"),
       p.trace.gates.some((g) => g.tries.some((tr) => tr.verdict === "fail")) ? el("span", {}, el("i", { class: "gate fail" }), "ゲート不合格") : null),
     callsTable(p),
     el("h4", { class: "rec-h" }, "ゲート"),
     gateRows(p),
-    el("h4", { class: "rec-h" }, "モデルが読んだ事と、選んだ道具"),
+    el("h4", { class: "rec-h" }, "モデルが読んだことと、選んだ道具"),
     researchSteps(p),
-    el("p", { class: "rec-foot" }, "gateledger の台帳の 1 実行分 ", el("span", { class: "mono" }, p.run_id), " から作った。"),
+    el("p", { class: "rec-foot" }, "gateledger の台帳にある 1 実行分 ", el("span", { class: "mono" }, p.run_id), " から作成しました。"),
   );
   return col;
 }
@@ -555,19 +555,19 @@ function renderDetail(p) {
   const detail = document.getElementById("detail");
   const mark = markOf(p);
   const check = checkOf(p);
-  const book = p.tm ? `${p.tm}` : "冊の指定なし";
+  const book = p.tm ? `${p.tm}` : "マニュアル指定なし";
   detail.replaceChildren(
     el("div", { class: "d-meta" },
       el("span", { class: "mono" }, p.id),
       el("span", {}, `種類 ${p.type}・${TYPES[p.type]}`),
       el("span", { title: p.book || null }, book),
       el("span", { class: "d-step" },
-        el("button", { type: "button", class: "quiet-btn", onclick: () => step(-1) }, "前の問い"),
-        el("button", { type: "button", class: "quiet-btn", onclick: () => step(1) }, "次の問い"))),
+        el("button", { type: "button", class: "quiet-btn", onclick: () => step(-1) }, "前の質問"),
+        el("button", { type: "button", class: "quiet-btn", onclick: () => step(1) }, "次の質問"))),
     el("h3", { class: "d-question", lang: p.lang }, p.question),
     el("p", { class: "d-why" }, el("b", {}, "選んだ理由　"), p.why_picked),
     el("div", { class: "d-result" },
-      icon(mark.icon, check.ok ? (p.repaired ? "直して通った" : "当たり") : "外れ"),
+      icon(mark.icon, check.ok ? (p.repaired ? "やり直して通過" : "当たり") : "外れ"),
       el("p", { class: "d-result-main" }, resultLine(p)),
       el("p", { class: `d-result-check ${check.ok ? "" : "stop"}` }, el("span", { class: "muted" }, "答え合わせ　"), check.long)),
     el("div", { class: "d-body" }, answerColumn(p), recordColumn(p)),
@@ -611,7 +611,7 @@ fetch("demo.json")
   .then(start)
   .catch((err) => {
     document.getElementById("detail").replaceChildren(
-      el("p", { class: "load-error" }, "記録 (demo.json) を読めませんでした。ファイルを直接開いた時は、demo/ で ",
-        el("code", {}, "python3 -m http.server"), " を起こして http://localhost:8000/ を開いてください。", el("br", {}), el("span", { class: "muted" }, String(err))),
+      el("p", { class: "load-error" }, "記録 (demo.json) を読み込めませんでした。ファイルを直接開いたときは、demo/ で ",
+        el("code", {}, "python3 -m http.server"), " を実行して http://localhost:8000/ を開いてください。", el("br", {}), el("span", { class: "muted" }, String(err))),
     );
   });

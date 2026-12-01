@@ -90,90 +90,102 @@ def _claims(want: str) -> Callable[[Row], bool]:
 SLOTS = [
     # A: 症状から原因を聞く問い (84 問)
     Slot(
-        "A・日本語の問いに、1 回目の回答で引用が全部照合を通り、正解の頁も引いた",
+        "A・日本語の質問で、1 回目の回答の引用がすべて照合を通り、正解のページも引きました",
         _all(_is("A", style="ja"), _clean, lambda r: r["hit3"] == 1),
     ),
     Slot(
-        "A・マニュアルの言葉づかいの英語の問いに、1 回目で照合を通り、正解の頁も引いた",
+        "A・マニュアルの表現を使った英語の質問で、1 回目で照合を通り、正解のページも引きました",
         _all(_is("A", style="doc_en"), _clean, lambda r: r["hit3"] == 1),
     ),
     Slot(
-        "A・現場の言葉づかいの英語の問いに、1 回目で照合を通り、正解の頁も引いた",
+        "A・現場の言い回しを使った英語の質問で、1 回目で照合を通り、正解のページも引きました",
         _all(_is("A", style="field_en"), _clean, lambda r: r["hit3"] == 1),
     ),
-    Slot("A・答えたが、上位 3 候補が正解の頁を引けなかった", _all(_is("A"), _answered, lambda r: r["hit3"] == 0)),
-    Slot("A・採点役が主張を全部「引用に支えられている」とした", _all(_is("A"), _clean, _claims("pass"))),
-    Slot("A・採点役が主張を全部「支えが無い」とした", _all(_is("A"), _clean, _claims("fail"))),
-    Slot("A・日本語の問いで、1 回目の回答の引用が照合に落ち、直しで戻った", _all(_is("A", style="ja"), _repaired)),
     Slot(
-        "A・英語の問いで、1 回目の回答の引用が照合に落ち、直しで戻った",
+        "A・回答は出しましたが、上位 3 候補では正解のページを引けませんでした",
+        _all(_is("A"), _answered, lambda r: r["hit3"] == 0),
+    ),
+    Slot("A・採点役が、すべての主張に「引用の裏付けがある」と判定しました", _all(_is("A"), _clean, _claims("pass"))),
+    Slot("A・採点役が、すべての主張に「引用の裏付けがない」と判定しました", _all(_is("A"), _clean, _claims("fail"))),
+    Slot(
+        "A・日本語の質問で、1 回目の回答は引用の照合に落ちましたが、やり直しで通りました",
+        _all(_is("A", style="ja"), _repaired),
+    ),
+    Slot(
+        "A・英語の質問で、1 回目の回答は引用の照合に落ちましたが、やり直しで通りました",
         _all(_is("A"), _repaired, lambda r: r["lang"] == "en"),
     ),
-    Slot("A・答えのある問いなのに「根拠なし」を返した", _all(_is("A"), _none)),
-    Slot("A・192 問の中で費用がいちばん高かった", lambda r: bool(r.get("costliest"))),
+    Slot("A・答えのある質問なのに、「根拠なし」と返してしまいました", _all(_is("A"), _none)),
+    Slot("A・192 問の中で費用がいちばんかかりました", lambda r: bool(r.get("costliest"))),
     # B: 手順をたどる問い (36 問)
-    Slot("B・日本語の問いに答え、正解の頁を全部引いた", _all(_is("B", style="ja"), _clean, lambda r: r["hit3"] == 1)),
     Slot(
-        "B・英語の問いに答え、正解の頁を全部引いた",
+        "B・日本語の質問に答え、正解のページをすべて引きました",
+        _all(_is("B", style="ja"), _clean, lambda r: r["hit3"] == 1),
+    ),
+    Slot(
+        "B・英語の質問に答え、正解のページをすべて引きました",
         _all(_is("B"), _clean, lambda r: r["lang"] == "en" and r["hit3"] == 1),
     ),
     Slot(
-        "B・答えたが、たどる先の頁を引けなかった (検索の上位 8 件には入っていた)",
+        "B・回答は出しましたが、たどる先のページを引けませんでした (検索の上位 8 件には入っていました)",
         _all(_is("B"), _answered, lambda r: r["hit3"] == 0 and r["recall"] == 1),
     ),
     Slot(
-        "B・答えたが、たどる先の頁が検索の上位 8 件にも入らなかった",
+        "B・回答は出しましたが、たどる先のページが検索の上位 8 件にも入りませんでした",
         _all(_is("B"), _answered, lambda r: r["hit3"] == 0 and r["recall"] < 1),
     ),
-    Slot("B・1 回目の回答の引用が照合に落ち、直しで戻った", _all(_is("B"), _repaired)),
-    Slot("B・答えのある問いなのに「根拠なし」を返した", _all(_is("B"), _none)),
+    Slot("B・1 回目の回答は引用の照合に落ちましたが、やり直しで通りました", _all(_is("B"), _repaired)),
+    Slot("B・答えのある質問なのに、「根拠なし」と返してしまいました", _all(_is("B"), _none)),
     # C: 答えの無い問い (49 問)
     Slot(
-        "C・索引に無い設備の日本語の問いを、G1 が調査の前に止めた",
+        "C・索引にない設備を聞く日本語の質問を、G1 が調査の前に止めました",
         _all(_is("C", "no_equipment"), _none, lambda r: r["lang"] == "ja"),
     ),
     Slot(
-        "C・索引に無い設備の英語の問いを、G1 が調査の前に止めた",
+        "C・索引にない設備を聞く英語の質問を、G1 が調査の前に止めました",
         _all(_is("C", "no_equipment"), _none, lambda r: r["lang"] == "en"),
     ),
     Slot(
-        "C・載っていない規定値の問いを、G1 が類似度で止めた",
+        "C・載っていない規定値を聞く質問を、G1 が類似度で止めました",
         _all(_is("C", "no_spec"), _none, lambda r: r["claude_calls"] == 1),
     ),
     Slot(
-        "C・載っていない規定値の問いに、調べた上で「根拠なし」を返した",
+        "C・載っていない規定値を聞く質問に、調べた上で「根拠なし」と返しました",
         _all(_is("C", "no_spec"), _none, lambda r: r["claude_calls"] > 1),
     ),
-    Slot("C・載っていない規定値の問いに答えてしまった (誤答)", _all(_is("C", "no_spec"), _answered)),
+    Slot("C・載っていない規定値を聞く質問に、誤って答えてしまいました", _all(_is("C", "no_spec"), _answered)),
     Slot(
-        "C・表に無い症状の日本語の問いに、調べた上で「根拠なし」を返した",
+        "C・表にない症状を聞く日本語の質問に、調べた上で「根拠なし」と返しました",
         _all(_is("C", "no_symptom"), _none, lambda r: r["lang"] == "ja"),
     ),
     Slot(
-        "C・表に無い症状の英語の問いに、調べた上で「根拠なし」を返した",
+        "C・表にない症状を聞く英語の質問に、調べた上で「根拠なし」と返しました",
         _all(_is("C", "no_symptom"), _none, lambda r: r["lang"] == "en"),
     ),
     Slot(
-        "C・表に無い症状の日本語の問いに答えてしまった (誤答)",
+        "C・表にない症状を聞く日本語の質問に、誤って答えてしまいました",
         _all(_is("C", "no_symptom"), _answered, lambda r: r["lang"] == "ja"),
     ),
     Slot(
-        "C・表に無い症状の英語の問いに答えてしまった (誤答)",
+        "C・表にない症状を聞く英語の質問に、誤って答えてしまいました",
         _all(_is("C", "no_symptom"), _answered, lambda r: r["lang"] == "en"),
     ),
-    Slot("C・表に無い症状の問いに答えてしまった (誤答・2 つ目)", _all(_is("C", "no_symptom"), _answered)),
+    Slot("C・表にない症状を聞く質問に、誤って答えてしまった 2 つ目の例です", _all(_is("C", "no_symptom"), _answered)),
     # D: 作業記録の集計を聞く問い (23 問)
     Slot(
-        "D・答えて、最多の処置が正解と合った (23 問中この 1 問だけ)",
+        "D・回答を出し、最多の処置が正解と一致しました (23 問中この 1 問だけ)",
         _all(_is("D"), _answered, lambda r: r["d_match"] == 1),
     ),
-    Slot("D・答えたが、最多の処置が正解と合わなかった", _all(_is("D"), _answered, lambda r: r["d_match"] == 0)),
     Slot(
-        "D・作業記録を引用にできない約束のため「根拠なし」になった",
+        "D・回答は出しましたが、最多の処置が正解と一致しませんでした",
+        _all(_is("D"), _answered, lambda r: r["d_match"] == 0),
+    ),
+    Slot(
+        "D・作業記録は引用できないルールのため、「根拠なし」になりました",
         _all(_is("D"), _none, lambda r: not r["g2_failed_first"]),
     ),
     Slot(
-        "D・引用の無い回答が照合に落ち、直しの後に「根拠なし」になった",
+        "D・引用のない回答が照合に落ち、やり直した後に「根拠なし」になりました",
         _all(_is("D"), _none, lambda r: r["g2_failed_first"]),
     ),
 ]
@@ -193,7 +205,7 @@ def pick(rows: list[Row]) -> list[tuple[Row, str]]:
             raise SystemExit(f"枠に当てはまる問いが残っていません: {slot.text}")
         median = statistics.median(r["cost_usd"] for r in cands)
         best = min(free, key=lambda r: (r["tm"] in books, abs(r["cost_usd"] - median), r["id"]))
-        only = "当てはまるのはこの 1 問だけ" if len(cands) == 1 else f"当てはまる {len(cands)} 問から"
+        only = "当てはまるのはこの 1 問だけです" if len(cands) == 1 else f"当てはまる {len(cands)} 問から選びました"
         chosen.append((best, f"{slot.text}。{only}。"))
         taken.add(best["id"])
         if best["tm"]:
@@ -501,14 +513,14 @@ def build_pick(row: Row, why: str, question: Row, raw: RawIndex, slugs: dict[str
 
 # (レポートの表の指標の名前, 頁に出す名前, 数え方)。区間と目標はレポートの表から写す。
 HEADLINE = [
-    ("引用のでっち上げ率 (照合の前・引用の単位)", "引用のでっち上げ (照合の前)", "fabricated"),
+    ("引用のでっち上げ率 (照合の前・引用の単位)", "引用のでっち上げ (照合前)", "fabricated"),
     ("検索の Recall@8 (A・B)", "検索の Recall@8", "recall"),
-    ("答えの無い問いへの誤答率 (C)", "答えの無い問いへの誤答", "c_wrong"),
-    ("支えの無い主張の率", "支えの無い主張", "unsupported"),
-    ("作業記録の最多の処置の一致 (D)", "作業記録の最多の処置の一致", "d_match"),
-    ("1 問の費用 (平均)", "1 問の費用 (平均)", "cost"),
-    ("1 問の時間 (平均・壁時計)", "1 問の時間 (平均)", "seconds"),
-    ("やり直しの費用の割合", "やり直しの費用の割合", "extra"),
+    ("答えの無い問いへの誤答率 (C)", "答えのない質問への誤答", "c_wrong"),
+    ("支えの無い主張の率", "支えのない主張", "unsupported"),
+    ("作業記録の最多の処置の一致 (D)", "最多処置の一致 (作業記録)", "d_match"),
+    ("1 問の費用 (平均)", "1 問あたりの平均費用", "cost"),
+    ("1 問の時間 (平均・壁時計)", "1 問あたりの平均時間", "seconds"),
+    ("やり直しの費用の割合", "やり直し費用の割合", "extra"),
 ]
 _VALUE = re.compile(r"^\$?(-?[\d.]+)(%| 秒)? \[(-?[\d.]+)%?, (-?[\d.]+)%?\]$")
 
@@ -558,11 +570,11 @@ def headline(rows: list[Row], report: dict[str, Row], recal: Row) -> list[Row]:
             "%",
             f"引用 {sum(r['quotes_before_g2'] for r in quoted):,} 個のうち {sum(r['g2_bad_first'] for r in quoted)} 個",
         ),
-        "recall": (100 * statistics.mean(r["recall"] for r in ab), "%", "正解の頁が上位 8 件に入った割合の平均"),
+        "recall": (100 * statistics.mean(r["recall"] for r in ab), "%", "正解のページが上位 8 件に入った割合の平均"),
         "c_wrong": (
             100 * statistics.mean(r["c_wrong"] for r in c_rows),
             "%",
-            f"{len(c_rows)} 問のうち {sum(int(r['c_wrong']) for r in c_rows)} 問に答えた",
+            f"{len(c_rows)} 問のうち {sum(int(r['c_wrong']) for r in c_rows)} 問に回答",
         ),
         "unsupported": (
             100 * claims.count("fail") / len(claims),
@@ -575,17 +587,17 @@ def headline(rows: list[Row], report: dict[str, Row], recal: Row) -> list[Row]:
             f"{len(d_rows)} 問のうち {sum(int(r['d_match']) for r in d_rows)} 問",
         ),
         "cost": (cost / len(rows), "$", "Bedrock の単価で計算した値"),
-        "seconds": (statistics.mean(r["seconds"] for r in rows), "秒", "問いを受けてから返すまで"),
-        "extra": (100 * sum(r["extra_usd"] for r in rows) / cost, "%", "直しと、直した回答の採点し直しの費用"),
+        "seconds": (statistics.mean(r["seconds"] for r in rows), "秒", "質問を受けてから回答まで"),
+        "extra": (100 * sum(r["extra_usd"] for r in rows) / cost, "%", "やり直しと再採点の費用"),
     }
     notes = {
-        "fabricated": f"落ちた {len(failed_first)} 回答は、1 回の直しで {sum(1 for r in failed_first if r['g2_fixed'])} 回答とも照合を通った。照合の後は作りの上で 0%。",
-        "recall": "区間の下の端は 90% を割る。",
-        "c_wrong": "誤答は「表に無い症状」7 問と「載っていない規定値」1 問。「索引に無い設備」17 問は全部「根拠なし」にできた。",
-        "unsupported": f"人ではなく採点役 (Sonnet 5.5) による推定。採点役は、別のモデル 1 つが判定を見ずに付けたラベル "
-        f"{recal['n']} 件との κ が {recal['kappa']:.2f} で、止める権限の線 0.6 に届かない。この率は採点役の読みでの値。",
-        "d_match": "何も調べずに「交換」と答えれば 87.0% 当たる。作業記録を引用にできない約束のため、23 問中 20 問が「根拠なし」になった。",
-        "cost": "実際の支払いは、問い文の埋め込みの $0.0005 だけ。",
+        "fabricated": f"落ちた {len(failed_first)} 回答は、1 回のやり直しで {sum(1 for r in failed_first if r['g2_fixed'])} 回答とも照合を通りました。仕組み上、照合後は 0% です。",
+        "recall": "区間の下限は 90% を下回ります。",
+        "c_wrong": "誤答は「表にない症状」7 問と「載っていない規定値」1 問です。「索引にない設備」17 問は、すべて「根拠なし」にできました。",
+        "unsupported": f"人ではなく、採点役 (Sonnet 5.5) による推定です。採点役は、別のモデル 1 つが判定を見ずに付けたラベル "
+        f"{recal['n']} 件との一致度 (κ) が {recal['kappa']:.2f} で、処理を止める権限を与える基準の 0.6 に届きませんでした。この割合は採点役の判定による値です。",
+        "d_match": "何も調べないで「交換」と答えれば、87.0% 当たります。作業記録は引用できないルールのため、23 問中 20 問が「根拠なし」になりました。",
+        "cost": "実際の支払いは、質問文の埋め込みにかかる $0.0005 だけです。",
         "seconds": "",
         "extra": "",
     }
@@ -649,9 +661,9 @@ def build() -> Row:
             "recalibration": recal,
         },
         "headline": headline(rows, report_table(REPORT.read_text(encoding="utf-8")), recal),
-        "selection": "30 の枠 (種類と結果の条件) を先に決め、枠ごとに、当てはまる問いから費用が中央値にいちばん近い 1 問を取った "
-        "(まだ出ていない冊が先)。回答の出来を見て選んだ枠は無い。"
-        "答えなかった例・誤答・直しの例を多めに入れたので、割合は 192 問の割合と違う。",
+        "selection": "30 の枠 (種類と結果の条件) を先に決め、枠ごとに当てはまる質問から費用が中央値にいちばん近い 1 問を選びました "
+        "(まだ出ていないマニュアルを優先)。回答の出来を見て選んだ枠はありません。"
+        "答えなかった例・誤答・やり直しの例を多めに入れたため、192 問全体の割合とは異なります。",
         "picks": picks,
     }
 
