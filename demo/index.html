@@ -37,8 +37,14 @@
 
 <main class="wrap">
   <section class="lede" aria-labelledby="h-lede">
-    <h1 id="h-lede"><span>整備マニュアルを読み、</span><span>故障の原因を引用つきで返す</span></h1>
-    <p>米陸軍が公開している整備マニュアル 18 冊と、鉱山機械の作業記録を読むエージェントです。この頁は、テスト用の評価で 1 回だけ流した 192 問の記録から 30 問を選び、回答と実行の記録をそのまま並べます。入力欄はありません。この頁から LLM は呼びません。</p>
+    <div class="lede-main">
+      <p class="lede-who">設備の保全の担当が、マニュアルを引く手間を減らすための試作</p>
+      <h1 id="h-lede"><span>整備マニュアルを読み、</span><span>故障の原因を引用つきで返す</span></h1>
+      <p>知りたい事はマニュアルのどこかに書いてあるのに、要る時に引き出せません。LLM に引かせれば速くなりますが、答えをどこまで信用してよいかが分からなければ、現場では使えません。そこで、答えに出典の頁と引用文を付けて人が原文を確かめられる形にし、間違い方を 4 つに分けて 192 問で測りました。</p>
+      <p class="lede-note">読ませたのは、米陸軍が公開している整備マニュアル 18 冊と、鉱山機械の作業記録です。この頁は、テスト用の評価で 1 回だけ流した 192 問の記録から 30 問を選び、回答と実行の記録をそのまま並べます。入力欄はありません。この頁から LLM は呼びません。</p>
+      <p class="lede-jump"><a href="#replay">30 問の回答を読む ↓</a><a href="#h-numbers">192 問で測った結果 ↓</a></p>
+    </div>
+    <aside class="sample" id="sample" aria-label="回答の例"></aside>
   </section>
 
   <section class="numbers" aria-labelledby="h-numbers">

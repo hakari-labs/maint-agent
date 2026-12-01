@@ -1,6 +1,8 @@
 import hashlib
 import zlib
 
+import pytest
+
 from hozen.search import Index, build_index
 
 
@@ -61,3 +63,8 @@ def test_3通りで引けて_名指しの冊に加点し_索引を書き換え�
     assert hits[0]["id"] == "gov_lps37164:1" and hits[0]["dense_sim"] is not None
     assert set(hits[0]["ranks"]) == {"dense", "bm25"}
     assert digest(tmp_path) == before
+
+
+def test_索引が無い時は_埋め込みの口を作る前に_先に回す命令を言って止まる():
+    with pytest.raises(FileNotFoundError, match="hozen index --embedder no/such-embedder"):
+        Index.open("no/such-embedder")

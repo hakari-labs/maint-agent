@@ -46,9 +46,16 @@ def main(argv: list[str] | None = None) -> int:
         from .corpus import books
         from .ingest import OUT, ingest_book, make_pipeline
 
+        todo = books(args.slugs or None)
+        missing = [b.slug for b in todo if not b.pdf.exists()]
+        if missing:
+            raise SystemExit(
+                f"data/pdf/ に PDF が {len(missing)} 冊ありません ({', '.join(missing[:3])}{' ほか' if len(missing) > 3 else ''})。"
+                "先に `python -I scripts/03_download.py manuals/catalog.csv` で落としてください"
+            )
         pipe = make_pipeline(Ledger(DATA / "runs"))
         summary = []
-        for book in books(args.slugs or None):
+        for book in todo:
             s = ingest_book(pipe, book)
             print(json.dumps(s, ensure_ascii=False), flush=True)
             summary.append(s)

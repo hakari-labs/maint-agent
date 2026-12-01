@@ -153,6 +153,25 @@ function renderNumbers(data) {
   document.getElementById("link-repo").append(el("a", { href: REPO }, "リポジトリ"));
 }
 
+// ---- 頭の右: 回答の例 (30 問の 1 問目を、問い・1 つ目の原因・その引用 1 つまで) ----
+
+function renderSample(data) {
+  const p = data.picks.find((x) => x.status === "answered" && x.lang === "ja" && x.causes.length) || data.picks[0];
+  const c = p.causes[0];
+  const e = c && c.evidence[0];
+  const quotes = p.causes.reduce((n, x) => n + x.evidence.length, 0);
+  document.getElementById("sample").append(
+    el("p", { class: "sample-k" }, "回答の例", el("span", { class: "mono" }, p.id)),
+    el("p", { class: "sample-q", lang: langOf(p.question) }, p.question),
+    el("p", { class: "sample-a" }, `原因の候補 ${p.causes.length} つ・引用 ${quotes} 個。1 つ目は`),
+    c ? el("p", { class: "sample-cause", lang: langOf(c.cause) }, c.cause) : null,
+    e ? el("ul", { class: "quotes" }, quoteItem(e)) : null,
+    el("p", { class: "sample-go" },
+      el("a", { href: `#${p.id}`, onclick: (ev) => { ev.preventDefault(); select(p.id); document.getElementById("replay").scrollIntoView(); } },
+        "この問いの回答と実行の記録を開く ↓")),
+  );
+}
+
 // ---- 1 問の読み方 ----
 
 function goldPages(p) {
@@ -573,10 +592,14 @@ function setupTheme() {
 function start(data) {
   DATA = data;
   renderNumbers(data);
+  renderSample(data);
   document.getElementById("replay-sub").textContent = data.selection;
   renderList();
   select(location.hash.slice(1), { quiet: true, fromList: !location.hash });  // # が無い時は頁を送らない (開いた直後に頭が切れる)
-  addEventListener("hashchange", () => select(location.hash.slice(1), { quiet: true }));
+  addEventListener("hashchange", () => {  // 頁の中の節へ進む番地 (#replay など) は、問いの選び直しにしない
+    const id = location.hash.slice(1);
+    if (data.picks.some((p) => p.id === id)) select(id, { quiet: true });
+  });
 }
 
 setupTheme();

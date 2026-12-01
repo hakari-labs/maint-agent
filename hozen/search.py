@@ -254,7 +254,13 @@ class Index:
 
     @classmethod
     def open(cls, name: str = DEFAULT_EMBEDDER, embedder: Embedder | None = None) -> Index:
-        return cls(index_dir(name), embedder or make_embedder(name))
+        path = index_dir(name)
+        # 埋め込みの口 (Bedrock の認証など) を作る前に確かめ、次の一手が分かる文で止める
+        if not (path / "meta.json").exists():
+            raise FileNotFoundError(
+                f"索引がありません: {path}。先に `hozen ingest` と `hozen index --embedder {name}` を回してください"
+            )
+        return cls(path, embedder or make_embedder(name))
 
     def dense(self, query: str, n: int = POOL) -> list[dict]:
         rows = (
