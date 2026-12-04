@@ -6,7 +6,7 @@
 
 [![デモページの操作例: 質問 A018 を開くと、原因の候補・出典ページ・引用文を含む回答と、ステップごとの費用や時間・ゲートの合否を記録した実行ログが並んで表示されます](docs/demo.gif)](https://hakari-labs.github.io/maint-agent/)
 
-**[デモページ](https://hakari-labs.github.io/maint-agent/)**（テスト用 192 問の記録から 30 問を再生する静的なページで、LLM は呼び出しません） / [評価レポート](eval/test_report.md) / Zenn 記事: [設備保全マニュアルを引くRAGの間違いを4種類に分けて測ってみた](https://zenn.dev/hakari_labs/articles/maintenance-rag-hallucination-4types) ・ [LLMの採点で処理を止めてよいか](https://zenn.dev/hakari_labs/articles/llm-judge-authority-receipts) ・ [LLM費用のうち「やり直し」はいくらか](https://zenn.dev/hakari_labs/articles/llm-cost-receipts-drift-watch)
+**[デモページ](https://hakari-labs.github.io/maint-agent/)**（テスト用 192 問の記録から 30 問を再生する静的なページで、LLM は呼び出しません） / [評価レポート](eval/test_report.md) / Zenn 記事: [英語マニュアルの該当ページを10問中9問で出せた：設備保全のRAGと、消せなかった間違い](https://zenn.dev/hakari_labs/articles/maintenance-rag-hallucination-4types) ・ [LLMの採点で処理を止めてよいか](https://zenn.dev/hakari_labs/articles/llm-judge-authority-receipts) ・ [LLM費用のうち「やり直し」はいくらか](https://zenn.dev/hakari_labs/articles/llm-cost-receipts-drift-watch)
 
 ## 測定結果（目標に届かなかったものも含む）
 
